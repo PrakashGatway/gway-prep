@@ -148,8 +148,8 @@ function TestimonialCard({
   const story = (
     <div className="flex min-w-0 flex-1 flex-col justify-center">
        <div className="mb-3 flex-block items-center gap-2 text-sm font-bold text-[#10213D] sm:text-base">
-        <span className="text-[#f26e46] text-xl font-bold">How did ooshas prep help {student.name} —</span>
-       {student.help &&<span className="text-base font-light" dangerouslySetInnerHTML={{
+        <span className="text-[#f26e46] text-3xl font-bold">How did ooshas prep help {student.name} —</span>
+       {student.help &&<span className="text-xl font-light" dangerouslySetInnerHTML={{
         __html : student?.help
        }}></span>}
       </div>
