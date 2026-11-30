@@ -935,6 +935,13 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
 
                 <div className="space-y-3 mt-4">
                   {field.fields.map((f: any) => {
+                    if (
+                      f.showWhen &&
+                      item[f.showWhen.field] !== f.showWhen.equals
+                    ) {
+                      return null;
+                    }
+
                     // Check if this is a nested repeater
                     if (f.type === "repeater") {
                       const nestedItems = item[f.name] || [];
@@ -1913,6 +1920,14 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
                       <div className="border-t p-5">
                         <div className="space-y-5">
                           {fields.map((field: any) => {
+                            if (
+                              field.showWhen &&
+                              values[section.name]?.[field.showWhen.field] !==
+                                field.showWhen.equals
+                            ) {
+                              return null;
+                            }
+
                             const fieldIndex = fields.findIndex(
                               (f: any) => f.name === field.name,
                             );

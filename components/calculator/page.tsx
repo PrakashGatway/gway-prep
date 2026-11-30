@@ -981,7 +981,7 @@ export default function ScoreCalculatorPage({ pageInfo, slug }: any) {
       <Hero data={pageInfo?.sections?.hero?.fields} />
 
       {/* Calculator Section */}
-      <section className="px-4 py-8 sm:px-6 sm:py-10 xl:px-0">
+      <section className="px-4 py-8 sm:px-3 sm:py-10 xl:px-0">
         <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)] lg:gap-7">
           {/* OUTER WHITE CALCULATOR BOX */}
           <div className="min-w-0 overflow-hidden rounded-[22px] border border-slate-200 bg-white p-2 sm:p-4">

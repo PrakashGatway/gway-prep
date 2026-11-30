@@ -57,7 +57,7 @@
 
 // // Section Title Component
 // const SectionTitle = ({ pre, accent }: { pre: string; accent: string }) => (
-//   <h2 className="text-center text-2xl md:text-3xl lg:text-5xl font-bold mb-12">
+//   <h2 className="text-center text-2xl md:text-3xl lg:text-4xl font-bold mb-12">
 //     {pre} <span style={{ color: orange }}>{accent}</span>
 //   </h2>
 // );
@@ -286,7 +286,7 @@
 //       <section className="bg-[#fcf4ed]">
 //         <div className="max-w-7xl mx-auto px-6 md:px-0 py-10 md:py-12 grid md:grid-cols-2 gap-12 items-center">
 //           <div>
-//             <h1 className="text-left text-2xl md:text-3xl lg:text-5xl font-bold">
+//             <h1 className="text-left text-2xl md:text-3xl lg:text-4xl font-bold">
 //               {data.hero?.title.split("||")[0]}
 //               <span className="text-primary">
 //                 {data.hero?.title.split("||")[1]}
@@ -348,7 +348,7 @@
 //           <div className="rounded-sm overflow-hidden">
 //             <div className="grid lg:grid-cols-2 items-center gap-10 lg:gap-16 px-8 md:px-14 py-6">
 //               <div className="max-w-xl">
-//                 <h1 className="text-left text-2xl md:text-3xl lg:text-5xl font-bold leading:7 lg:leading-14">
+//                 <h1 className="text-left text-2xl md:text-3xl lg:text-4xl font-bold leading:7 lg:leading-14">
 //                   {data.build?.title.split("||")[0]}
 //                   <span className="text-primary">
 //                     {data.build?.title.split("||")[1]}
@@ -665,7 +665,7 @@ const getBgColor = (bg: string) => {
 
 // Section Title Component
 const SectionTitle = ({ pre, accent }: { pre: string; accent: string }) => (
-  <h2 className="text-center text-2xl md:text-3xl lg:text-5xl font-bold mb-12">
+  <h2 className="text-center text-2xl md:text-3xl lg:text-4xl font-bold mb-12">
     {pre} <span style={{ color: orange }}>{accent}</span>
   </h2>
 );
@@ -900,7 +900,7 @@ export default function CareersPage({ sections }: any) {
       <section className="bg-[#fcf4ed]">
         <div className="max-w-7xl mx-auto px-6 md:px-0 py-10 md:py-12 grid md:grid-cols-2 gap-12 items-center">
           <div>
-            <h1 className="text-left text-2xl md:text-3xl lg:text-5xl font-bold">
+            <h1 className="text-left text-2xl md:text-3xl lg:text-4xl font-bold">
               {data.hero?.title.split("||")[0]}
               <span className="text-primary">
                 {data.hero?.title.split("||")[1]}
@@ -911,14 +911,14 @@ export default function CareersPage({ sections }: any) {
               */}
             </h1>
             <p className="mt-4 text-lg ">{data.hero.description}</p>
-            <div className="mt-8 flex gap-4 flex-wrap">
+            <div className="mt-8 flex gap-4 flex-wrap ">
               <a href="#open-positions"
-                className="px-8 py-4  text-white text-base font-semibold hover:opacity-90 transition"
+                className="px-5 py-3 rounded-xl  text-white text-base font-semibold hover:opacity-90 transition"
                 style={{ backgroundColor: orange }}
               >
                 {data.hero.buttons.primary}
               </a>
-              <a href="#open-positions" className="px-8 py-4 text-base font-semibold border-2 border-black text-black bg-white hover:bg-gray-50 transition">
+              <a href="#open-positions" className="px-5 rounded-xl py-3 text-base font-semibold border-2 border-black text-black bg-white hover:bg-gray-50 transition">
                 {data.hero.buttons.secondary}
               </a>
             </div>
@@ -966,12 +966,12 @@ export default function CareersPage({ sections }: any) {
 
       {/* ---------------- Built For Career ---------------- */}
       <section className="bg-[#FCEEE5]  ">
-        <div className="max-w-7xl mx-auto px-4">
+        <div className="max-w-7xl mx-auto px-0">
           <div className="rounded-sm overflow-hidden">
-            <div className="grid lg:grid-cols-2 items-center gap-10 lg:gap-16 px-8 md:px-14 py-6">
+            <div className="grid lg:grid-cols-2 items-center gap-10 lg:gap-16 px-8 md:px-0 py-6">
               {/* Left Content */}
               <div className="max-w-xl">
-                <h1 className="text-left text-2xl md:text-3xl lg:text-5xl font-bold leading:7 lg:leading-14">
+                <h1 className="text-left text-2xl md:text-3xl lg:text-4xl font-bold leading:7 lg:leading-14">
                   {data.build?.title.split("||")[0]}
                   <span className="text-primary">
                     {data.build?.title.split("||")[1]}
@@ -983,7 +983,7 @@ export default function CareersPage({ sections }: any) {
                 <div className="mt-8 flex gap-4 flex-wrap">
                   <a
                     href="#open-positions"
-                    className="px-8 py-4 text-white text-base font-semibold hover:opacity-90 transition"
+                    className="px-5 py-3 rounded-xl text-white text-base font-semibold hover:opacity-90 transition"
                     style={{ backgroundColor: orange }}
                   >
                     {data.build.buttons.primary}

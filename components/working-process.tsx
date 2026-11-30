@@ -6,10 +6,28 @@ import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { ArrowRight } from "lucide-react"
 import { useGlobal } from "@/hooks/AppStateContext"
+import PopupModal from "./popupModel"
 
 export function WorkingProcess({ data }: { data: any }) {
   const { UserNavigate } = useGlobal();
   const [isMobile, setIsMobile] = useState(false);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const fields = data?.fields || {};
+
+  const handleButtonClick = () => {
+    if (fields.buttonAction === "Popup") {
+      setIsPopupOpen(true);
+      return;
+    }
+
+    if (fields.buttonAction === "Custom URL") {
+      const url = fields.buttonUrl?.trim();
+      if (url) window.location.assign(url);
+      return;
+    }
+
+    UserNavigate();
+  };
 
   useEffect(() => {
     const checkMobile = () => {
@@ -136,13 +154,14 @@ export function WorkingProcess({ data }: { data: any }) {
         <div className="mt-10 flex justify-center">
           <button
             type="button"
-            onClick={UserNavigate}
+            onClick={handleButtonClick}
             className="inline-flex items-center gap-2 rounded-md bg-[#f26e46] px-7 py-3 text-base font-bold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-0.5 hover:bg-[#df5d37]"
           >
-            Start Your Preparation <ArrowRight className="h-5 w-5" />
+            {fields.buttonText || "Start Your Preparation"} <ArrowRight className="h-5 w-5" />
           </button>
         </div>
       </div>
+      <PopupModal isPopupOpen={isPopupOpen} setIsPopupOpen={setIsPopupOpen} />
     </section>
   );
 }

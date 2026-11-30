@@ -225,7 +225,7 @@ const CareersSection: React.FC<CareersSectionProps> = ({ data }) => {
                   </div>
 
                   <button
-                    className="mt-5 text-sm font-semibold px-4 py-2  border-2 text-white bg-primary hover:border-[#F26E46] transition-all duration-300"
+                    className="mt-5 text-sm font-semibold px-4 py-2 rounded-xl  border-2 text-white bg-primary hover:border-[#F26E46] transition-all duration-300"
                     // style={{ color: orange, borderColor: orange }}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -248,7 +248,7 @@ const CareersSection: React.FC<CareersSectionProps> = ({ data }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed top-0 inset-0 z-999 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+            className="fixed top-0 inset-0 z-999 flex items-center justify-center p-4"
             onClick={closePopup}
           >
             <motion.div

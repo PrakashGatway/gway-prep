@@ -446,7 +446,7 @@ export function VideoTestimonialCard({ heading, data }: any) {
         {/* Arrows - Adjusted for better positioning */}
         <button
           onClick={() => slider?.current?.prev()}
-          className="hidden md:flex absolute -left-3 lg:-left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 
+          className="hidden md:flex absolute -left-3 lg:-left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 
             bg-white rounded-full shadow-lg shadow-black/10 border border-gray-100
             items-center justify-center text-[#FF6B35] hover:bg-[#FF6B35] hover:text-white
             transition-all duration-200 hover:scale-105 active:scale-95"
@@ -457,7 +457,7 @@ export function VideoTestimonialCard({ heading, data }: any) {
 
         <button
           onClick={() => slider?.current?.next()}
-          className="hidden md:flex absolute -right-3 lg:-right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 
+          className="hidden md:flex absolute -right-3 lg:-right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 
             bg-white rounded-full shadow-lg shadow-black/10 border border-gray-100
             items-center justify-center text-[#FF6B35] hover:bg-[#FF6B35] hover:text-white
             transition-all duration-200 hover:scale-105 active:scale-95"
@@ -572,7 +572,7 @@ export function TextTestimonials({ heading, data }: any) {
         </div>
 
         {/* Slider */}
-        <div className="relative px-1 sm:px-2 lg:px-0">
+        <div className="relative px-1 sm:px-2 lg:px-4 xl:px-0">
           <div ref={sliderRef} className="keen-slider py-2">
             {validTestimonials.map((item: any, idx: number) => (
               <div
@@ -654,7 +654,7 @@ export function TextTestimonials({ heading, data }: any) {
           {/* Prev Button - Updated positioning */}
           <button
             onClick={() => slider?.current?.prev()}
-            className="hidden md:flex absolute -left-4 lg:-left-20 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white rounded-full shadow-lg shadow-black/10 border border-gray-100 items-center justify-center text-[#FF6B35] hover:bg-[#FF6B35] hover:text-white transition-all duration-200 hover:scale-105 active:scale-95"
+            className="hidden md:flex absolute -left-4 lg:-left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white rounded-full shadow-lg shadow-black/10 border border-gray-100 items-center justify-center text-[#FF6B35] hover:bg-[#FF6B35] hover:text-white transition-all duration-200 hover:scale-105 active:scale-95"
             aria-label="Previous"
           >
             <ChevronLeft size={18} />
@@ -663,7 +663,7 @@ export function TextTestimonials({ heading, data }: any) {
           {/* Next Button - Updated positioning */}
           <button
             onClick={() => slider?.current?.next()}
-            className="hidden md:flex absolute -right-4 lg:-right-22 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white rounded-full shadow-lg shadow-black/10 border border-gray-100 items-center justify-center text-[#FF6B35] hover:bg-[#FF6B35] hover:text-white transition-all duration-200 hover:scale-105 active:scale-95"
+            className="hidden md:flex absolute -right-4 lg:-right-0 top-1/2  -translate-y-1/2 z-20 w-10 h-10 bg-white rounded-full shadow-lg shadow-black/10 border border-gray-100 items-center justify-center text-[#FF6B35] hover:bg-[#FF6B35] hover:text-white transition-all duration-200 hover:scale-105 active:scale-95"
             aria-label="Next"
           >
             <ChevronRight size={18} />

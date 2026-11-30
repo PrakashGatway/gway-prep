@@ -80,7 +80,7 @@ function FeatureCard({ feature, index }: { feature: any; index: number }) {
   return (
     <div
       ref={ref}
-      className="sticky top-16 sm:top-20 md:top-42 flex items-center justify-center mb-3 sm:mb-4"
+      className="sticky top-34 sm:top-20 md:top-42 flex items-center justify-center mb-3 sm:mb-4"
       style={{
         zIndex: index + 1,
       }}
@@ -126,6 +126,7 @@ function GreSection({
   cta_banner,
   slug,
   img,
+  onPopupOpen,
 }: any) {
   const greData = {
     header: {
@@ -158,6 +159,25 @@ function GreSection({
 
   const title = examFormatSection?.title || "GRE? Format and || Syllabus 2026";
   const patternTable = examFormatSection?.patternTable || [];
+  const ctaButtonClassName = "group flex w-full items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-[#f06437] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-gray-50 hover:shadow-lg md:w-auto md:min-w-[160px]";
+  const ctaButtonContent = (
+    <>
+      <span>{cta_banner?.buttonText || "Get Started"}</span>
+      <svg
+        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M13 7l5 5m0 0l-5 5m5-5H6"
+        />
+      </svg>
+    </>
+  );
 
   return (
     <section className="w-full max-w-7xl mx-auto px-3 sm:px-2 py-6 sm:py-8 md:py-12 text-[#2d2d2d] bg-white">
@@ -248,28 +268,24 @@ function GreSection({
           </div>
 
           {/* Button */}
-          <a
-            href="https://wa.me/9166146538?text=Hello"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex w-full items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-[#f06437] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-gray-50 hover:shadow-lg md:w-auto md:min-w-[160px]"
-          >
-            <span>{cta_banner?.buttonText || "Get Started"}</span>
-
-            <svg
-              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
+          {cta_banner?.buttonAction === "Popup" ? (
+            <button type="button" onClick={onPopupOpen} className={ctaButtonClassName}>
+              {ctaButtonContent}
+            </button>
+          ) : (
+            <a
+              href={
+                cta_banner?.buttonAction === "Custom URL"
+                  ? cta_banner?.buttonUrl || "#"
+                  : "https://wa.me/9166146538?text=Hello"
+              }
+              target={cta_banner?.buttonAction === "Custom URL" ? undefined : "_blank"}
+              rel="noopener noreferrer"
+              className={ctaButtonClassName}
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M13 7l5 5m0 0l-5 5m5-5H6"
-              />
-            </svg>
-          </a>
+              {ctaButtonContent}
+            </a>
+          )}
         </div>
       </div>
     </section>
@@ -444,7 +460,7 @@ function VideoExplanationSection({ videoData }: { videoData: any }) {
 
 function FreeResources({ resourcesData }: { resourcesData: any }) {
   const { user } = useGlobal();
-
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
   const router = useRouter();
   const resources = [
     {
@@ -456,6 +472,7 @@ function FreeResources({ resourcesData }: { resourcesData: any }) {
         resourcesData?.resources?.[0]?.buttonText ||
         "Take GRE Practice Material",
       url: resourcesData?.resources?.[0]?.url || "",
+      buttonAction: resourcesData?.resources?.[0]?.buttonAction,
       filled: true,
     },
     {
@@ -467,6 +484,7 @@ function FreeResources({ resourcesData }: { resourcesData: any }) {
         resourcesData?.resources?.[1]?.buttonText ||
         "Download GRE Other Resources",
       url: resourcesData?.resources?.[1]?.url || "",
+      buttonAction: resourcesData?.resources?.[1]?.buttonAction,
       filled: false,
     },
     {
@@ -477,6 +495,7 @@ function FreeResources({ resourcesData }: { resourcesData: any }) {
       button:
         resourcesData?.resources?.[2]?.buttonText || "Download GRE Syllabus",
       url: resourcesData?.resources?.[2]?.url || "",
+      buttonAction: resourcesData?.resources?.[2]?.buttonAction,
       filled: true,
     },
   ];
@@ -495,7 +514,22 @@ function FreeResources({ resourcesData }: { resourcesData: any }) {
     router.push(`/auth?redirect=${encodeURIComponent(destination)}`);
   };
 
+  const handleResourceAction = (item: (typeof resources)[number]) => {
+    if (item.buttonAction === "Popup") {
+      setIsPopupOpen(true);
+      return;
+    }
+
+    if (item.buttonAction === "Custom URL") {
+      if (item.url.trim()) window.location.assign(item.url.trim());
+      return;
+    }
+
+    navigateToResource(item.url);
+  };
+
   return (
+    <>
     <section className="py-8 md:py-2 bg-white">
       <div className="max-w-7xl mx-auto px-2">
         <div className="text-center mb-6 sm:mb-10 md:mb-12">
@@ -529,7 +563,7 @@ function FreeResources({ resourcesData }: { resourcesData: any }) {
               </p>
               <div className="mt-3 sm:mt-4 flex items-center gap-2 sm:gap-3 md:gap-4">
                 <button
-                  onClick={() => navigateToResource(item.url)}
+                  onClick={() => handleResourceAction(item)}
                   className={`cursor-pointer flex-1  py-2.5 px-3 sm:px-4 md:px-6 text-xs sm:text-sm font-semibold transition ${
                     item.filled
                       ? "bg-gradient-to-r from-[#FF6B00] to-[#F54B00] text-white hover:shadow-lg"
@@ -539,7 +573,7 @@ function FreeResources({ resourcesData }: { resourcesData: any }) {
                   {item.button}
                 </button>
                 <button
-                  onClick={() => navigateToResource(item.url)}
+                  onClick={() => handleResourceAction(item)}
                   aria-label={`Open ${item.title}`}
                   className="cursor-pointer w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-[#FFC29C] flex items-center justify-center text-[#F5632A] transition hover:bg-[#F5632A] hover:text-white flex-shrink-0"
                 >
@@ -551,18 +585,20 @@ function FreeResources({ resourcesData }: { resourcesData: any }) {
         </div>
       </div>
     </section>
+    <PopupModal isPopupOpen={isPopupOpen} setIsPopupOpen={setIsPopupOpen} />
+    </>
   );
 }
 
 function DashboardSection({
   dashboardData,
   slug,
+  onButtonClick,
 }: {
   dashboardData: any;
   slug: string;
+  onButtonClick: () => void;
 }) {
-  const { UserNavigate } = useGlobal();
-
   const features = dashboardData?.Points?.map((p: any) => p.Points) || [];
   const router = useRouter();
 
@@ -624,10 +660,10 @@ function DashboardSection({
 
             <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row gap-2 sm:gap-3 md:gap-5 justify-center lg:justify-start">
               <button
-                onClick={UserNavigate}
+                onClick={onButtonClick}
                 className="cursor-pointer bg-white px-5 sm:px-6 md:px-8 py-2.5 sm:py-3 md:py-4 font-semibold text-[#FF5B36] transition hover:scale-105 hover:shadow-xl text-sm sm:text-base"
               >
-                Book Free Demo →
+                {dashboardData?.buttonText || "Book Free Demo"} →
               </button>
             </div>
           </div>
@@ -700,6 +736,24 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
 
   const [studentsData, setstudentsData] = useState<any[]>([]);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const handleConfiguredButtonAction = (
+    action: string | undefined,
+    url: string | undefined,
+    fallback: () => void,
+  ) => {
+    if (action === "Popup") {
+      setIsPopupOpen(true);
+      return;
+    }
+
+    if (action === "Custom URL") {
+      const customUrl = url?.trim();
+      if (customUrl) window.location.assign(customUrl);
+      return;
+    }
+
+    fallback();
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -827,14 +881,35 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
 
           <div className="bg-transparent flex flex-col sm:flex-row items-center justify-center pt-4 gap-4 max-w-2xl mx-auto">
             <button
-              onClick={() => setIsPopupOpen(true)}
+              onClick={() => {
+                if (heroSection.ctaButtonAction === "Custom URL") {
+                  const url = heroSection.ctaButtonUrl?.trim();
+                  if (url) window.location.assign(url);
+                  return;
+                }
+
+                setIsPopupOpen(true);
+              }}
               className="cursor-pointer bg-[#FF7324] hover:bg-[#e05f1b] px-6 py-3 flex items-center justify-center gap-2 transition-all w-full sm:w-auto font-medium text-white text-base  shadow-[0_10px_25px_-5px_rgba(255,115,36,0.3)]"
             >
               {heroSection?.ctaButtonText || "Calculate My GRE Score"} →
             </button>
 
             <button
-              onClick={()=>navigateToMockTest(heroSection.mockTestUrl)}
+              onClick={() => {
+                if (heroSection.mockTestButtonAction === "Popup") {
+                  setIsPopupOpen(true);
+                  return;
+                }
+
+                if (heroSection.mockTestButtonAction === "Custom URL") {
+                  const url = heroSection.mockTestUrl?.trim();
+                  if (url) window.location.assign(url);
+                  return;
+                }
+
+                navigateToMockTest(heroSection.mockTestUrl);
+              }}
               style={{
                 backgroundColor: studentsData?.[0]?.colorCode || "#555",
               }}
@@ -885,6 +960,7 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
         cta_banner={cta_banner}
         slug={slug}
         img={pageInfo?.seoMeta?.navIcon}
+        onPopupOpen={() => setIsPopupOpen(true)}
       />
 
       <section className="py-6 sm:py-8 md:py-12 bg-[#F8F9FD]">
@@ -893,7 +969,17 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
         </div>
       </section>
 
-      <DashboardSection dashboardData={studentDashboard} slug={slug} />
+      <DashboardSection
+        dashboardData={studentDashboard}
+        slug={slug}
+        onButtonClick={() =>
+          handleConfiguredButtonAction(
+            studentDashboard.buttonAction,
+            studentDashboard.buttonUrl,
+            UserNavigate,
+          )
+        }
+      />
 
       <AIStudySection aiStudySection={aiStudySection} />
 
@@ -910,7 +996,13 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
             </h2>
             <div className="pt-1 sm:pt-2">
               <button
-                onClick={UserNavigate}
+                onClick={() =>
+                  handleConfiguredButtonAction(
+                    boostProfileSection.buttonAction,
+                    boostProfileSection.buttonUrl,
+                    UserNavigate,
+                  )
+                }
                 className="cursor-pointer bg-[#FF6A39] hover:bg-[#e05626] text-white font-bold px-5 sm:px-6 md:px-8 py-2 sm:py-2.5 md:py-3 shadow-md transition text-sm sm:text-base"
               >
                 {boostProfileSection.buttonText || "Enroll Now"}
@@ -985,7 +1077,13 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
             <div className="flex justify-center lg:justify-end">
               <button
                 className="cursor-pointer bg-gray-700 text-white px-4 sm:px-6 py-2.5 sm:py-3 flex gap-2 items-center text-sm sm:text-base"
-                onClick={()=>navigateToMockTest(officialQuestionsSection?.buttonUrl)}
+                onClick={() =>
+                  handleConfiguredButtonAction(
+                    officialQuestionsSection.buttonAction,
+                    officialQuestionsSection.buttonUrl,
+                    () => navigateToMockTest(officialQuestionsSection?.buttonUrl),
+                  )
+                }
               >
                 <Play size={16} />{" "}
                 {officialQuestionsSection.buttonText || "Preview Dashboard"}

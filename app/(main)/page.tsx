@@ -213,10 +213,10 @@ export default async function Home() {
       <HomeStudent data={studentsData} />
       <Banerhome img="/home/000002.png" data={sections["Home-Tech-platform"]} />
       {/* <Mission data={sections["Home-page-mission"]} /> */}
-      <VideoTestimonialCard
+      {/* <VideoTestimonialCard
         heading={sections["Home-Video-Testimonial"]}
         data={studentsData}
-      />
+      /> */}
       <TextTestimonials
         heading={sections["Home-Text-Testimonial"]}
         data={studentsData}

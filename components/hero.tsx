@@ -37,12 +37,7 @@ function Sparkle({ x, y, delay, size }: { x: string; y: string; delay: number; s
 
 type HeroProps = {
   data: {
-    fields: {
-      title: string;
-      subtitle: string;
-      paragraph: string;
-      students: any;
-    };
+    fields: Record<string, any>;
   };
   student: any;
 };
@@ -52,6 +47,25 @@ export function Hero({ data, student }: HeroProps) {
   const [index, setIndex] = useState(0);
   const [mounted, setMounted] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const fields = data?.fields || {};
+  const handleButtonAction = (
+    action: string | undefined,
+    url: string | undefined,
+    defaultAction: "popup" | "navigate",
+  ) => {
+    if (action === "Popup") {
+      setIsPopupOpen(true);
+      return;
+    }
+
+    if (action === "Custom URL") {
+      if (url?.trim()) window.location.assign(url.trim());
+      return;
+    }
+
+    if (defaultAction === "popup") setIsPopupOpen(true);
+    else UserNavigate();
+  };
 
  
 
@@ -140,13 +154,14 @@ export function Hero({ data, student }: HeroProps) {
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.98 }}
-                  // onClick={() => setIsPopupOpen(true)}
-                  onClick={UserNavigate}
+                  onClick={() =>
+                    handleButtonAction(fields.button1Action, fields.button1Url, "navigate")
+                  }
                   className="group cursor-pointer rounded-lg relative flex items-center justify-center gap-2.5 bg-[#F36C45] text-white py-3.5 px-4 text-sm font-semibold transition-all duration-300 overflow-hidden"
                 >
                   <span className="absolute inset-0 bg-gradient-to-r from-[#e05a34] to-[#ff8a65] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   <span className="relative flex items-center gap-1.5">
-                    {data.fields.button1}
+                    {fields.button1}
                     <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform duration-300" />
                   </span>
                   <span className="absolute inset-0 -z-10 rounded-2xl bg-[#F36C45]/30 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
@@ -155,13 +170,14 @@ export function Hero({ data, student }: HeroProps) {
                  <motion.button
                   type="button"
                   whileTap={{ scale: 0.98 }}
-                  onClick={() => setIsPopupOpen(true)}
-                  // onClick={UserNavigate}
+                  onClick={() =>
+                    handleButtonAction(fields.button2Action, fields.button2Url, "popup")
+                  }
                   className="group cursor-pointer rounded-lg relative flex items-center justify-center gap-2.5 bg-[#525252] text-white py-3.5 px-4 text-sm font-semibold transition-all duration-300 overflow-hidden"
                 >
                   <span className="absolute inset-0 bg-gradient-to-r from-[#e05a34] to-[#ff8a65] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   <span className="relative flex items-center gap-1.5">
-                     {data.fields.button2 || "Book Free Demo Class"}
+                    {fields.button2 || "Book Free Demo Class"}
                     <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform duration-300" />
                   </span>
                   <span className="absolute inset-0 -z-10 rounded-2xl bg-[#F36C45]/30 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
@@ -182,7 +198,7 @@ export function Hero({ data, student }: HeroProps) {
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.6, duration: 1, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative w-[120%] h-[100%] m-auto overflow-hidden"
+                    className="relative w-full max-w-[500px] h-[100%] m-auto overflow-hidden"
                   >
                     <img
                       src={data?.fields?.heroImage || "/home page hero image.webp"}

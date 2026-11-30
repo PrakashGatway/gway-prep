@@ -44,7 +44,7 @@ export function TestPrepGrid({
       <div
         className="container max-w-7xl mx-auto px-4 sm:px-6 py-1 relative"
         style={{
-          backgroundImage: 'url("/home/bgimg.png")',
+          backgroundImage: 'url("/home/bgimg.webp")',
           backgroundPosition: "top",
           backgroundRepeat: "no-repeat",
           backgroundSize: "cover",

@@ -200,8 +200,8 @@ const LeadForm = () => {
       font-semibold
       px-5
       py-3
-      rounded-bl-[30px]
-      rounded-tr-[30px]
+      !rounded-bl-[30px]
+      !rounded-tr-[30px]
     "
       >
         Free Counselling

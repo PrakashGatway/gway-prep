@@ -1,168 +1,180 @@
-// HomeStudent.tsx
 "use client";
 
 import { useKeenSlider } from "keen-slider/react";
 import "keen-slider/keen-slider.min.css";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  GraduationCap,
+  Star,
+} from "lucide-react";
+import { useState } from "react";
 
-export function HomeStudent({data}:{data : any}) {
-  
+const AUTOPLAY_MS = 4000;
+
+export function HomeStudent({ data }: { data: any }) {
+  const students = data?.data || [];
+  const testimonialPages = students;
+  const [currentSlide, setCurrentSlide] = useState(0);
+
   const [sliderRef, slider] = useKeenSlider(
     {
-      loop: true,
-      slides: {
-        perView: 1,
-        spacing: 16,
-      },
-      breakpoints: {
-        "(min-width: 640px)": {
-          slides: {
-            perView: 1, 
-            spacing: 20,
-          },
-        },
-        "(min-width: 768px)": {
-          slides: {
-            perView: 1,
-            spacing: 24,
-          },
-        },
-        "(min-width: 1024px)": {
-          slides: {
-            perView: 1,
-            spacing: 32,
-          },
-        },
+      loop: testimonialPages.length > 1,
+      slides: { perView: 1, spacing: 18 },
+      slideChanged(instance) {
+        setCurrentSlide(instance.track.details.rel);
       },
     },
     [
-      (slider) => {
-        let timeout: any;
+      (instance) => {
+        let timeout: ReturnType<typeof setTimeout> | undefined;
         let mouseOver = false;
 
-        const clearNextTimeout = () => {
-          if (timeout) clearTimeout(timeout);
-        };
-
+        const clearNextTimeout = () => clearTimeout(timeout);
         const nextTimeout = () => {
           clearNextTimeout();
-          if (mouseOver) return;
-          
-          timeout = setTimeout(() => {
-            if (slider.track && slider.track.details) {
-              slider.next();
-            }
-          }, 4000);
+          if (mouseOver || testimonialPages.length < 2) return;
+          timeout = setTimeout(() => instance.next(), AUTOPLAY_MS);
         };
 
-        slider.on("created", () => {
-          slider.container.addEventListener("mouseover", () => {
+        instance.on("created", () => {
+          instance.container.addEventListener("mouseover", () => {
             mouseOver = true;
             clearNextTimeout();
           });
-
-          slider.container.addEventListener("mouseout", () => {
+          instance.container.addEventListener("mouseout", () => {
             mouseOver = false;
-            if (slider.track && slider.track.details) {
-              nextTimeout();
-            }
+            nextTimeout();
           });
-
           nextTimeout();
         });
-
-        slider.on("dragStarted", clearNextTimeout);
-        slider.on("animationEnded", nextTimeout);
-        slider.on("updated", nextTimeout);
-        slider.on("destroyed", () => {
-          clearNextTimeout();
-        });
+        instance.on("dragStarted", clearNextTimeout);
+        instance.on("animationEnded", nextTimeout);
+        instance.on("updated", nextTimeout);
+        instance.on("destroyed", clearNextTimeout);
       },
-    ]
+    ],
+  );
+
+  if (!students.length) return null;
+
+  return (
+    <section className="relative overflow-hidden bg-[#FDF4EF] py-8 sm:py-10 lg:py-12 mt-4">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20"
+      />
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
+        <div ref={sliderRef} className="keen-slider">
+          {testimonialPages.map((student: any, pageIndex: number) => (
+            <div key={student?._id || student?.slug || pageIndex} className="keen-slider__slide">
+              <TestimonialCard student={student} />
+            </div>
+          ))}
+        </div>
+
+        {testimonialPages.length > 1 && (
+          <div className="mt-5 flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => slider.current?.prev()}
+              aria-label="Previous student stories"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#F36C45]/25 bg-white text-[#F36C45] transition hover:bg-[#F36C45] hover:text-white"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <div className="flex items-center gap-1.5" aria-label="Testimonial slides">
+              {testimonialPages.map((_, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  onClick={() => slider.current?.moveToIdx(index)}
+                  aria-label={`Go to testimonial group ${index + 1}`}
+                  aria-current={currentSlide === index ? "true" : undefined}
+                  className={`h-2.5 rounded-full transition-all ${
+                    currentSlide === index
+                      ? "w-6 bg-[#F36C45]"
+                      : "w-2.5 bg-[#F36C45]/25 hover:bg-[#F36C45]/50"
+                  }`}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => slider.current?.next()}
+              aria-label="Next student stories"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#F36C45]/25 bg-white text-[#F36C45] transition hover:bg-[#F36C45] hover:text-white"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function TestimonialCard({
+  student,
+}: {
+  student: any;
+}) {
+  console.log(student)
+  const ratingValue = Number(student?.rating);
+  const hasRating =
+    student?.rating !== undefined &&
+    student?.rating !== null &&
+    String(student.rating).trim() !== "" &&
+    Number.isFinite(ratingValue);
+  const rating = hasRating ? Math.min(5, Math.max(0, ratingValue)) : 0;
+  const quote =
+    (typeof student?.message === "string" && student.message.trim() && student.message) ||
+    "";
+  const studyResult = [student?.course, student?.score].filter(Boolean).join(" ");
+  const studentMeta = [studyResult, student?.university].filter(Boolean).join(" · ");
+
+  const portrait = student?.image ? (
+    <div className="flex shrink-0 justify-center md:justify-start">
+      <div className="h-32 w-32 overflow-hidden rounded-[18px] border-4 border-white bg-[#FDF4EF]  ring-[#F36C45]/15 sm:h-36 sm:w-36 lg:h-74 lg:w-74">
+        <img
+          src={student.image}
+          alt={student?.imageAlt || student?.name || ""}
+          className="h-full w-full rounded-[14px] object-cover object-center"
+        />
+      </div>
+    </div>
+  ) : null;
+
+  const story = (
+    <div className="flex min-w-0 flex-1 flex-col justify-center">
+       <div className="mb-3 flex-block items-center gap-2 text-sm font-bold text-[#10213D] sm:text-base">
+        <span className="text-[#f26e46] text-xl font-bold">How did ooshas prep help {student.name} —</span>
+       {student.help &&<span className="text-base font-light" dangerouslySetInnerHTML={{
+        __html : student?.help
+       }}></span>}
+      </div>
+
+
+      {quote && (
+        <div
+          className="text-base font-medium leading-6 tracking-tight text-[#17243C] sm:text-lg sm:leading-7 lg:text-xl"
+          dangerouslySetInnerHTML={{ __html: quote }}
+        />
+      )}
+
+      <div className="mt-3 text-xs leading-5 text-[#344054] sm:text-sm">
+        <p className="font-bold text-black text-base">— {student?.name}</p>
+        {studentMeta && <p className="font-medium">{studentMeta}</p>}
+      </div>
+    </div>
   );
 
   return (
-    <div className="relative my-4 sm:my-6 lg:my-8 bg-[#FDF4EF]"  style={{
-              backgroundPosition: "center",
-              backgroundRepeat: "no-repeat",
-              backgroundSize: "cover",
-            }}>
-
-      <section
-        ref={sliderRef}
-        className="keen-slider max-w-7xl mx-auto py-4 "
-      >
-        {data.data.map((student: any, idx: number) => (
-          <div
-            key={idx}
-            className="keen-slider__slide  py-6 
-             flex flex-col lg:flex-row gap-10 sm:gap-16 lg:gap-20 "
-          >
-            <div className="lg:w-1/3 flex flex-col items-center">
-              <div className="relative mb-4 sm:mb-6">
-               
-                <div className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 lg:w-56 lg:h-56 xl:w-64 xl:h-64 rounded-2xl ">
-                  <img
-                    src={student.image ?? "/students/01.jpg"}
-                    alt={student?.imageAlt || student?.name || "Student success story"}
-                    className="w-full h-full object-cover  rounded-2xl "
-                  />
-                </div>
-              </div>
-
-              <div className="text-center">
-                <p className="text-[#FF6B35] text-xl sm:text-2xl font-bold">
-                  {student.name}
-                </p>
-                {student?.university && <p className="text-gray-600 text-base sm:text-lg">
-                  {student?.university}
-                </p>}
-                <p className="text-gray-600 text-base sm:text-lg font-semibold uppercase">
-                  {student?.course}{" "}
-                  {student?.score}
-                </p>
-              </div>
-
-              {student?.universityLogo && 
-              <img
-                src={student?.universityLogo}
-                alt={student?.universityLogoAlt || `${student?.university || "University"} logo`}
-                className="h-16 hidden sm:block sm:h-20 w-auto mt-6 sm:mt-8"
-              />}
-            </div>
-
-            <div className="lg:w-2/3 flex flex-col gap-4 sm:gap-6 p-4 xl:p-0">
-              <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 -sm border">
-                <p className="text-[#FF6B35] font-bold mb-3 sm:mb-4 text-base sm:text-lg">
-                  How did {"Ooshaprep"} help{" "}
-                  {student.name}?
-                </p>
-                <div className="text-sm sm:text-base text-justify" dangerouslySetInnerHTML={{__html: typeof student.help === "string" && student.help.trim() ? student.help : "<p>Structured lessons, focused practice, and regular feedback helped me build confidence and make steady progress toward my goal.</p>"}} />
-              </div>
-
-              <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 -sm border">
-                <p className="text-[#FF6B35] font-bold mb-3 sm:mb-4 text-base sm:text-lg">Outcome</p>
-                <div className="text-sm sm:text-base " dangerouslySetInnerHTML={{__html : student.outcome}} />
-              </div>
-            </div>
-          </div>
-        ))}
-      </section>
-
-      {/* Buttons */}
-      <button
-        onClick={() => slider?.current?.prev()}
-        className="hidden xl:block absolute left-1 sm:left-2 md:left-4 top-1/2 -translate-y-1/2 z-10"
-      >
-        <ChevronLeft size={28} className="sm:size-[32px] md:size-[36px] text-[#FF6B35]" />
-      </button>
-
-      <button
-        onClick={() => slider?.current?.next()}
-        className="hidden xl:block absolute right-1 sm:right-2 md:right-4 top-1/2 -translate-y-1/2 z-10"
-      >
-        <ChevronRight size={28} className="sm:size-[32px] md:size-[36px] text-[#FF6B35]" />
-      </button>
-    </div>
+    <article className="rounded-[26px] border border-white/80 bg-white/95 px-5 py-5  sm:px-7 sm:py-6 lg:rounded-[30px] lg:px-10 lg:py-7 ">
+      <div className="flex flex-col items-center gap-5 md:flex-row md:gap-8 lg:gap-10">
+        {portrait}
+        {story}
+      </div>
+    </article>
   );
 }

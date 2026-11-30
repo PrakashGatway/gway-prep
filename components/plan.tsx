@@ -2,10 +2,13 @@
 
 import { useGlobal } from "@/hooks/AppStateContext";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import PopupModal from "./popupModel";
 
 export default function PricingSection({ plans, slug }: { plans: any; slug?: string }) {
   const { userInfo } = useGlobal();
   const router = useRouter();
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
 
   const {
     testimonial = "",
@@ -43,6 +46,20 @@ export default function PricingSection({ plans, slug }: { plans: any; slug?: str
     }
 
     router.push("/auth?redirect=" + encodeURIComponent(destination));
+  };
+  const handlePlanButtonClick = (plan: any) => {
+    if (plan.buttonAction === "Popup") {
+      setIsPopupOpen(true);
+      return;
+    }
+
+    if (plan.buttonAction === "Custom URL") {
+      const url = String(plan.buttonUrl ?? "").trim();
+      if (url) window.location.assign(url);
+      return;
+    }
+
+    void navigateToMockTest(plan.buttonUrl);
   };
   const planItems = Array.isArray(plans) ? plans : pricing_plans;
   const features = [...content_features, ...access_features]
@@ -160,7 +177,7 @@ export default function PricingSection({ plans, slug }: { plans: any; slug?: str
 
                     {/* Button */}
                     <button
-                      onClick={()=>navigateToMockTest(plan.buttonUrl)}
+                      onClick={() => handlePlanButtonClick(plan)}
                       className={`mt-4 w-full rounded-3xl py-3 cursor-pointer font-semibold transition
               ${
                 isHighlighted
@@ -177,6 +194,7 @@ export default function PricingSection({ plans, slug }: { plans: any; slug?: str
           </div>
         </div>
       </section>
+      <PopupModal isPopupOpen={isPopupOpen} setIsPopupOpen={setIsPopupOpen} />
     </>
   );
 }

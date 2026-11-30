@@ -5,7 +5,8 @@ import PopupModal from "./popupModel";
 import { useState } from "react";
 
 export default function ServicesGrid({ data, heading }: any) {
-  const [isPopupOpen,setIsPopupOpen] = useState(false)
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const router = useRouter();
 
   // Extract title and split by "||"
   const title = heading?.fields?.title || "Four Ways to Learn. || One Standard of Excellence.";
@@ -14,6 +15,23 @@ export default function ServicesGrid({ data, heading }: any) {
   
   // The items array from your data
   const items = heading?.items || data || [];
+
+  const handleCardAction = (item: any) => {
+    if (item?.buttonAction === "Popup" || item?.link === "*") {
+      setIsPopupOpen(true);
+      return;
+    }
+
+    if (item?.buttonAction === "Custom URL" || (!item?.buttonAction && item?.link && item.link !== "*")) {
+      const url = item?.link?.trim();
+      if (url) window.location.assign(url);
+      return;
+    }
+
+    // Keep the existing card behavior for content that has not been configured yet.
+    if (item?.slug) router.push(item.slug);
+    else setIsPopupOpen(true);
+  };
 
   return (
     <section className="py-2 bg-[#fff] overflow-hidden">
@@ -41,19 +59,19 @@ export default function ServicesGrid({ data, heading }: any) {
             {items?.length > 0 && (
               <>
                 <div className="absolute top-20 left-[260px] w-[280px]">
-                  <Card item={items[0]} setIsPopupOpen={setIsPopupOpen} />
+                  <Card item={items[0]} onAction={handleCardAction} />
                 </div>
 
                 <div className="absolute top-[260px] right-20 w-[280px]">
-                  <Card item={items[1]} setIsPopupOpen={setIsPopupOpen}  />
+                  <Card item={items[1]} onAction={handleCardAction} />
                 </div>
 
                 <div className="absolute bottom-30 left-[260px] w-[280px]">
-                  <Card item={items[2]} setIsPopupOpen={setIsPopupOpen}  />
+                  <Card item={items[2]} onAction={handleCardAction} />
                 </div>
 
                 <div className="absolute top-[330px] left-0 w-[280px]">
-                  <Card item={items[3]} setIsPopupOpen={setIsPopupOpen}  />
+                  <Card item={items[3]} onAction={handleCardAction} />
                 </div>
               </>
             )}
@@ -62,7 +80,7 @@ export default function ServicesGrid({ data, heading }: any) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:hidden">
           {items?.map((item: any, index: number) => (
-            <Card key={index} item={item} />
+            <Card key={index} item={item} onAction={handleCardAction} />
           ))}
         </div>
       </div>
@@ -80,10 +98,10 @@ type CardProps = {
     image?: string;
     link?: string;
   };
+  onAction?: (item: any) => void;
 };
 
-function Card({ item,setIsPopupOpen }: CardProps) {
-  const router = useRouter();
+function Card({ item, onAction }: CardProps) {
   console.log(item)
 
   if (!item) return null;
@@ -91,7 +109,7 @@ function Card({ item,setIsPopupOpen }: CardProps) {
   // Parse content and button text from the content field
   const contentParts = item.content?.split("||") || ["", ""];
   const description = contentParts[0]?.trim() || "";
-  const buttonText = contentParts[1]?.trim() || "Learn More";
+  const buttonText = item?.Buttonlabel || "Learn More";
   
  
 
@@ -108,7 +126,7 @@ function Card({ item,setIsPopupOpen }: CardProps) {
       <div className="mt-2 flex justify-center">
         <button 
           className="bg-[#f36d45] text-white px-5 py-2 text-sm hover:bg-orange-600 transition cursor-pointer" 
-          onClick={() => router.push(item.slug || setIsPopupOpen(true))}
+          onClick={() => onAction?.(item)}
         >
           {buttonText}
         </button>
