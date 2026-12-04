@@ -30,15 +30,6 @@ import PopupModal from "../popupModel";
 import EditorContent from "../editorContent";
 import { useGlobal } from "@/hooks/AppStateContext";
 
-const getDashboardDestination = (url: string) => {
-  const dashboardBase = "https://dashboard.ooshasprep.com/";
-  const resourceUrl = new URL(url, dashboardBase);
-  return new URL(
-    `${resourceUrl.pathname}${resourceUrl.search}${resourceUrl.hash}`,
-    dashboardBase,
-  ).href;
-};
-
 function AIStudySection({ aiStudySection }: { aiStudySection: any }) {
   return (
     <section className="px-4 bg-white">
@@ -684,7 +675,7 @@ function DashboardSection({
 }
 
 export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
-  const { UserNavigate, user } = useGlobal();
+  const { UserNavigate } = useGlobal();
 
   // console.log(pageInfo.seoMeta.duplicateOf ,'page data',slug);
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -831,20 +822,6 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
   }, [instanceRef, testimonials.length]);
 
   const router = useRouter();
-  const navigateToMockTest = (data) => {
-    if (!data){
-      router.push("https://dashboard.ooshasprep.com/tests")
-    }
-
-    const destination = getDashboardDestination(data);
-    if (user) {
-      window.location.href = destination;
-      return;
-    }
-
-    router.push(`/auth?redirect=${encodeURIComponent(destination)}`);
-  };
-
   return (
     <div className="font-medium">
       <section
@@ -877,35 +854,28 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
 
           <div className="bg-transparent flex flex-col sm:flex-row items-center justify-center pt-4 gap-4 max-w-2xl mx-auto">
             <button
-              onClick={() => {
-                if (heroSection.ctaButtonAction === "Custom URL") {
-                  const url = heroSection.ctaButtonUrl?.trim();
-                  if (url) window.location.assign(url);
-                  return;
-                }
-
-                setIsPopupOpen(true);
-              }}
+              type="button"
+              onClick={() =>
+                handleConfiguredButtonAction(
+                  heroSection.ctaButtonAction || "Popup",
+                  heroSection.ctaButtonUrl,
+                  () => setIsPopupOpen(true),
+                )
+              }
               className="cursor-pointer bg-[#FF7324] hover:bg-[#e05f1b] px-6 py-3 flex items-center justify-center gap-2 transition-all w-full sm:w-auto font-medium text-white text-base  shadow-[0_10px_25px_-5px_rgba(255,115,36,0.3)]"
             >
               {heroSection?.ctaButtonText || "Calculate My GRE Score"} →
             </button>
 
             <button
-              onClick={() => {
-                if (heroSection.mockTestButtonAction === "Popup") {
-                  setIsPopupOpen(true);
-                  return;
-                }
-
-                if (heroSection.mockTestButtonAction === "Custom URL") {
-                  const url = heroSection.mockTestUrl?.trim();
-                  if (url) window.location.assign(url);
-                  return;
-                }
-
-                navigateToMockTest(heroSection.mockTestUrl);
-              }}
+              type="button"
+              onClick={() =>
+                handleConfiguredButtonAction(
+                  heroSection.mockTestButtonAction || "Custom URL",
+                  heroSection.mockTestUrl,
+                  () => router.push("/auth"),
+                )
+              }
               style={{
                 backgroundColor: studentsData?.[0]?.colorCode || "#555",
               }}
@@ -1058,7 +1028,13 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
       <section className=" relative w-full flex items-center justify-center bg-gradient-to-r from-[#F1AA94] to-[#EE653C] my-18">
         <div className="flex flex-col lg:flex-row p-4 sm:p-6 lg:p-10 justify-end items-center mx-auto pt-10 sm:pt-16 lg:pt-20 bg-cover bg-center bg-no-repeat">
           <div className="absolute left-50 hidden lg:block lg:w-[40%] z-10 rounded-full">
-            <img src="/Gre/laptop.png" alt="img" className="w-full" />
+            <img
+              src={typeof officialQuestionsSection.image === "string" && officialQuestionsSection.image.trim()
+                ? officialQuestionsSection.image.trim()
+                : "/Gre/laptop.png"}
+              alt={officialQuestionsSection.imageAlt?.trim() || officialQuestionsSection.title || "Official exam questions"}
+              className="w-full"
+            />
           </div>
 
           <div className="w-full lg:w-[45%] relative text-white px-3 sm:px-4 lg:pl-10 text-center lg:text-left">

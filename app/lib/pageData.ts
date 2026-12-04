@@ -2481,7 +2481,7 @@ export const pageData: any = {
             name: "ctaButtonUrl",
             label: "CTA Button Custom URL",
             type: "text",
-            placeholder: "https://example.com or /your-page",
+            placeholder: "https://example.com or /your-page (blank opens login)",
             showWhen: { field: "ctaButtonAction", equals: "Custom URL" },
           },
           {
@@ -2491,19 +2491,19 @@ export const pageData: any = {
             placeholder: "Take Mock Test",
             value: "Take Mock Test",
           },
-          // {
-          //   name: "mockTestButtonAction",
-          //   label: "Mock Test Button Action",
-          //   type: "select",
-          //   option: ["Popup", "Custom URL"],
-          // },
-          // {
-          //   name: "mockTestUrl",
-          //   label: "Mock Test Button Custom URL",
-          //   type: "text",
-          //   placeholder: "https://dashboard.ooshasprep.com/mock-test",
-          //   showWhen: { field: "mockTestButtonAction", equals: "Custom URL" },
-          // },
+          {
+            name: "mockTestButtonAction",
+            label: "Mock Test Button Action",
+            type: "select",
+            option: ["Popup", "Custom URL"],
+          },
+          {
+            name: "mockTestUrl",
+            label: "Mock Test Button Custom URL",
+            type: "text",
+            placeholder: "https://example.com or /your-page (blank opens login)",
+            showWhen: { field: "mockTestButtonAction", equals: "Custom URL" },
+          },
         ],
       },
 
@@ -2680,6 +2680,12 @@ export const pageData: any = {
         name: "official-questions-section",
         label: "Official GRE Questions",
         fields: [
+          {
+            name: "image",
+            label: "Section Image",
+            type: "file",
+            accept: "image/*",
+          },
           {
             name: "title",
             label: "Section Title",
