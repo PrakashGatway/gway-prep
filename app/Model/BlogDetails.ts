@@ -8,6 +8,7 @@ export interface IBlog extends Document {
   categories: string[];
   tags: string[];
   image: string;
+  imageAlt?: string;
   metaTitle?: string;
   metaDescription?: string;
   publishedDate?: Date;
@@ -64,6 +65,12 @@ const BlogSchema = new Schema<IBlog>(
     image: {
       type: String,
       default: "",
+    },
+    imageAlt: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 160,
     },
     isPublished: {
       type: Boolean,

@@ -67,6 +67,7 @@ interface BlogData {
   title: string;
   content?: string;
   image: string;
+  imageAlt?: string;
   category: string;
   categories?: string[];
   author: string;
@@ -228,7 +229,7 @@ const BlogCard = ({ post }: { post: BlogData }) => (
     <div className="relative h-[150px] w-full overflow-hidden rounded-xl">
       <Image
         src={post.image || "/placeholder-blog.jpg"}
-        alt={post.title}
+        alt={post.imageAlt?.trim() || post.title}
         fill
         className="object-cover transition-transform duration-500 group-hover:scale-105"
       />
@@ -857,7 +858,7 @@ export default function BlogDetailPage({
             <div className="relative w-full rounded-2xl overflow-hidden mb-8 shadow-sm">
               <img
                 src={data.image}
-                alt={data.title}
+                alt={data.imageAlt?.trim() || data.title}
                 className="w-full h-full object-contain"
                 loading="eager"
               />
@@ -890,7 +891,7 @@ export default function BlogDetailPage({
                     {data.author?.charAt(0)?.toUpperCase() || "A"}
                   </div>
                   <Link
-                    href={`/auther/${data.author.split(" ").join("-").toLowerCase()}`}
+                    href={`/author/${data.authslug || data.author.split(" ").join("-").toLowerCase()}`}
                     className="font-medium text-neutral-700"
                   >
                     {data.author || "Anonymous"}

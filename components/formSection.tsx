@@ -70,12 +70,16 @@ interface RegistrationSectionProps {
   FORM_CONFIG: FormConfig;
   onSubmitted?: (response: any) => void;
   shadowless?: boolean;
+  fullWidthButton?: boolean;
+  mutedIcons?: boolean;
 }
 
 export default function FormSection({
   FORM_CONFIG,
   onSubmitted,
   shadowless = false,
+  fullWidthButton = false,
+  mutedIcons = false,
 }: RegistrationSectionProps) {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
@@ -675,7 +679,7 @@ export default function FormSection({
                         )}
 
                         <div className="relative">
-                          <field.icon className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#f36d45]" />
+                          <field.icon className={`absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 ${mutedIcons ? "text-[#4B5563]" : "text-[#f36d45]"}`} />
 
                           <input
                             name={field.name}
@@ -714,7 +718,7 @@ export default function FormSection({
                         )}
 
                         <div className="relative">
-                          <field.icon className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#f36d45]" />
+                          <field.icon className={`absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 ${mutedIcons ? "text-[#4B5563]" : "text-[#f36d45]"}`} />
 
                           <input
                             name={field.name}
@@ -753,7 +757,7 @@ export default function FormSection({
                         )}
 
                         <div className="relative">
-                          <field.icon className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#f36d45]" />
+                          <field.icon className={`absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 ${mutedIcons ? "text-[#4B5563]" : "text-[#f36d45]"}`} />
 
                           <input
                             name={field.name}
@@ -799,7 +803,7 @@ export default function FormSection({
                         )}
 
                         <div className="relative">
-                          <field.icon className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#f36d45]" />
+                          <field.icon className={`absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 ${mutedIcons ? "text-[#4B5563]" : "text-[#f36d45]"}`} />
 
                           <input
                             name={field.name}
@@ -838,7 +842,7 @@ export default function FormSection({
                         )}
 
                         <div className="relative">
-                          <field.icon className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#f36d45]" />
+                          <field.icon className={`absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 ${mutedIcons ? "text-[#4B5563]" : "text-[#f36d45]"}`} />
 
                           <input
                             name={field.name}
@@ -986,7 +990,7 @@ export default function FormSection({
                           )}
                         </label>
 
-                        <div className="grid grid-cols-3 gap-2.5">
+                        <div className={`grid gap-2.5 ${fullWidthButton ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-3"}`}>
                           {field.options?.map((option) => {
                             const OptionIcon = option.icon;
 
@@ -1051,7 +1055,7 @@ export default function FormSection({
                                   <OptionIcon
                                     className={`
                           h-4 w-4 shrink-0
-                          ${isSelected ? "text-[#f36d45]" : "text-gray-500"}
+                          ${mutedIcons ? "text-[#4B5563]" : isSelected ? "text-[#f36d45]" : "text-gray-500"}
                         `}
                                   />
                                 )}
@@ -1103,16 +1107,21 @@ export default function FormSection({
 
           <motion.button
             type="button"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.95 }}
+            disabled={isLoading}
+            aria-busy={isLoading}
+            whileHover={isLoading ? undefined : { scale: 1.02 }}
+            whileTap={isLoading ? undefined : { scale: 0.95 }}
             onClick={buttonConfig.action}
-            className={`px-8 py-3 text-sm font-bold rounded-lg text-white transition-all ${shadowless ? "shadow-none hover:shadow-none" : "shadow-lg hover:shadow-xl"} flex items-center gap-2 cursor-pointer`}
+            className={`px-8 py-3 text-sm font-bold rounded-lg text-white transition-all ${shadowless ? "shadow-none hover:shadow-none" : "shadow-lg hover:shadow-xl"} flex items-center justify-center gap-2 cursor-pointer disabled:cursor-wait disabled:opacity-75 ${fullWidthButton ? "w-full" : ""}`}
             style={{
               background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor})`,
             }}
           >
-            {buttonConfig.text}
-            {buttonConfig.icon && <buttonConfig.icon className="w-4 h-4" />}
+            {isLoading ? (
+              <><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />Submitting...</>
+            ) : (
+              <>{buttonConfig.text}{buttonConfig.icon && <buttonConfig.icon className="w-4 h-4" />}</>
+            )}
           </motion.button>
         </div>
       </form>

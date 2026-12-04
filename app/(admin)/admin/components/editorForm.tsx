@@ -1406,9 +1406,9 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
 
   if (slug === "new" && !selectedKey) {
     return (
-      <div className="p-8">
-        <h1 className="text-2xl font-bold mb-6">Select Page Template</h1>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="mx-auto w-full max-w-7xl p-4 sm:p-5">
+        <h1 className="mb-4 text-2xl font-bold text-[#172b4d]">Select Page Template</h1>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           {Object.entries(pageData)
             .filter(([, data]: [string, any]) => data.require)
             .map(([key, data]: [string, any]) => (
@@ -1427,9 +1427,9 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
                     ...(data?.name === "ExamDetails" ? { duplicateOf: "" } : {}),
                   }));
                 }}
-                className="p-6 border rounded-xl hover:border-blue-500 hover:shadow-lg transition-all text-left"
+                className="rounded-xl border border-[#e0e4e9] bg-white p-4 text-left transition hover:border-[#f36d45]"
               >
-                <h3 className="text-lg font-semibold mb-2">{data.name}</h3>
+                <h3 className="mb-1 text-base font-semibold text-[#172b4d]">{data.name}</h3>
                 <p className="text-gray-600 text-sm">{data.description}</p>
                 {data.is_dynamic && (
                   <span className="inline-block mt-2 px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded">
@@ -1515,8 +1515,8 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
   };
 
   return (
-    <div className="max-w-7xl w-full mx-auto p-2">
-      <div className="bg-white rounded-2xl shadow-lg">
+    <div className="page-editor-form mx-auto w-full max-w-7xl p-2 sm:p-4">
+      <div className="overflow-hidden rounded-2xl border border-[#e0e4e9] bg-white">
         {error && (
           <div className="border-b border-red-200 bg-red-50 px-6 py-4">
             <p className="text-red-600">{error}</p>
@@ -1529,74 +1529,74 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
           </div>
         )}
 
-        <div className="border-b px-6 py-4">
+        <div className="border-b border-[#e7e9ed] px-4 py-3 sm:px-5">
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
-              <h1 className="text-2xl font-bold">
+              <h1 className="text-xl font-semibold text-[#172b4d] sm:text-2xl">
                 {slug === "new"
                   ? `Create New ${formData.name} Page`
                   : `Edit ${formData.name} Page`}
               </h1>
-              <p className="text-gray-600 mt-1">{formData.description}</p>
+              <p className="mt-0.5 text-sm text-[#5f6f82]">{formData.description}</p>
               {formData.is_dynamic && (
                 <span className="inline-block mt-1 px-2 py-1 bg-purple-100 text-purple-700 text-xs rounded">
                   Dynamic Page
                 </span>
               )}
             </div>
-            <div className="flex items-cetner gap-2">
+            <div className="flex items-center gap-2">
               
             <button
               onClick={() => Router.back()}
-              className="bg-red-600 text-white px-3 py-2 rounded flex items-center hover:bg-red-700 transition-colors "
+              className="flex h-9 items-center gap-1 rounded-lg border border-[#dfe4ea] bg-white px-3 text-sm font-semibold text-[#40536d] transition-colors hover:bg-[#f7f8fa]"
             >
-              <ChevronLeft />
+              <ChevronLeft size={17} />
               Back
             </button>
 
             <button
               onClick={handleSubmit}
               disabled={loading}
-              className="bg-blue-600 text-white px-3 py-2 rounded flex items-center gap-2 hover:bg-blue-700 transition-colors disabled:opacity-50"
+              className="flex h-9 items-center gap-2 rounded-lg bg-[#f36d45] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#dc5c36] disabled:opacity-50"
             >
-              <Save size={18} />
+              <Save size={16} />
               {loading ? "Saving..." : "Save Page"}
             </button>
             </div>
           </div>
         </div>
 
-        <div className="border-b px-6">
-          <div className="flex gap-6">
+        <div className="border-b border-[#e7e9ed] px-4 sm:px-5">
+          <div className="flex gap-5">
             <button
               onClick={() => setActiveTab("general")}
-              className={`py-3 px-1 border-b-2 font-medium transition-colors ${
+              className={`border-b-2 px-1 py-2.5 text-sm font-semibold transition-colors ${
                 activeTab === "general"
-                  ? "border-blue-600 text-blue-600"
+                  ? "border-[#f36d45] text-[#d95934]"
                   : "border-transparent text-gray-600 hover:text-gray-900"
               }`}
             >
-              <Settings size={18} className="inline mr-2" />
+              <Settings size={16} className="mr-1.5 inline" />
               General Information
             </button>
             <button
               onClick={() => setActiveTab("sections")}
-              className={`py-3 px-1 border-b-2 font-medium transition-colors ${
+              className={`border-b-2 px-1 py-2.5 text-sm font-semibold transition-colors ${
                 activeTab === "sections"
-                  ? "border-blue-600 text-blue-600"
+                  ? "border-[#f36d45] text-[#d95934]"
                   : "border-transparent text-gray-600 hover:text-gray-900"
               }`}
             >
-              <Layout size={18} className="inline mr-2" />
+              <Layout size={16} className="mr-1.5 inline" />
               Page Sections
             </button>
           </div>
         </div>
 
-        <div className="p-6 max-h-[70vh] overflow-y-auto">
+        <div className="p-4 sm:p-5">
           {activeTab === "general" ? (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* {slug === "new" ? } */}
 
                 <div>
@@ -1870,14 +1870,14 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
               </div>
             </div>
           ) : (
-            <div className="mt-6 space-y-4">
+            <div className="space-y-3">
               {formData?.sections?.map((section: any, idx: number) => {
                 const fields = processSectionFields(section);
 
                 return (
                   <div
                     key={idx}
-                    className="bg-white rounded-2xl shadow-sm border"
+                    className="rounded-xl border border-[#e0e4e9] bg-white"
                   >
                     <div
                       onClick={() =>
@@ -1887,7 +1887,7 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
                             : section?.name,
                         )
                       }
-                      className="flex justify-between items-center p-5 cursor-pointer hover:bg-gray-50 rounded-2xl transition"
+                      className="flex cursor-pointer items-center justify-between rounded-xl p-3.5 transition hover:bg-[#fbf7f4] sm:px-4"
                     >
                       <div>
                         <span className="font-semibold text-gray-800">
@@ -1917,8 +1917,8 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
                     </div>
 
                     {activeSection === section?.name && (
-                      <div className="border-t p-5">
-                        <div className="space-y-5">
+                      <div className="border-t border-[#e7e9ed] p-4">
+                        <div className="space-y-4">
                           {fields.map((field: any) => {
                             if (
                               field.showWhen &&

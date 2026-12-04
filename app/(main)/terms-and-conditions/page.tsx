@@ -1,5 +1,5 @@
 // app/(main)/terms-and-conditions/page.tsx
-import { getPageInfo } from "@/app/services/api";
+import { getPageInfo } from "@/app/services/publicContentCache";
 import { LegalPageLayout } from "@/components/legal-page-layout";
 import { Metadata } from "next";
 
@@ -18,8 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
       title: seo?.ogTitle || seo?.title || "Terms & Conditions",
       description: seo?.ogDescription || seo?.description,
       url: seo?.canonicalUrl
-        ? `https://ooshasprep.com/${seo.canonicalUrl}`
-        : "https://ooshasprep.com/terms-and-conditions",
+        ? `https://www.ooshasprep.com/${seo.canonicalUrl.replace(/^\/+/, "")}`
+        : "https://www.ooshasprep.com/terms-and-conditions",
       type: "website",
       images: seo?.ogImage ? [{ url: seo.ogImage }] : undefined,
     },

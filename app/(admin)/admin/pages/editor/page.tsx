@@ -162,27 +162,27 @@ const Page = () => {
 
   
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
+    <div className="min-h-screen bg-[#f7f8fa] p-3 sm:p-5">
 
 
-      <div className="flex flex-col lg:flex-row justify-between gap-5 items-center mb-8">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
         {/* Title */}
         <div className="w-full lg:w-auto">
-          <h1 className="text-3xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#172b4d] sm:text-[28px]">
             Pages
           </h1>
 
-          <p className="text-gray-500 mt-1">
+          <p className="mt-0.5 text-sm text-[#5f6f82]">
             Manage all website pages ({pagination?.total || 0})
           </p>
         </div>
 
         {/* Header Actions */}
-        <div className="flex flex-wrap gap-3 w-full lg:w-auto">
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
 
           {/* Search */}
-          <div className="relative min-w-[180px] flex-1 lg:w-80">
+          <div className="relative min-w-[180px] flex-1 sm:w-64 sm:flex-none">
             <Search
               className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
               size={18}
@@ -196,17 +196,17 @@ const Page = () => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl bg-white focus:ring-2 focus:ring-orange-500 outline-none"
+              className="h-10 w-full rounded-xl border border-[#dfe4ea] bg-white pl-10 pr-3 text-sm font-medium text-[#253b58] outline-none placeholder:font-normal focus:border-[#f36d45] focus:ring-2 focus:ring-[#f36d45]/10"
             />
           </div>
 
           {/* View Toggle */}
-          <div className="flex items-center bg-white border border-gray-200 rounded-xl p-1">
+          <div className="flex items-center rounded-xl border border-[#dfe4ea] bg-white p-1">
 
             {/* List */}
             <button
               onClick={() => setViewMode("list")}
-              className={`h-10 w-10 rounded-lg flex items-center justify-center transition ${
+              className={`h-8 w-8 rounded-lg flex items-center justify-center transition ${
                 viewMode === "list"
                   ? "bg-orange-500 text-white"
                   : "text-gray-500 hover:bg-orange-50"
@@ -219,7 +219,7 @@ const Page = () => {
             {/* Grid */}
             <button
               onClick={() => setViewMode("grid")}
-              className={`h-10 w-10 rounded-lg flex items-center justify-center transition ${
+              className={`h-8 w-8 rounded-lg flex items-center justify-center transition ${
                 viewMode === "grid"
                   ? "bg-orange-500 text-white"
                   : "text-gray-500 hover:bg-orange-50"
@@ -233,7 +233,7 @@ const Page = () => {
           {/* Create */}
           <button
             onClick={() => router.push("/admin/pages/editor/new") }
-            className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-xl transition">
+            className="flex h-10 items-center gap-2 rounded-xl bg-[#f36d45] px-4 text-sm font-semibold text-white transition hover:bg-[#dc5c36]">
               
             <Plus size={18} />
             Create
@@ -267,7 +267,7 @@ const Page = () => {
         <>
         
           {viewMode === "grid" && (
-            <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
 
               {pages.map((pageItem) => (
                 <div
@@ -277,7 +277,7 @@ const Page = () => {
                       `/admin/pages/editor/${pageItem.slug}`
                     )
                   }
-                  className="group bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-lg hover:border-orange-200 transition cursor-pointer"
+                  className="group cursor-pointer rounded-2xl border border-[#e0e4e9] bg-white p-4 transition hover:border-[#f0b9a6]"
                 >
                   <div className="flex justify-between gap-4">
 
@@ -286,7 +286,7 @@ const Page = () => {
 
                       <div className="flex items-center gap-3">
 
-                        <div className="h-11 w-11 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-orange-50">
                           <FileText
                             size={20}
                             className="text-orange-500"
@@ -294,7 +294,7 @@ const Page = () => {
                         </div>
 
                         <div className="min-w-0">
-                          <h2 className="font-semibold text-lg text-gray-900 truncate">
+                          <h2 className="truncate text-base font-semibold text-[#172b4d]">
                             {pageItem.name}
                           </h2>
 
@@ -304,11 +304,11 @@ const Page = () => {
                         </div>
                       </div>
 
-                      <p className="text-gray-500 text-sm mt-5">
+                      <p className="mt-3 text-sm text-gray-500">
                         Manage page content & SEO
                       </p>
 
-                      <div className="mt-5">
+                      <div className="mt-3">
                         <span
                           className={`inline-flex px-3 py-1.5 rounded-full text-xs font-medium ${
                             pageItem.seoMeta?.isPublished
@@ -325,7 +325,7 @@ const Page = () => {
 
                     {/* Actions */}
                     <div
-                      className="flex flex-col gap-2 shrink-0"
+                      className="flex shrink-0 flex-col gap-1.5"
                       onClick={(e) =>
                         e.stopPropagation()
                       }
@@ -339,7 +339,7 @@ const Page = () => {
                             e
                           )
                         }
-                        className="h-10 w-10 rounded-xl bg-blue-50 flex items-center justify-center hover:bg-blue-500 transition group/btn"
+                        className="group/btn flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 transition hover:bg-blue-500"
                         title="Duplicate page"
                       >
                         <Copy
@@ -355,7 +355,7 @@ const Page = () => {
                             `/admin/pages/editor/${pageItem.slug}`
                           )
                         }
-                        className="h-10 w-10 rounded-xl bg-orange-50 flex items-center justify-center hover:bg-orange-500 transition group/btn"
+                        className="group/btn flex h-8 w-8 items-center justify-center rounded-lg bg-orange-50 transition hover:bg-orange-500"
                         title="Edit page"
                       >
                         <Edit
@@ -372,7 +372,7 @@ const Page = () => {
                             e
                           )
                         }
-                        className="h-10 w-10 rounded-xl bg-red-50 flex items-center justify-center hover:bg-red-500 hover:text-white transition"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-600 transition hover:bg-red-500 hover:text-white"
                         title="Delete page"
                       >
                         <Trash2 size={17} />
@@ -385,10 +385,10 @@ const Page = () => {
           )}
 
           {viewMode === "list" && (
-            <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+            <div className="overflow-hidden rounded-2xl border border-[#e0e4e9] bg-white">
 
               {/* List Header */}
-              <div className="hidden xl:grid grid-cols-[minmax(160px,1fr)_90px_100px_100px_100px] gap-4 px-6 py-4 bg-gray-50 border-b border-gray-200 text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <div className="hidden grid-cols-[minmax(200px,1fr)_130px_160px_100px_120px] gap-3 border-b border-[#e7e9ed] bg-[#fbf7f4] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#4a5668] xl:grid">
                 <div>Page</div>
                 <div>Template</div>
                 <div>Slug</div>
@@ -407,7 +407,7 @@ const Page = () => {
                       `/admin/pages/editor/${pageItem.slug}`
                     )
                   }
-                  className={`group grid grid-cols-1 xl:grid-cols-[minmax(160px,1fr)_90px_100px_100px_100px] gap-4 items-center px-6 py-5 hover:bg-orange-50/40 transition cursor-pointer ${
+                  className={`group grid cursor-pointer grid-cols-1 items-center gap-3 px-4 py-3 transition hover:bg-orange-50/40 xl:grid-cols-[minmax(200px,1fr)_130px_160px_100px_120px] ${
                     index !== pages.length - 1
                       ? "border-b border-gray-100"
                       : ""
@@ -415,9 +415,9 @@ const Page = () => {
                 >
 
                   {/* Page */}
-                  <div className="flex items-center gap-4 min-w-0">
+                  <div className="flex min-w-0 items-center gap-3">
 
-                    <div className="h-11 w-11 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-orange-50">
                       <FileText
                         size={20}
                         className="text-orange-500"
@@ -429,16 +429,16 @@ const Page = () => {
                         {pageItem.name}
                       </h2>
 
-                      <p className="text-sm text-gray-500 truncate">
-                        Manage page content & SEO
+                      <p className="truncate text-xs text-gray-500">
+                        /{pageItem.slug}
                       </p>
                     </div>
                   </div>
 
-                  <div className="text-sm text-gray-500 truncate">{pageItem.seoMeta.template}</div>
+                  <div className="truncate text-sm text-gray-600">{pageItem.seoMeta?.template || "—"}</div>
 
                   {/* Slug */}
-                  <div className="text-sm text-gray-500 truncate">
+                  <div className="truncate text-sm text-gray-600">
                     /{pageItem.slug}
                   </div>
 
@@ -472,7 +472,7 @@ const Page = () => {
                           e
                         )
                       }
-                      className="h-10 w-10 rounded-xl bg-blue-50 flex items-center justify-center hover:bg-blue-500 transition group/btn"
+                      className="group/btn flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 transition hover:bg-blue-500"
                       title="Duplicate"
                     >
                       <Copy
@@ -487,7 +487,7 @@ const Page = () => {
                           `/admin/pages/editor/${pageItem.slug}`
                         )
                       }
-                      className="h-10 w-10 rounded-xl bg-orange-50 flex items-center justify-center hover:bg-orange-500 transition group/btn"
+                      className="group/btn flex h-8 w-8 items-center justify-center rounded-lg bg-orange-50 transition hover:bg-orange-500"
                       title="Edit"
                     >
                       <Edit
@@ -503,7 +503,7 @@ const Page = () => {
                           e
                         )
                       }
-                      className="h-10 w-10 rounded-xl bg-red-50 flex items-center justify-center hover:bg-red-500 hover:text-white transition"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-600 transition hover:bg-red-500 hover:text-white"
                       title="Delete"
                     >
                       <Trash2 size={17} />
@@ -538,7 +538,7 @@ const Page = () => {
       {!loading &&
         pagination &&
         pagination.totalPages > 1 && (
-          <div className="flex flex-wrap justify-center items-center gap-2 mt-10">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-1.5">
 
             {/* Previous */}
             <button
@@ -553,15 +553,13 @@ const Page = () => {
 
             {/* Pages */}
             {Array.from(
-              {
-                length: pagination.totalPages,
-              },
-              (_, i) => i + 1
+              { length: Math.min(5, pagination.totalPages) },
+              (_, i) => Math.max(1, Math.min(page - 2, pagination.totalPages - 4)) + i,
             ).map((item) => (
               <button
                 key={item}
                 onClick={() => setPage(item)}
-                className={`h-10 w-10 rounded-lg border transition ${
+                className={`h-9 w-9 rounded-lg border text-sm transition ${
                   item === pagination.page
                     ? "bg-orange-500 text-white border-orange-500"
                     : "bg-white border-gray-200 hover:bg-orange-50"
@@ -585,14 +583,14 @@ const Page = () => {
         )}
 
       {showDuplicateModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/30 p-4">
 
-          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5">
 
             {/* Modal Header */}
-            <div className="flex justify-between items-center mb-4">
+            <div className="mb-3 flex items-center justify-between">
 
-              <h3 className="text-xl font-bold">
+              <h3 className="text-lg font-semibold text-[#172b4d]">
                 Duplicate Page
               </h3>
 
@@ -605,7 +603,7 @@ const Page = () => {
             </div>
 
             {/* Page Info */}
-            <p className="text-gray-600 mb-4">
+            <p className="mb-4 text-sm text-gray-600">
               Duplicating:{" "}
               <span className="font-semibold">
                 {duplicatePage?.name}
@@ -613,7 +611,7 @@ const Page = () => {
             </p>
 
             {/* Form */}
-            <div className="space-y-4">
+            <div className="space-y-3">
 
               {/* Page Name */}
               <div>
@@ -627,7 +625,7 @@ const Page = () => {
                   onChange={(e) =>
                     setNewPageName(e.target.value)
                   }
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none"
+                  className="h-10 w-full rounded-xl border border-gray-200 px-3 text-sm font-medium text-[#253b58] outline-none focus:border-[#f36d45] focus:ring-2 focus:ring-[#f36d45]/10"
                   placeholder="Enter new page name"
                 />
               </div>
@@ -648,7 +646,7 @@ const Page = () => {
                         .replace(/\s+/g, "_")
                     )
                   }
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none"
+                  className="h-10 w-full rounded-xl border border-gray-200 px-3 text-sm font-medium text-[#253b58] outline-none focus:border-[#f36d45] focus:ring-2 focus:ring-[#f36d45]/10"
                   placeholder="Enter new page slug"
                 />
 
@@ -660,12 +658,12 @@ const Page = () => {
             </div>
 
             {/* Buttons */}
-            <div className="flex gap-3 mt-6">
+            <div className="mt-5 flex gap-2">
 
               {/* Cancel */}
               <button
                 onClick={closeDuplicateModal}
-                className="flex-1 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition"
+                className="h-9 flex-1 rounded-lg border border-gray-200 text-sm font-semibold transition hover:bg-gray-50"
               >
                 Cancel
               </button>
@@ -678,7 +676,7 @@ const Page = () => {
                   !newPageSlug.trim() ||
                   duplicating
                 }
-                className="flex-1 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="flex h-9 flex-1 items-center justify-center gap-2 rounded-lg bg-[#f36d45] text-sm font-semibold text-white transition hover:bg-[#dc5c36] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {duplicating ? (
                   <>

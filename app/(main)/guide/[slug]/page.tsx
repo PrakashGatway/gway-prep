@@ -1,4 +1,4 @@
-import axiosInstance from "@/app/lib/axios";
+import { cachedSiteApiResponse } from "@/app/services/publicContentCache";
 import SupportArticlePage from "@/components/support-articles";
 import RecentTestBlogs from "@/components/recent-test-blogs";
 
@@ -12,7 +12,7 @@ export default async function Page({ params }: PageProps) {
   const { slug } = await params;
 
   try {
-    const res = await axiosInstance.get(`/articles/${slug}`);
+    const res = await cachedSiteApiResponse(`/articles/${slug}`);
 
     const article = res.data.data;
 

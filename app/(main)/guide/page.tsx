@@ -1,4 +1,4 @@
-import axiosInstance from "@/app/lib/axios";
+import { cachedSiteApiResponse } from "@/app/services/publicContentCache";
 import GuidePage from "@/components/guide";
 import RecentTestBlogs from "@/components/recent-test-blogs";
 
@@ -25,20 +25,13 @@ export default async function Page({ searchParams }) {
 
     const [allGuides, allCategory, totalGuides] = await Promise.all([
         // Current filtered/paginated guides
-        axiosInstance.get(`/articles`, {
-            params: query,
-        }),
+        cachedSiteApiResponse("/articles", query),
 
         // Categories
-        axiosInstance.get("/article-category"),
+        cachedSiteApiResponse("/article-category"),
 
         // Always get the complete total
-        axiosInstance.get("/articles", {
-            params: {
-                page: 1,
-                limit: 1,
-            },
-        }),
+        cachedSiteApiResponse("/articles", { page: 1, limit: 1 }),
     ]);
 
 

@@ -1,5 +1,5 @@
 import About from "@/components/About";
-import { getPageInfo } from "@/app/services/api";
+import { getPageInfo } from "@/app/services/publicContentCache";
 import { Metadata } from "next";
 
 
@@ -120,7 +120,7 @@ export default async function AboutPage() {
 
 
 // import About from "@/app/components/About";
-// import { getPageInfo } from "@/app/services/api";
+// import { getPageInfo } from "@/app/services/publicContentCache";
 // import { Metadata } from "next";
 
 // const SITE_URL = "https://www.ooshasprep.com"; 

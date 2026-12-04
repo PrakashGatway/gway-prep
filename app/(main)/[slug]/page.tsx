@@ -1,5 +1,5 @@
 // import Gre from "@/components/test-preparation/Gre";
-// import { getPageInfo, getPages } from "@/app/services/api";
+// import { getPageInfo, getPages } from "@/app/services/publicContentCache";
 // import Link from "next/link";
 // import { Metadata } from "next";
 // import { redirect } from "next/navigation";
@@ -327,13 +327,13 @@
 // }
 
 import Gre from "@/components/test-preparation/Gre";
-import { getPageInfo, getPages } from "@/app/services/api";
+import { getPageInfo, getPages } from "@/app/services/publicContentCache";
 import Link from "next/link";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import ExamDetails from "@/components/examDetails";
 import ScoreCalculatorPage from "@/components/calculator/page";
-import axiosInstance from "@/app/lib/axios";
+import { cachedSiteApiResponse } from "@/app/services/publicContentCache";
 import Script from "next/script";
 import SpokenEnglishTemplate from "../spoken-english-course/spoken-english-template";
 
@@ -856,7 +856,7 @@ export default async function PreparationPage({ params }: PageProps) {
   let Blogdata: any = [];
 
   try {
-    const response = await axiosInstance.get(
+    const response = await cachedSiteApiResponse(
       "/admin/blogs?limit=8&isPublished=published",
     );
 

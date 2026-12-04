@@ -2,6 +2,10 @@ import mongoose, { Schema, Document, Model } from "mongoose";
 
 export interface IAuthor extends Document {
   name: string;
+  metaTitle?: string;
+  canonicalUrl?: string;
+  metaDescription?: string;
+  metaKeywords?: string;
   subtitle: string;
   slug : string;
   shortBio: string;
@@ -18,6 +22,10 @@ export interface IAuthor extends Document {
 const AuthorSchema = new Schema<IAuthor>(
   {
     name: { type: String, required: true, trim: true },
+    metaTitle: { type: String, trim: true },
+    canonicalUrl: { type: String, trim: true },
+    metaDescription: { type: String, trim: true },
+    metaKeywords: { type: String, trim: true },
     subtitle: { type: String, trim: true },
     slug : {type: String, trim: true},
     shortBio: { type: String, trim: true },

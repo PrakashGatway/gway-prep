@@ -4,12 +4,11 @@ import Test from "@/components/tests/testCompoent";
 import { serverInstance } from "@/services/axiosInstance";
 import axios from "axios";
 import { cookies } from "next/headers";
+import { cachedPortalApiResponse } from "@/app/services/publicContentCache";
 
 export async function getServerInstance() {
   const cookieStore = await cookies();
   const token = cookieStore.get("auth_token")?.value;
-
-  console.log(token ,"kijhgfdcfgvhjkjhgfcxghjkljhgfchjkljhgfc")
 
   const instance = axios.create({
     baseURL: serverInstance.defaults.baseURL,
@@ -42,12 +41,13 @@ export default async function TestPage({ searchParams }) {
 
   try {
     // 1. Get categories
-    const categoryRes = await api.get("/categories");
+    const [categoryRes, allCourseRes] = await Promise.all([
+      cachedPortalApiResponse("/categories"),
+      api.get("/mcu/test"),
+    ]);
     Category = categoryRes.data?.data || [];
 
     // 2. Get all courses
-    const allCourseRes = await api.get("/mcu/test");
-
     console.log(allCourseRes, "res");
     AllCourses = allCourseRes.data?.data || [];
 

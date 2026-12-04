@@ -2,9 +2,9 @@ import Blog from "@/components/Blog";
 import {
   getBlogCategory,
   getPageInfo,
-} from "@/app/services/api";
+} from "@/app/services/publicContentCache";
 import type { Metadata } from "next";
-import axiosInstance from "@/app/lib/axios";
+import { cachedSiteApiResponse } from "@/app/services/publicContentCache";
 import Script from "next/script";
 
 const SITE_URL =
@@ -174,7 +174,7 @@ export default async function BlogPage({
   };
 
   try {
-    const response = await axiosInstance.get(
+    const response = await cachedSiteApiResponse(
       `/admin/blogs?${queryParams.toString()}`
     );
 

@@ -459,7 +459,6 @@ function VideoExplanationSection({ videoData }: { videoData: any }) {
 }
 
 function FreeResources({ resourcesData }: { resourcesData: any }) {
-  const { user } = useGlobal();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const router = useRouter();
   const resources = [
@@ -500,32 +499,23 @@ function FreeResources({ resourcesData }: { resourcesData: any }) {
     },
   ];
 
-  const navigateToResource = (url: string) => {
-    if (!url){
-      router.push("https://dashboard.ooshasprep.com/resources")
-    }
-
-    const destination = getDashboardDestination(url);
-    if (user) {
-      window.location.href = destination;
-      return;
-    }
-
-    router.push(`/auth?redirect=${encodeURIComponent(destination)}`);
-  };
-
   const handleResourceAction = (item: (typeof resources)[number]) => {
     if (item.buttonAction === "Popup") {
       setIsPopupOpen(true);
       return;
     }
 
-    if (item.buttonAction === "Custom URL") {
-      if (item.url.trim()) window.location.assign(item.url.trim());
+    const url = item.url.trim();
+    if (!url) {
+      router.push("/auth");
       return;
     }
 
-    navigateToResource(item.url);
+    if (url.startsWith("/") && !url.startsWith("//")) {
+      router.push(url);
+    } else {
+      window.location.assign(url);
+    }
   };
 
   return (
@@ -748,7 +738,13 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
 
     if (action === "Custom URL") {
       const customUrl = url?.trim();
-      if (customUrl) window.location.assign(customUrl);
+      if (!customUrl) {
+        router.push("/auth");
+      } else if (customUrl.startsWith("/") && !customUrl.startsWith("//")) {
+        router.push(customUrl);
+      } else {
+        window.location.assign(customUrl);
+      }
       return;
     }
 
@@ -1076,12 +1072,13 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
             </p>
             <div className="flex justify-center lg:justify-end">
               <button
+                type="button"
                 className="cursor-pointer bg-gray-700 text-white px-4 sm:px-6 py-2.5 sm:py-3 flex gap-2 items-center text-sm sm:text-base"
                 onClick={() =>
                   handleConfiguredButtonAction(
-                    officialQuestionsSection.buttonAction,
+                    officialQuestionsSection.buttonAction || "Custom URL",
                     officialQuestionsSection.buttonUrl,
-                    () => navigateToMockTest(officialQuestionsSection?.buttonUrl),
+                    () => router.push("/auth"),
                   )
                 }
               >

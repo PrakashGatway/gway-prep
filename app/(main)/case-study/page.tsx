@@ -9,7 +9,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { getStudent, getPageInfo, getPages } from "@/app/services/api";
+import { getStudent, getPageInfo, getPages } from "@/app/services/publicContentCache";
 import { slugify } from "@/app/lib/slug";
 
 import CaseStudyFaqs, { type CaseStudyFaq } from "./faqs";

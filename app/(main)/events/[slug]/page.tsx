@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, Clock3, MapPin, MonitorPlay, Spark
 import { connectDB } from "@/app/lib/db";
 import Event from "@/app/Model/Event";
 import { ensureStarterEvents } from "@/app/lib/event-seeds";
+import { unstable_cache } from "next/cache";
 import EventEnquiryForm from "../enquiry-form";
 import EventFaqs from "../../case-study/faqs";
 import {
@@ -17,10 +18,19 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.ooshasprep.com
 export const dynamic = "force-dynamic";
 type EventDetailProps = { params: Promise<{ slug: string }> };
 
+const getCachedEvent = unstable_cache(
+  async (slug: string) => {
+    await ensureStarterEvents();
+    const event = await Event.findOne({ slug, isPublished: true }).lean();
+    return event ? JSON.parse(JSON.stringify(event)) : null;
+  },
+  ["public-event-detail-v1"],
+  { revalidate: 900 },
+);
+
 async function loadEvent(slug: string) {
   try {
-    await ensureStarterEvents();
-    return await Event.findOne({ slug, isPublished: true }).lean();
+    return await getCachedEvent(slug);
   } catch (error) {
     console.error("[EVENT DETAIL]", error);
     return null;

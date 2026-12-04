@@ -235,49 +235,46 @@ const ExamDetails = ({ pagedata, Data, slug, Blogdata }: any) => {
             ))}
           </div>
         </div>
-        <div className="relative z-10 mx-auto bg-white max-w-7xl mx-auto px-1x py-0 xl:py-4">
-          {/* Heading */}
-          <h1 className="mb-4 text-left text-2xl font-bold leading-tight sm:text-3xl lg:text-[36px] lg:leading-[1.25]">
-            <span className="text-primary">
-              {basicInfo.title?.split("||")[0]}
-            </span>
-
-            <span className="text-black">
-              {basicInfo.title?.split("||")[1]}
-            </span>
-
-            <span className="text-black">
-              {basicInfo.title?.split("||")[2]}
-            </span>
-          </h1>
-
+        <div className="relative z-10 mx-auto w-full max-w-7xl bg-white">
           {/* Main Content */}
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_365px]">
             {/* Left Content */}
             <div className="min-w-0 w-full">
-              {/* Hero Image */}
-              <div className="w-full overflow-hidden">
-                <img
-                  src={
-                    basicInfo?.image ||
-                    "https://res.cloudinary.com/drsainihk/image/upload/v1784546671/cway-admin/rx2e0kmbnawefickyvqr.webp"
-                  }
-                  alt={`${basicInfo?.title || "Hero"} image`}
-                  className="block w-full h-auto max-h-[500px] object-contain object-left"
-                />
+              <div className="relative overflow-hidden rounded-[28px] bg-[#FDF4EF] px-3 pb-5 pt-7 sm:px-6">
+                
+                <h1 className="relative max-w-3xl text-left text-[1.8rem] font-semibold leading-[1.22] tracking-tight text-[#2D2927] sm:text-4xl">
+                  <span className="text-primary">{basicInfo?.title?.split("||")[0]?.trim()}</span>
+                  {basicInfo?.title?.split("||")[1] && (
+                    <span> {basicInfo.title.split("||")[1].trim()}</span>
+                  )}
+                  {basicInfo?.title?.split("||")[2] && (
+                    <span> {basicInfo.title.split("||")[2].trim()}</span>
+                  )}
+                </h1>
+                {/* Hero Image */}
+                <div className="relative mt-6 w-full overflow-hidden rounded-2xl bg-white/75 sm:mt-8">
+                  <img
+                    src={
+                      basicInfo?.image ||
+                      "https://res.cloudinary.com/drsainihk/image/upload/v1784546671/cway-admin/rx2e0kmbnawefickyvqr.webp"
+                    }
+                    alt={`${basicInfo?.title || "Hero"} image`}
+                    className="block h-auto max-h-[460px] w-full object-contain object-center"
+                  />
+                </div>
               </div>
 
               {/* Button + Social */}
-              <div className="mt-3 flex w-full items-center justify-between">
+              <div className="mt-5 flex w-full flex-wrap items-center justify-between gap-4">
                 <button
                   type="button"
                   onClick={() => Router.push(basicInfo?.url || `/auth`)}
-                  className="inline-flex min-w-[138px] items-center justify-center bg-primary px-7 py-2 text-base font-semibold text-white transition-all duration-300 hover:opacity-90 sm:text-lg"
+                  className="inline-flex min-w-[150px] items-center justify-center rounded-full bg-primary px-7 py-3 text-sm font-semibold text-white transition-colors hover:opacity-90 sm:text-base"
                 >
                   {basicInfo?.buttonText || "Explore Now"}
                 </button>
 
-                <ul className="flex items-center gap-1.5">
+                <ul className="flex items-center gap-2">
                   {socialLinks.map((social) => {
                     const Icon = social.icon;
 
@@ -285,7 +282,7 @@ const ExamDetails = ({ pagedata, Data, slug, Blogdata }: any) => {
                       <li key={social.label}>
                         <button
                           type="button"
-                          className="flex cursor-pointer items-center transition-colors hover:opacity-70"
+                          className="flex cursor-pointer items-center rounded-full p-px transition-colors hover:bg-[#FDF4EF]"
                           onClick={() => window.open(social.url, "_blank")}
                           aria-label={`Follow us on ${social.label}`}
                         >
@@ -295,7 +292,7 @@ const ExamDetails = ({ pagedata, Data, slug, Blogdata }: any) => {
                             width={24}
                             height={24}
                             loading="lazy"
-                            className="h-6 w-6"
+                            className="h-8 w-8"
                           />
                         </button>
                       </li>
@@ -306,8 +303,8 @@ const ExamDetails = ({ pagedata, Data, slug, Blogdata }: any) => {
 
               {/* Subtitle / Description */}
               {basicInfo?.subtitle && (
-                <div className="mt-3 max-w-7xl">
-                  <div className="text-base leading-7 text-slate-700 sm:text-lg">
+                <div className="mt-6 max-w-7xl">
+                  <div className="text-base text-slate-700 ">
                     <EditorContent content_data={basicInfo.subtitle} />
                   </div>
                 </div>
@@ -1503,19 +1500,19 @@ const FORM_CONFIG: any = {
 };
 
 const LeadForm = ({ exam }: { exam: string | null }) => (
-  <div className="overflow-hidden rounded-3xl border border-[#F4D7C9]">
-    <div className="relative p-4 text-slate-700">
-      <div className="absolute top-0 right-0 text-sm bg-[#1C3058] text-white p-1.5 px-4 rounded-bl-3xl">
-        <p>Free Counselling</p>
-      </div>
-      <h2 className=" text-lg mt-2 font-bold">
+  <div className="overflow-hidden rounded-3xl border border-[#F0D8CC] bg-white">
+    <div className="border-b border-[#F4DED2] bg-[#FDF4EF] px-5 py-2.5">
+      <h2 className="text-lg font-semibold leading-snug text-[#2D2927]">
         Plan your {exam ? `${exam} ` : "exam "}success
       </h2>
+      <p className="mt-1 text-sm leading-5 text-[#665B55]">
+        Get free guidance from our team.
+      </p>
     </div>
-    <div className="px-4 ">
-      <FormSection FORM_CONFIG={FORM_CONFIG} />
-      <p className="mt-3 text-center text-xs text-slate-500">
-        Your details are used only to follow up on your enquiry.
+    <div className="exam-lead-form px-5 pb-5 pt-4">
+      <FormSection FORM_CONFIG={FORM_CONFIG} shadowless />
+      <p className="mt-4 border-t border-[#F2E8E2] pt-3 text-center text-xs leading-5 text-[#766C66]">
+        We’ll use your details only to follow up on your enquiry.
       </p>
     </div>
   </div>

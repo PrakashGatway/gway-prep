@@ -88,6 +88,17 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         : NextResponse.json({ error: "Student case study not found" }, { status: 404 });
     }
 
+    if (searchParams.get("filterOptions") === "1") {
+      const [courses, types] = await Promise.all([
+        Student.distinct("course"),
+        Student.distinct("type"),
+      ]);
+      return NextResponse.json({
+        courses: courses.filter(Boolean).sort(),
+        types: types.filter(Boolean).sort(),
+      });
+    }
+
     if (query === "all") {
       const data = await Student.find();
       return NextResponse.json({
@@ -96,21 +107,39 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     }
 
     // 2. Safely parse numbers from strings
-    const page = parseInt(searchParams.get("page") || "1", 10);
-    const limit = parseInt(searchParams.get("limit") || "10", 10);
-    const newestFirst = searchParams.get("sort") === "createdAtDesc";
+    const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get("limit") || "10", 10) || 10));
+    const sort = searchParams.get("sort");
+    const sortByCreatedAt = sort === "createdAtDesc" || sort === "createdAtAsc";
     const skip = (page - 1) * limit;
 
-    const filter = query
-      ? {
-          $or: [
-            { name: { $regex: query, $options: "i" } },
-            { type: { $regex: query, $options: "i" } },
-            { university: { $regex: query, $options: "i" } },
-            { course: {$regex: query, $options: "i"} }
-          ],
-        }
-      : {};
+    const filter: Record<string, any> = {};
+    if (query) {
+      const safeQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [
+        { name: { $regex: safeQuery, $options: "i" } },
+        { slug: { $regex: safeQuery, $options: "i" } },
+        { type: { $regex: safeQuery, $options: "i" } },
+        { university: { $regex: safeQuery, $options: "i" } },
+        { course: { $regex: safeQuery, $options: "i" } },
+      ];
+    }
+    const course = searchParams.get("course")?.trim();
+    const type = searchParams.get("type")?.trim();
+    if (course) filter.course = course;
+    if (type) filter.type = type;
+    const createdFrom = searchParams.get("createdFrom");
+    const createdTo = searchParams.get("createdTo");
+    if (createdFrom || createdTo) {
+      filter.createdAt = {};
+      if (createdFrom && /^\d{4}-\d{2}-\d{2}$/.test(createdFrom)) {
+        filter.createdAt.$gte = new Date(`${createdFrom}T00:00:00+05:30`);
+      }
+      if (createdTo && /^\d{4}-\d{2}-\d{2}$/.test(createdTo)) {
+        filter.createdAt.$lt = new Date(new Date(`${createdTo}T00:00:00+05:30`).getTime() + 86_400_000);
+      }
+      if (!Object.keys(filter.createdAt).length) delete filter.createdAt;
+    }
 
     // // 3. Parallel fetching for performance
     // const [students, total] = await Promise.all([
@@ -123,9 +152,9 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     // ]);
 
     const [students, total] = await Promise.all([
-      newestFirst
+      sortByCreatedAt
         ? Student.find(filter)
-            .sort({ createdAt: -1, _id: -1 })
+            .sort({ createdAt: sort === "createdAtAsc" ? 1 : -1, _id: sort === "createdAtAsc" ? 1 : -1 })
             .skip(skip)
             .limit(limit)
             .lean()

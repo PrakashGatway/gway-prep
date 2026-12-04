@@ -1,5 +1,5 @@
 import ContactUs from "@/components/contactUs";
-import { getPageInfo } from "@/app/services/api";
+import { getPageInfo } from "@/app/services/publicContentCache";
 import Script from "next/script";
 
 const SITE_URL =

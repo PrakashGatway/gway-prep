@@ -223,15 +223,13 @@ export function Footer({ Data = [] }: FooterProps) {
               </h3>
               <ul className="space-y-2 text-sm text-gray-700">
                 {quickLinks.map((link) => (
-                  <li key={link.label}>
-                    <li
-                      className="group relative w-fit cursor-pointer py-px transition-all duration-300 ease-out hover:translate-x-1 hover:text-primary"
-                      onClick={() => router.push(link.path)}
-                    >
-                      {link.label}
-
-                      <span className="absolute bottom-0 left-0 h-[2px] w-0 rounded-full bg-primary transition-all duration-300 ease-out group-hover:w-full" />
-                    </li>
+                  <li
+                    key={link.label}
+                    className="group relative w-fit cursor-pointer py-px transition-all duration-300 ease-out hover:translate-x-1 hover:text-primary"
+                    onClick={() => router.push(link.path)}
+                  >
+                    {link.label}
+                    <span className="absolute bottom-0 left-0 h-[2px] w-0 rounded-full bg-primary transition-all duration-300 ease-out group-hover:w-full" />
                   </li>
                 ))}
               </ul>
@@ -263,14 +261,13 @@ export function Footer({ Data = [] }: FooterProps) {
               </h3>
               <ul className="space-y-2 text-sm text-gray-700">
                 {calculator.map((resource) => (
-                  <li key={resource.slug}>
-                    <li
-                      className="group relative w-fit cursor-pointer py-px transition-all duration-300 ease-out hover:translate-x-1 hover:text-primary"
-                      onClick={() => router.push(resource.slug)}
-                    >
-                      {resource?.seoMeta?.navTitle}
-                      <span className="absolute bottom-0 left-0 h-[2px] w-0 rounded-full bg-primary transition-all duration-300 ease-out group-hover:w-full" />
-                    </li>
+                  <li
+                    key={resource.slug}
+                    className="group relative w-fit cursor-pointer py-px transition-all duration-300 ease-out hover:translate-x-1 hover:text-primary"
+                    onClick={() => router.push(resource.slug)}
+                  >
+                    {resource?.seoMeta?.navTitle}
+                    <span className="absolute bottom-0 left-0 h-[2px] w-0 rounded-full bg-primary transition-all duration-300 ease-out group-hover:w-full" />
                   </li>
                 ))}
               </ul>

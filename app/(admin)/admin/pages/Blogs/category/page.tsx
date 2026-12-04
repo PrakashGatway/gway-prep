@@ -106,46 +106,46 @@ const BlogcategoryPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f8fa] px-4 py-6 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#f7f8fa] px-3 py-4 sm:px-5 lg:px-6">
       <div className="mx-auto max-w-[1500px]">
 
         {/* ================= HEADER ================= */}
-        <div className="mb-5 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-[30px] font-bold tracking-tight text-[#071b38] sm:text-[36px]">
-              Support Articles
+            <h1 className="text-2xl font-bold tracking-tight text-[#172b4d] sm:text-[28px]">
+              Blog Categories
             </h1>
 
-            <p className="mt-1 text-[16px] text-[#687b95]">
-              Manage and organize support articles for your users.
+            <p className="mt-0.5 text-sm text-[#5f6f82]">
+              Organize your blog articles by category.
             </p>
           </div>
 
           <button
             onClick={() => setShowForm(true)}
-            className="inline-flex h-[56px] items-center justify-center gap-3 rounded-[17px] bg-[#ff6900] px-7 text-[16px] font-semibold text-white shadow-sm transition hover:bg-[#ed5f00] active:scale-[0.98]"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#f36d45] px-4 text-sm font-semibold text-white transition hover:bg-[#dc5c36]"
           >
-            <Plus size={21} strokeWidth={2.5} />
+            <Plus size={17} strokeWidth={2.5} />
             Create Category
           </button>
         </div>
 
         {/* ================= TABS ================= */}
-        <div className="mb-5 border-b border-[#dfe3e8]">
-          <div className="flex gap-7">
+        <div className="mb-4 border-b border-[#e2e6ea]">
+          <div className="flex gap-5">
 
             <button
               onClick={() => router.push("/admin/pages/Blogs")}
-              className="flex items-center gap-3 px-2 pb-4 pt-1 text-[16px] font-semibold text-[#718198] transition hover:text-[#ff6633]"
+              className="flex items-center gap-2 px-2 pb-2.5 pt-1 text-sm font-semibold text-[#627187] transition hover:text-[#dc5c36]"
             >
-              <FileText size={21} strokeWidth={2} />
-              Support Articles
+              <FileText size={17} strokeWidth={2} />
+              Blogs
             </button>
 
             <button
-              className="relative flex items-center gap-3 px-6 pb-4 pt-1 text-[16px] font-semibold text-[#ff6633]"
+              className="relative flex items-center gap-2 px-2 pb-2.5 pt-1 text-sm font-semibold text-[#dc5c36]"
             >
-              <FolderOpen size={21} strokeWidth={2} />
+              <FolderOpen size={17} strokeWidth={2} />
 
               Categories
 
@@ -156,18 +156,18 @@ const BlogcategoryPage = () => {
         </div>
 
         {/* ================= SEARCH ================= */}
-        <div className="mb-5 rounded-[20px] border border-[#e0e4e9] bg-white p-5 shadow-[0_2px_5px_rgba(0,0,0,0.05)] sm:p-6">
+        <div className="mb-4 rounded-2xl border border-[#e0e4e9] bg-white p-3 sm:p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
 
-            <div className="w-full sm:max-w-[600px]">
-              <label className="mb-2 block text-[14px] font-semibold text-[#253b58]">
+            <div className="w-full sm:max-w-[480px]">
+              <label className="mb-1.5 block text-sm font-semibold text-[#253b58]">
                 Search Categories
               </label>
 
               <div className="relative">
                 <Search
-                  size={21}
-                  className="absolute left-5 top-1/2 -translate-y-1/2 text-[#94a3b8]"
+                  size={17}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94a3b8]"
                 />
 
                 <input
@@ -175,14 +175,14 @@ const BlogcategoryPage = () => {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by category name..."
-                  className="h-[55px] w-full rounded-[15px] border border-[#dfe4ea] bg-[#fafbfc] pl-12 pr-12 text-[16px] text-[#253b58] outline-none transition placeholder:text-[#9aa9bd] focus:border-[#ff7043] focus:ring-2 focus:ring-[#ff7043]/10"
+                  className="h-10 w-full rounded-xl border border-[#dfe4ea] bg-white pl-10 pr-10 text-sm font-medium text-[#253b58] outline-none transition placeholder:font-normal placeholder:text-[#8b99aa] focus:border-[#f36d45] focus:ring-2 focus:ring-[#f36d45]/10"
                 />
 
                 {search && (
                   <button
                     type="button"
                     onClick={clearSearch}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#94a3b8] transition hover:text-[#ff6633]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94a3b8] transition hover:text-[#dc5c36]"
                   >
                     <X size={18} />
                   </button>
@@ -192,17 +192,17 @@ const BlogcategoryPage = () => {
 
             <button
               onClick={clearSearch}
-              className="flex h-[55px] items-center justify-center gap-2 rounded-[15px] border border-[#dfe4ea] bg-white px-6 text-[16px] font-medium text-[#40536d] transition hover:border-[#ff7043] hover:text-[#ff7043]"
+              className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[#dfe4ea] bg-white px-4 text-sm font-semibold text-[#40536d] transition hover:border-[#f36d45] hover:text-[#dc5c36]"
             >
-              <RotateCcw size={18} />
-              Clear Filters
+              <RotateCcw size={15} />
+              Clear
             </button>
 
           </div>
         </div>
 
         {/* ================= CATEGORY TABLE ================= */}
-        <div className="overflow-hidden rounded-[20px] border border-[#dfe4e8] bg-white shadow-[0_2px_5px_rgba(0,0,0,0.04)]">
+        <div className="overflow-hidden rounded-2xl border border-[#dfe4e8] bg-white">
 
           {fetchLoading ? (
             <div className="flex min-h-[300px] items-center justify-center">
@@ -243,25 +243,25 @@ const BlogcategoryPage = () => {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[700px] border-collapse text-left">
+              <table className="w-full min-w-[600px] border-collapse text-left">
 
                 {/* TABLE HEADER */}
                 <thead>
-                  <tr className="bg-[#f96b45] text-white">
+                  <tr className="border-b border-[#e7e9ed] bg-[#fbf7f4] text-[#4a5668]">
 
-                    <th className="w-[90px] border-r border-white/30 px-5 py-5 text-[13px] font-bold">
+                    <th className="w-12 px-4 py-3 text-xs font-semibold">
                       #
                     </th>
 
-                    <th className="border-r border-white/30 px-5 py-5 text-[13px] font-bold">
+                    <th className="px-4 py-3 text-xs font-semibold">
                       CATEGORY
                     </th>
 
-                    <th className="w-[200px] border-r border-white/30 px-5 py-5 text-[13px] font-bold">
+                    <th className="w-[175px] px-4 py-3 text-xs font-semibold">
                       CREATED AT
                     </th>
 
-                    <th className="w-[150px] px-5 py-5 text-[13px] font-bold">
+                    <th className="w-[100px] px-4 py-3 text-xs font-semibold">
                       ACTIONS
                     </th>
 
@@ -277,39 +277,36 @@ const BlogcategoryPage = () => {
                     >
 
                       {/* NUMBER */}
-                      <td className="border-r border-[#dfe3e7] px-5 py-5 text-[15px] text-[#8291a5]">
+                      <td className="px-4 py-3 text-sm text-[#8291a5]">
                         {index + 1}
                       </td>
 
                       {/* CATEGORY */}
-                      <td className="border-r border-[#dfe3e7] px-5 py-4">
-                        <div className="flex items-center gap-4">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
 
-                          <div className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[14px] bg-[#fff4ec]">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#fff4ec]">
                             <FolderOpen
-                              size={22}
+                              size={17}
                               className="text-[#ff6500]"
                             />
                           </div>
 
                           <div>
-                            <h3 className="text-[16px] font-bold text-[#102744]">
+                            <h3 className="text-sm font-semibold text-[#102744]">
                               {category.name}
                             </h3>
 
-                            <p className="mt-1 text-[13px] text-[#91a0b4]">
-                              Blog support category
-                            </p>
                           </div>
 
                         </div>
                       </td>
 
                       {/* CREATED DATE */}
-                      <td className="border-r border-[#dfe3e7] px-5 py-4">
+                      <td className="px-4 py-3">
                         {category.createdAt ? (
                           <>
-                            <div className="text-[14px] font-medium text-[#253b58]">
+                            <div className="text-sm font-medium text-[#253b58]">
                               {new Date(
                                 category.createdAt
                               ).toLocaleDateString("en-GB", {
@@ -319,7 +316,7 @@ const BlogcategoryPage = () => {
                               })}
                             </div>
 
-                            <div className="mt-1 text-[13px] text-[#91a0b4]">
+                            <div className="mt-0.5 text-xs text-[#91a0b4]">
                               {new Date(
                                 category.createdAt
                               ).toLocaleTimeString("en-US", {
@@ -336,17 +333,17 @@ const BlogcategoryPage = () => {
                       </td>
 
                       {/* ACTIONS */}
-                      <td className="px-5 py-4">
-                        <div className="flex items-center justify-center">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center">
 
                           <button
                             onClick={() =>
                               handleDelete(category._id)
                             }
                             title="Delete Category"
-                            className="flex h-[45px] w-[45px] items-center justify-center rounded-[13px] border border-[#ffd5d5] bg-white text-[#ff6262] transition hover:bg-[#fff2f2] hover:text-[#ef4444]"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#ffd5d5] bg-white text-[#d94848] transition hover:bg-[#fff2f2]"
                           >
-                            <Trash2 size={19} />
+                            <Trash2 size={16} />
                           </button>
 
                         </div>
@@ -378,7 +375,7 @@ const BlogcategoryPage = () => {
         {/* ================= CREATE MODAL ================= */}
         {showForm && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 backdrop-blur-[2px]"
+            className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/30 px-4"
             onMouseDown={(e) => {
               if (e.target === e.currentTarget) {
                 setShowForm(false);
@@ -387,18 +384,18 @@ const BlogcategoryPage = () => {
           >
             <form
               onSubmit={handleSubmit}
-              className="w-full max-w-[500px] overflow-hidden rounded-[22px] bg-white shadow-2xl"
+              className="w-full max-w-[420px] overflow-hidden rounded-2xl bg-white"
             >
 
               {/* MODAL HEADER */}
-              <div className="flex items-center justify-between border-b border-[#e8ebef] px-6 py-5">
+              <div className="flex items-center justify-between border-b border-[#e8ebef] px-5 py-4">
                 <div>
-                  <h2 className="text-[21px] font-bold text-[#102744]">
+                  <h2 className="text-lg font-semibold text-[#102744]">
                     Create Category
                   </h2>
 
-                  <p className="mt-1 text-sm text-[#7c8da4]">
-                    Add a new support article category.
+                  <p className="mt-0.5 text-sm text-[#617086]">
+                    Add a category for your blogs.
                   </p>
                 </div>
 
@@ -415,9 +412,9 @@ const BlogcategoryPage = () => {
               </div>
 
               {/* MODAL BODY */}
-              <div className="px-6 py-6">
+              <div className="px-5 py-4">
 
-                <label className="mb-2 block text-[14px] font-semibold text-[#253b58]">
+                <label className="mb-1.5 block text-sm font-semibold text-[#253b58]">
                   Category Name
                 </label>
 
@@ -428,12 +425,12 @@ const BlogcategoryPage = () => {
                   onChange={(e) => setName(e.target.value)}
                   autoFocus
                   required
-                  className="h-[55px] w-full rounded-[14px] border border-[#dfe4ea] bg-[#fafbfc] px-4 text-[16px] text-[#253b58] outline-none transition placeholder:text-[#9aa9bd] focus:border-[#ff7043] focus:ring-2 focus:ring-[#ff7043]/10"
+                  className="h-10 w-full rounded-xl border border-[#dfe4ea] bg-white px-3 text-sm font-medium text-[#253b58] outline-none transition placeholder:font-normal placeholder:text-[#8b99aa] focus:border-[#f36d45] focus:ring-2 focus:ring-[#f36d45]/10"
                 />
               </div>
 
               {/* MODAL FOOTER */}
-              <div className="flex justify-end gap-3 border-t border-[#e8ebef] bg-[#fafbfc] px-6 py-4">
+              <div className="flex justify-end gap-2 border-t border-[#e8ebef] px-5 py-3">
 
                 <button
                   type="button"
@@ -441,7 +438,7 @@ const BlogcategoryPage = () => {
                     setShowForm(false);
                     setName("");
                   }}
-                  className="h-[45px] rounded-[12px] border border-[#dfe4ea] bg-white px-5 text-[15px] font-medium text-[#40536d] transition hover:bg-[#f5f7f9]"
+                  className="h-9 rounded-lg border border-[#dfe4ea] bg-white px-4 text-sm font-medium text-[#40536d] transition hover:bg-[#f5f7f9]"
                 >
                   Cancel
                 </button>
@@ -449,7 +446,7 @@ const BlogcategoryPage = () => {
                 <button
                   type="submit"
                   disabled={loading || !name.trim()}
-                  className="h-[45px] rounded-[12px] bg-[#ff6900] px-6 text-[15px] font-semibold text-white transition hover:bg-[#ed5f00] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-9 rounded-lg bg-[#f36d45] px-4 text-sm font-semibold text-white transition hover:bg-[#dc5c36] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {loading ? "Saving..." : "Create Category"}
                 </button>

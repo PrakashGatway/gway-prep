@@ -30,6 +30,7 @@ interface Blog {
   title: string;
   excerpt: string;
   image: string;
+  imageAlt?: string;
   category: string;
   categories?: string[];
   author: string;
@@ -275,6 +276,8 @@ export default function BlogPage({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState("categories");
+  const [pendingCategory, setPendingCategory] = useState<string | null>(null);
+  const isPending = pendingCategory !== null;
 
   // Local search input
   const [search, setSearch] = useState(filters.search || "");
@@ -283,6 +286,10 @@ export default function BlogPage({
   useEffect(() => {
     setSearch(filters.search || "");
   }, [filters.search]);
+
+  useEffect(() => {
+    setPendingCategory(null);
+  }, [filters.category, filters.page, filters.search]);
 
   const categoryRef = useRef(null);
 
@@ -389,7 +396,8 @@ export default function BlogPage({
 
     params.set("page", String(page));
 
-    router.push(`${pathname}?${params.toString()}`);
+    setPendingCategory(filters.category || "All categories");
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   /**
@@ -397,6 +405,7 @@ export default function BlogPage({
    */
 
   const handleCategoryChange = (category: string) => {
+    if (category === (filters.category || "")) return;
     const params = new URLSearchParams(searchParams.toString());
 
     if (category) {
@@ -408,7 +417,8 @@ export default function BlogPage({
     // category change should start from page 1
     params.delete("page");
 
-    router.push(`${pathname}?${params.toString()}`);
+    setPendingCategory(category || "All categories");
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   const clearFilters = () => {
@@ -527,8 +537,10 @@ export default function BlogPage({
       scrollbar-hide rounded-full p-1 px-12"
               >
                 <button
+                  type="button"
+                  disabled={isPending}
                   onClick={() => handleCategoryChange("")}
-                  className={`shrink-0 rounded-full px-5 py-2 text-base
+                  className={`shrink-0 rounded-full px-5 py-2 text-base transition-opacity disabled:cursor-wait disabled:opacity-60
         font-medium transition-all ${
           !filters.category
             ? "bg-orange-50 text-[#f36d45]"
@@ -543,9 +555,11 @@ export default function BlogPage({
 
                   return (
                     <button
+                      type="button"
+                      disabled={isPending}
                       key={category._id}
                       onClick={() => handleCategoryChange(category.name)}
-                      className={`shrink-0 rounded-full px-6 py-2 text-base
+                      className={`shrink-0 rounded-full px-6 py-2 text-base transition-opacity disabled:cursor-wait disabled:opacity-60
             font-medium transition-all ${
               isActive
                 ? "bg-orange-50 text-[#f36d45]"
@@ -572,34 +586,35 @@ export default function BlogPage({
             </div>
           </div>
 
+          <div className="relative min-h-[300px]">
           {blogs.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:gap-10 lg:grid-cols-3">
               {blogs.map((post) => (
                 <article
                   key={post._id}
                   onClick={() => navigateToBlog(post.slug)}
-                  className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-gray-300 bg-white p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-md h"
+                  className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-gray-300 bg-gray-50 p-2.5 transition-all duration-300 hover:-translate-y-1"
                 >
                   {/* Blog Image */}
-                  <div className="relative xl:h-[220px] h-[150px] w-full overflow-hidden rounded-3xl">
+                  <div className="relative xl:h-[200px] h-[150px] w-full overflow-hidden rounded-xl">
                     <Image
                       src={post.image || "/placeholder-blog.jpg"}
-                      alt={post.title}
+                      alt={post.imageAlt?.trim() || post.title}
                       fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="object-cover transition-transform duration-500 group-hover:scale-102"
                     />
+                    <div className="absolute bottom-0 bg-white !rounded-tl-lg right-0 z-10 flex max-w-[calc(100%-1rem)] flex-wrap justify-end">
+                      {getBlogCategories(post).map((name) => (
+                        <span key={name} className=" px-1.5 py-1 text-xs font-bold text-[#c84f2d]">{name}</span>
+                      ))}
+                    </div>
                   </div>
 
                   {/* Blog Content */}
-                  <div className="flex flex-1 flex-col px-2 pt-3 ">
-                    <div className="mb-2 flex flex-wrap gap-1.5">
-                      {getBlogCategories(post).map((name) => (
-                        <span key={name} className="rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-semibold text-[#e2643f]">{name}</span>
-                      ))}
-                    </div>
+                  <div className="flex relative flex-1 flex-col px-2 pt-3 ">
                     {/* Title */}
-                    <h3 className="line-clamp-2 text-[19px] font-bold leading-[1.35] tracking-[-0.01em] text-[#17243A] transition-colors duration-200 group-hover:text-[#F0642C]">
-                      <span className="text-[#555]">
+                    <h3 className="line-clamp-2 text-[19px] font-extrabold leading-[1.35] tracking-[-0.01em] text-[#17243A] transition-colors duration-200 group-hover:text-[#F0642C]">
+                      <span className="text-[#172131]">
                         {post.title.split(":")[0]} :
                       </span>
                       <span className="text-orange-500">
@@ -607,15 +622,15 @@ export default function BlogPage({
                       </span>
                     </h3>
 
-                    {/* Description */}
-                    <p className="mt-1 line-clamp-2 text-sm leading-[1.55] text-[#777]">
+
+                   
+
+                    <p className="mt-1 line-clamp-2 text-sm font-medium leading-[1.55] text-[#454b55]">
                       {post.metaDescription ||
                         post.excerpt ||
                         post.content ||
                         "Discover useful tips, strategies and expert guidance to help you prepare better and achieve your goals."}
                     </p>
-
-                   
 
                     {/* Read More */}
                     <div className="mt-auto flex justify-between items-center py-4 ">
@@ -630,7 +645,7 @@ export default function BlogPage({
                       </div>
                     )} */}
                      {post.updatedAt && (
-                      <div className="mt-3 flex items-center gap-1.5 text-xs text-[#777]">
+                      <div className="mt-1.5 flex items-center gap-1.5 text-xs text-gray-700">
                         <Calendar size={14} aria-hidden="true" />
                         <span>Last Update {new Date(post.updatedAt).toLocaleDateString("en-IN", {
                           day: "2-digit",
@@ -645,7 +660,7 @@ export default function BlogPage({
                           e.stopPropagation();
                           navigateToBlog(post.slug);
                         }}
-                        className="rounded-full bg-[#f36d45] px-5 py-1.5 text-sm font-medium text-white transition-all duration-200 hover:bg-[#e45724] hover:shadow-sm cursor-pointer"
+                        className="cursor-pointer text-base font-semibold text-orange-500 underline underline-offset-4 transition-colors duration-200 hover:text-[#e45724]"
                       >
                         Read more
                       </button>
@@ -654,11 +669,34 @@ export default function BlogPage({
                 </article>
               ))}
             </div>
+          ) : isPending ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, index) => (
+                <div key={index} className="animate-pulse overflow-hidden rounded-3xl border border-gray-200 bg-white p-2.5">
+                  <div className="h-[150px] w-full rounded-2xl bg-slate-100 xl:h-[220px]" />
+                  <div className="space-y-3 px-2 pt-4">
+                    <div className="h-3 w-24 rounded bg-slate-100" />
+                    <div className="h-5 w-4/5 rounded bg-slate-100" />
+                    <div className="h-3 w-full rounded bg-slate-100" />
+                    <div className="h-3 w-2/3 rounded bg-slate-100" />
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : (
             <div className="py-10 text-center text-gray-500">
               No blogs found. Try adjusting your search or category.
             </div>
           )}
+          {isPending && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/75 backdrop-blur-[1px]" role="status" aria-live="polite">
+              <span className="inline-flex items-center gap-2 rounded-full border border-orange-100 bg-white/95 px-4 py-2 text-xs font-semibold text-[#d9551f] shadow-sm">
+                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#f36d45]/25 border-t-[#f36d45]" />
+                Loading {pendingCategory ? `${pendingCategory} blogs` : "blogs"}…
+              </span>
+            </div>
+          )}
+          </div>
 
           {/* Pagination */}
           {pagination.totalPages > 1 && (

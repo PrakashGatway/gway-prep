@@ -12,11 +12,28 @@ export const createStudent = async (data: any) => {
     return res.data;
 };
 
-export const getStudent = async (query = "", page = 1, limit = 10, sort: "createdAtDesc" | "" = "") => {
+export const getStudent = async (
+    query = "",
+    page = 1,
+    limit = 10,
+    sort: "createdAtDesc" | "createdAtAsc" | "" = "",
+    filters: { course?: string; type?: string; createdFrom?: string; createdTo?: string } = {},
+) => {
+    const params = new URLSearchParams({ query, page: String(page), limit: String(limit) });
+    if (sort) params.set("sort", sort);
+    if (filters.course) params.set("course", filters.course);
+    if (filters.type) params.set("type", filters.type);
+    if (filters.createdFrom) params.set("createdFrom", filters.createdFrom);
+    if (filters.createdTo) params.set("createdTo", filters.createdTo);
     const res = await axiosInstance.get(
-        `/admin/student?query=${encodeURIComponent(query)}&page=${page}&limit=${limit}${sort ? `&sort=${sort}` : ""}`
+        `/admin/student?${params.toString()}`
     );
     return res.data;
+};
+
+export const getStudentFilterOptions = async () => {
+    const res = await axiosInstance.get("/admin/student?filterOptions=1");
+    return res.data as { courses: string[]; types: string[] };
 };
 
 export const getStudentBySlug = async (slug: string) => {

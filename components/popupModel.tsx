@@ -13,6 +13,7 @@ import {
   Check,
 } from "lucide-react";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import FormSection from "./formSection";
 import axiosInstance from "@/app/lib/axios";
 import toast from "react-hot-toast";
@@ -151,7 +152,7 @@ export default function PopupModal({
     },
   };
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {isPopupOpen && (
         <motion.div
@@ -353,7 +354,8 @@ export default function PopupModal({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 

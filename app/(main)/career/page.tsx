@@ -1,5 +1,5 @@
 import Career from "@/components/Career";
-import { getPageInfo } from "@/app/services/api";
+import { getPageInfo } from "@/app/services/publicContentCache";
 
 import { Metadata } from "next";
 

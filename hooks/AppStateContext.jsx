@@ -72,7 +72,7 @@ export function GlobalProvider({ children }) {
     if (!loading) {
       userInfo();
     }
-  }, [loading, authToken, userInfo]);
+  }, [loading, userInfo]);
 
   const logout = async () => {
     try {

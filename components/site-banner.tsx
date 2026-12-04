@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
-import PopupModal from "@/components/popupModel";
+import dynamic from "next/dynamic";
+
+const PopupModal = dynamic(() => import("@/components/popupModel"), { ssr: false });
 
 type BannerAction = "contact-page" | "popup-form" | "route" | "none";
 type BannerDirection = "center" | "bottom-right" | "both";
@@ -38,9 +40,7 @@ export default function SiteBanner() {
     setFormOpen(false);
 
     const path = normalizePath(pathname);
-    void fetch(`/api/banners?slug=${encodeURIComponent(path)}`, {
-      cache: "no-store",
-    })
+    void fetch(`/api/banners?slug=${encodeURIComponent(path)}`)
       .then((response) => (response.ok ? response.json() : null))
       .then((result) => {
         if (cancelled || !result?.data) return;
@@ -218,7 +218,7 @@ export default function SiteBanner() {
         </aside>
       )}
 
-      {banner.action === "popup-form" && (
+      {banner.action === "popup-form" && formOpen && (
         <PopupModal isPopupOpen={formOpen} setIsPopupOpen={setFormOpen} />
       )}
     </>

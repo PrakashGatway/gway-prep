@@ -16,7 +16,7 @@ import { Mission } from "@/components/mission";
 import { Aboutresult } from "@/components/about_result";
 import { AboutSection } from "@/components/about-section";
 import { Banerhome } from "@/components/banerhome";
-import { getPageInfo, getPages, getStudent } from "../services/api";
+import { getPageInfo, getPages, getStudent } from "../services/publicContentCache";
 import Script from "next/script";
 export const dynamic = "force-dynamic";
 
@@ -84,9 +84,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const pageData = await getPageInfo("home");
-  const NavData = await getPages("30");
-  const studentsData = await getStudent("", 1, 8);
+  const [pageData, NavData, studentsData] = await Promise.all([
+    getPageInfo("home"),
+    getPages("30"),
+    getStudent("", 1, 8),
+  ]);
 
   const sections = pageData?.sections || {};
 

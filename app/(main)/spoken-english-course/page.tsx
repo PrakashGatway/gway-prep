@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getPageInfo } from "@/app/services/api";
+import { getPageInfo } from "@/app/services/publicContentCache";
 import SpokenEnglishTemplate from "./spoken-english-template";
 
 export const dynamic = "force-dynamic";

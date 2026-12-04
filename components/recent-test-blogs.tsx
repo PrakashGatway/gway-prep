@@ -13,6 +13,7 @@ type Blog = {
   slug: string;
   title: string;
   image?: string;
+  imageAlt?: string;
   metaDescription?: string;
   createdAt?: string;
   isPublished?: boolean;
@@ -43,7 +44,7 @@ function BlogCarousel({ blogs }: { blogs: Blog[] }) {
             <Link href={`/blog/${blog.slug}`} className="group flex h-full min-h-[340px] flex-col overflow-hidden rounded-2xl border border-[#F1DED5] bg-white transition hover:-translate-y-1 ">
               <div className="relative h-44 overflow-hidden bg-[#FFF0E9]">
                 {blog.image ? (
-                  <img src={blog.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-102" />
+                  <img src={blog.image} alt={blog.imageAlt?.trim() || blog.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-102" />
                 ) : (
                   <div className="flex h-full items-center justify-center text-[#F36D45]"><BookOpenText size={44} aria-hidden="true" /></div>
                 )}

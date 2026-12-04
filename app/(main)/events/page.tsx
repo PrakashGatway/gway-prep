@@ -16,6 +16,7 @@ import Event from "@/app/Model/Event";
 import RecentBlogsSlider from "./recent-blogs-slider";
 import EventEnquiryForm from "./enquiry-form";
 import EventFaqs from "../case-study/faqs";
+import { unstable_cache } from "next/cache";
 import {
   getEventsFaqItems,
   loadEventsPageContent,
@@ -24,6 +25,43 @@ import {
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.ooshasprep.com";
 const PAGE_SIZE = 9;
+
+const loadEventListing = unstable_cache(
+  async (filters: { search: string; category: string; mode: string; type: string; time: string }, requestedPage: number) => {
+    await ensureStarterEvents();
+    const query: Record<string, any> = { isPublished: true };
+    if (filters.category) query.category = filters.category;
+    if (filters.mode) query.mode = filters.mode;
+    if (filters.type) query.eventType = filters.type;
+    query.startDate = filters.time === "past" ? { $lt: new Date() } : { $gte: new Date() };
+    if (filters.search) {
+      const escaped = filters.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(escaped, "i");
+      query.$or = ["title", "summary", "description", "category", "eventType", "location"]
+        .map((field) => ({ [field]: regex }));
+    }
+    await connectDB();
+    const [total, categoryOptions, typeOptions] = await Promise.all([
+      Event.countDocuments(query),
+      Event.distinct("category", { isPublished: true }),
+      Event.distinct("eventType", { isPublished: true }),
+    ]);
+    const page = Math.min(requestedPage, Math.max(1, Math.ceil(total / PAGE_SIZE)));
+    const events = await Event.find(query)
+      .sort({ isFeatured: -1, startDate: filters.time === "past" ? -1 : 1 })
+      .skip((page - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE)
+      .lean();
+    return JSON.parse(JSON.stringify({
+      events,
+      total,
+      categories: categoryOptions.filter(Boolean).sort(),
+      eventTypes: typeOptions.filter(Boolean).sort(),
+    }));
+  },
+  ["public-events-list-v1"],
+  { revalidate: 900 },
+);
 
 type EventsPageProps = {
   searchParams: Promise<{
@@ -178,54 +216,7 @@ export default async function EventsPage({
   let total = 0;
 
   try {
-    await ensureStarterEvents();
-
-    const query: Record<string, any> = { isPublished: true };
-    if (filters.category) query.category = filters.category;
-    if (filters.mode) query.mode = filters.mode;
-    if (filters.type) query.eventType = filters.type;
-
-    query.startDate =
-      filters.time === "past"
-        ? { $lt: new Date() }
-        : { $gte: new Date() };
-
-    if (filters.search) {
-      const escaped = filters.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const regex = new RegExp(escaped, "i");
-      query.$or = [
-        { title: regex },
-        { summary: regex },
-        { description: regex },
-        { category: regex },
-        { eventType: regex },
-        { location: regex },
-      ];
-    }
-
-    await connectDB();
-
-    const [count, categoryOptions, typeOptions] = await Promise.all([
-      Event.countDocuments(query),
-      Event.distinct("category", { isPublished: true }),
-      Event.distinct("eventType", { isPublished: true }),
-    ]);
-
-    total = count;
-    categories = categoryOptions.filter(Boolean).sort();
-    eventTypes = typeOptions.filter(Boolean).sort();
-
-    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-    const page = Math.min(requestedPage, totalPages);
-
-    events = await Event.find(query)
-      .sort({
-        isFeatured: -1,
-        startDate: filters.time === "past" ? -1 : 1,
-      })
-      .skip((page - 1) * PAGE_SIZE)
-      .limit(PAGE_SIZE)
-      .lean();
+    ({ events, categories, eventTypes, total } = await loadEventListing(filters, requestedPage));
   } catch (error) {
     console.error("[EVENT PAGE]", error);
   }

@@ -24,6 +24,10 @@ const CKEditorComponent = dynamic(
   { ssr: false }
 );
 interface Author {
+  metaTitle?: string;
+  canonicalUrl?: string;
+  metaDescription?: string;
+  metaKeywords?: string;
   _id?: string;
   name: string;
   slug: string;
@@ -40,6 +44,10 @@ interface Author {
 }
 
 const emptyAuthor: Author = {
+  metaTitle: "",
+  canonicalUrl: "",
+  metaDescription: "",
+  metaKeywords: "",
   name: "",
   subtitle: "",
   slug : "",
@@ -220,6 +228,10 @@ const AuthorPage = () => {
     setEditingId(author._id || null);
 
     setFormData({
+      metaTitle: author.metaTitle || "",
+      canonicalUrl: author.canonicalUrl || "",
+      metaDescription: author.metaDescription || "",
+      metaKeywords: author.metaKeywords || "",
       name: author.name || "",
       subtitle: author.subtitle || "",
       slug : author.slug || "",
@@ -284,7 +296,7 @@ const AuthorPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+    <div className="mx-auto min-h-screen max-w-7xl p-4 md:p-6">
 
 
       <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -294,7 +306,7 @@ const AuthorPage = () => {
             Authors
           </h1>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm font-medium text-slate-600">
             Manage Ooshas Prep authors and their profiles.
           </p>
         </div>
@@ -302,7 +314,7 @@ const AuthorPage = () => {
         <button
           type="button"
           onClick={openCreateModal}
-          className="flex w-fit items-center gap-2 rounded-lg bg-orange-500 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-orange-600"
+          className="flex w-fit items-center gap-2 rounded-xl bg-[#F36D45] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#d95c39]"
         >
           <Plus size={18} />
 
@@ -310,7 +322,11 @@ const AuthorPage = () => {
         </button>
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+        <div className="flex items-center justify-between border-b border-gray-100 bg-[#fff9f6] px-4 py-3 sm:px-5">
+          <span className="text-sm font-bold text-slate-800">Author profiles</span>
+          <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#b64d2f]">{authors.length} authors</span>
+        </div>
 
         {fetchLoading ? (
           <div className="flex min-h-[250px] items-center justify-center">
@@ -351,21 +367,21 @@ const AuthorPage = () => {
             {authors.map((author) => (
               <div
                 key={author._id}
-                className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between"
+                className="flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-[#fffcfa] sm:px-5 md:flex-row md:items-center md:justify-between"
               >
 
                 {/* AUTHOR INFO */}
 
-                <div className="flex items-center gap-4">
+                <div className="flex min-w-0 items-start gap-3 md:items-center">
 
                   {author.image ? (
                     <img
                       src={author.image}
                       alt={author.name}
-                      className="h-16 w-16 rounded-full object-cover"
+                      className="h-12 w-12 shrink-0 rounded-xl border border-gray-100 object-cover sm:h-14 sm:w-14"
                     />
                   ) : (
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-orange-100">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#fff0e9] sm:h-14 sm:w-14">
                       <User
                         size={28}
                         className="text-orange-500"
@@ -373,19 +389,24 @@ const AuthorPage = () => {
                     </div>
                   )}
 
-                  <div>
+                  <div className="min-w-0">
 
-                    <h3 className="font-semibold text-gray-900">
+                    <h3 className="text-sm font-bold text-[#243044] sm:text-base">
                       {author.name}
                     </h3>
 
                     {author.subtitle && (
-                      <p className="text-sm text-gray-500">
+                      <p className="mt-0.5 text-sm font-medium text-slate-600">
                         {author.subtitle}
                       </p>
                     )}
 
-                    <div className="mt-2 flex flex-wrap gap-2">
+                    {author.slug && (
+                      <a href={`/author/${encodeURIComponent(author.slug)}`} target="_blank" rel="noopener noreferrer" className="mt-1 block w-fit text-xs font-medium text-[#bd502f] hover:underline">
+                        /author/{author.slug} ↗
+                      </a>
+                    )}
+                    <div className="mt-2 flex flex-wrap gap-1.5">
 
                       {author.experience && (
                         <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-600">
@@ -412,10 +433,10 @@ const AuthorPage = () => {
 
                 {/* ACTIONS */}
 
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center justify-end gap-2 border-t border-gray-100 pt-3 md:border-0 md:pt-0">
 
                   <span
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${
+                    className={`mr-1 rounded-full px-3 py-1 text-xs font-semibold ${
                       author.isActive
                         ? "bg-green-50 text-green-600"
                         : "bg-red-50 text-red-600"
@@ -428,16 +449,20 @@ const AuthorPage = () => {
 
                   <button
                     type="button"
+                    aria-label={`Edit ${author.name}`}
+                    title="Edit author"
                     onClick={() =>
                       handleEdit(author)
                     }
-                    className="rounded-lg border border-gray-200 p-2 text-gray-600 transition hover:bg-gray-50 hover:text-orange-500"
+                    className="rounded-lg bg-slate-50 p-2 text-slate-600 transition hover:bg-orange-50 hover:text-[#d95c39]"
                   >
                     <Pencil size={17} />
                   </button>
 
                   <button
                     type="button"
+                    aria-label={`Delete ${author.name}`}
+                    title="Delete author"
                     onClick={() =>
                       author._id &&
                       handleDelete(author._id)
@@ -445,7 +470,7 @@ const AuthorPage = () => {
                     disabled={
                       deleteLoading === author._id
                     }
-                    className="rounded-lg border border-red-100 p-2 text-red-500 transition hover:bg-red-50 disabled:opacity-50"
+                    className="rounded-lg bg-rose-50 p-2 text-rose-600 transition hover:bg-rose-100 disabled:cursor-wait disabled:opacity-50"
                   >
                     <Trash2 size={17} />
                   </button>
@@ -628,6 +653,23 @@ const AuthorPage = () => {
 
                 </div>
 
+
+                <fieldset className="space-y-3 rounded-xl border border-gray-200 p-4">
+                  <legend className="px-2 text-sm font-bold text-gray-800">SEO details (optional)</legend>
+                  <label className="block text-sm font-medium text-gray-700">Canonical URL
+                    <input type="url" name="canonicalUrl" value={formData.canonicalUrl || ""} onChange={handleChange} placeholder="https://www.ooshasprep.com/author/author-slug" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+                  </label>
+                  <label className="block text-sm font-medium text-gray-700">Meta title
+                    <input name="metaTitle" value={formData.metaTitle || ""} onChange={handleChange} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+                  </label>
+                  <label className="block text-sm font-medium text-gray-700">Meta description
+                    <textarea name="metaDescription" value={formData.metaDescription || ""} onChange={handleChange} rows={3} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+                  </label>
+                  <label className="block text-sm font-medium text-gray-700">Keywords (comma separated)
+                    <input name="metaKeywords" value={formData.metaKeywords || ""} onChange={handleChange} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+                  </label>
+                  <p className="text-xs text-gray-500">Enter the preferred full page URL. Blank SEO fields are omitted from the page metadata.</p>
+                </fieldset>
 
                 <div>
 

@@ -391,6 +391,13 @@ export const pageData: any = {
             accept: "image/*",
           },
           {
+            name: "imageAlt",
+            label: "Main Image Alt Text",
+            type: "text",
+            required: false,
+            placeholder: "Describe the image (defaults to blog title)",
+          },
+          {
             name: "metaTitle",
             label: "Meta Title",
             type: "text",
@@ -2691,18 +2698,19 @@ export const pageData: any = {
             label: "Button Text",
             type: "text",
           },
-          // {
-          //   name: "buttonAction",
-          //   label: "Button Action",
-          //   type: "select",
-          //   option: ["Popup", "Custom URL"],
-          // },
-          // {
-          //   name: "buttonUrl",
-          //   label: "Button Custom URL",
-          //   type: "text",
-          //   showWhen: { field: "buttonAction", equals: "Custom URL" },
-          // },
+          {
+            name: "buttonAction",
+            label: "Button Action",
+            type: "select",
+            option: ["Popup", "Custom URL"],
+          },
+          {
+            name: "buttonUrl",
+            label: "Button Custom URL",
+            type: "text",
+            placeholder: "https://example.com or /your-page (blank opens login)",
+            showWhen: { field: "buttonAction", equals: "Custom URL" },
+          },
         ],
       },
       {
@@ -3068,7 +3076,19 @@ export const pageData: any = {
               { name: "title", label: "Title", type: "text" },
               { name: "description", label: "Description", type: "text" },
               { name: "buttonText", label: "Button Text", type: "text" },
-            
+              {
+                name: "buttonAction",
+                label: "Button Action",
+                type: "select",
+                option: ["Popup", "Custom URL"],
+              },
+              {
+                name: "url",
+                label: "Custom URL",
+                type: "text",
+                placeholder: "https://example.com or /your-page (blank opens login)",
+                showWhen: { field: "buttonAction", equals: "Custom URL" },
+              },
             ],
           },
         ],

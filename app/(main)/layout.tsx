@@ -5,7 +5,7 @@ import Script from "next/script";
 import "../globals.css";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { getPages } from "../services/api";
+import { getPages } from "../services/publicContentCache";
 import { GlobalProvider } from "@/hooks/AppStateContext";
 import { Toaster } from "react-hot-toast";
 import SiteBanner from "@/components/site-banner";
@@ -19,9 +19,6 @@ export const metadata: Metadata = {
     "Ooshas Prep | IELTS, GRE, GMAT, SAT, TOEFL & PTE Online Test Preparation",
   description:
     "Prepare for IELTS, GRE, GMAT, SAT, TOEFL, and PTE with Ooshas Prep. Access expert study materials, mock tests, practice questions, performance analytics, and a powerful exam portal to achieve your target scores and study abroad success.",
-  icons: {
-    icon: "/images/ooshasprep.png",
-  },
 };
 
 // export const revalidate = 600;
@@ -60,7 +57,7 @@ export default async function RootLayout({
   
 
   return (
-    <html lang="en" className={`${plusJakarta.variable} ${inter.variable}`}>
+    <html lang="en" className={`${plusJakarta.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
         <Script
           async

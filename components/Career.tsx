@@ -964,45 +964,7 @@ export default function CareersPage({ sections }: any) {
         </div>
       </section>
 
-      {/* ---------------- Built For Career ---------------- */}
-      <section className="bg-[#FCEEE5]  ">
-        <div className="max-w-7xl mx-auto px-0">
-          <div className="rounded-sm overflow-hidden">
-            <div className="grid lg:grid-cols-2 items-center gap-10 lg:gap-16 px-8 md:px-0 py-6">
-              {/* Left Content */}
-              <div className="max-w-xl">
-                <h1 className="text-left text-2xl md:text-3xl lg:text-4xl font-bold leading:7 lg:leading-14">
-                  {data.build?.title.split("||")[0]}
-                  <span className="text-primary">
-                    {data.build?.title.split("||")[1]}
-                  </span>
-                </h1>
-                <p className="mt-6 text-black/80 text-lg max-w-md leading-relaxed">
-                  {data.build.description}
-                </p>
-                <div className="mt-8 flex gap-4 flex-wrap">
-                  <a
-                    href="#open-positions"
-                    className="px-5 py-3 rounded-xl text-white text-base font-semibold hover:opacity-90 transition"
-                    style={{ backgroundColor: orange }}
-                  >
-                    {data.build.buttons.primary}
-                  </a>
-                </div>
-              </div>
 
-              {/* Right Image */}
-              <div className="flex justify-center lg:justify-end">
-                <img
-                  src="/herom image 22.webp"
-                  alt="Career Illustration"
-                  className="w-full max-w-[500px] h-auto object-contain"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* ---------------- Stats + Growth path ---------------- */}
       <section className="max-w-7xl mx-auto px-6 md:px-0 py-12 gap-8">

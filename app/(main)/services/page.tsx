@@ -1,7 +1,7 @@
 import React from "react";
 import { Metadata } from "next";
 import ServicesPage from "@/components/servicesPage";
-import { getPageInfo } from "@/app/services/api";
+import { getPageInfo } from "@/app/services/publicContentCache";
 
 const SITE_URL = "https://www.ooshasprep.com";
 

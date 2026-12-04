@@ -1,5 +1,5 @@
 import SATCourses from "@/components/sat-courses/courses";
-import { serverInstance } from "@/services/axiosInstance";
+import { cachedPortalApiResponse } from "@/app/services/publicContentCache";
 
 export default async function CoursesPage({ searchParams }) {
   let Courses = [];
@@ -15,16 +15,13 @@ export default async function CoursesPage({ searchParams }) {
 
   try {
     // 1. Get categories
-    const categoryRes = await serverInstance.get("/categories");
+    const [categoryRes, allCourseRes] = await Promise.all([
+      cachedPortalApiResponse("/categories"),
+      cachedPortalApiResponse("/courses", { limit: 20 }),
+    ]);
     Category = categoryRes.data?.data || [];
 
     // 2. Get all courses
-    const allCourseRes = await serverInstance.get("/courses", {
-      params: {
-        limit: 20,
-      },
-    });
-
     AllCourses = allCourseRes.data?.data || [];
 
     // 3. Find SAT category
@@ -36,13 +33,11 @@ export default async function CoursesPage({ searchParams }) {
 
     // 4. Get SAT courses
     if (isSat?._id) {
-      const courseRes = await serverInstance.get("/courses", {
-        params: {
-          category: isSat._id,
-          search,
-          sort,
-          limit: 20,
-        },
+      const courseRes = await cachedPortalApiResponse("/courses", {
+        category: isSat._id,
+        search,
+        sort,
+        limit: 20,
       });
 
       Courses = courseRes.data?.data || [];

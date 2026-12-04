@@ -35,7 +35,6 @@ export default function RecentBlogsSlider({ blog }) {
     const controller = new AbortController();
     fetch("/api/admin/blogs?page=1&limit=6", {
       signal: controller.signal,
-      cache: "no-store",
     })
       .then(async (response) => {
         if (!response.ok) throw new Error("Could not load recent blogs");

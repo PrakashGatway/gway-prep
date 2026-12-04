@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ExamDetails from "@/components/examDetails";
-import axiosInstance from "@/app/lib/axios";
-import { getPageInfo, getPages } from "@/app/services/api";
+import { cachedSiteApiResponse } from "@/app/services/publicContentCache";
+import { getPageInfo, getPages } from "@/app/services/publicContentCache";
 import { slugify } from "@/app/lib/slug";
 
 interface ExamSubpageProps {
@@ -99,8 +99,7 @@ export default async function ExamSubpage({ params }: ExamSubpageProps) {
 
   const [pages, blogResponse] = await Promise.all([
     getPages(300).catch(() => []),
-    axiosInstance
-      .get("/admin/blogs?limit=8&isPublished=published")
+    cachedSiteApiResponse("/admin/blogs?limit=8&isPublished=published")
       .then((response) => response.data?.data || [])
       .catch(() => []),
   ]);

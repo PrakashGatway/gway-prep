@@ -43,7 +43,12 @@ export async function GET(
 
     return NextResponse.json(
       { message: "Blog fetched", data: Array.isArray(blog) ? blog : { ...blog, categories: getBlogCategories(blog) } },
-      { status: 200 },
+      {
+        status: 200,
+        headers: includeDraft
+          ? { "Cache-Control": "private, no-store" }
+          : { "Cache-Control": "public, max-age=900, s-maxage=900" },
+      },
     );
   } catch (error) {
     console.error("[BLOG GET]", error);

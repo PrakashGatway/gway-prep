@@ -27,10 +27,15 @@ const Blog = () => {
   const [allCategory,setallCategory] = useState([])
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
-  const [pagination, setpagination] = useState(null);
+  const [pagination, setpagination] = useState<{ page: number; totalPages: number; total: number } | null>(null);
   const [debouncing,setdebouncing] = useState("")
 
   const limit = 10;
+  const totalPages = pagination?.totalPages || 1;
+  const visiblePages = Array.from(
+    { length: Math.min(5, totalPages) },
+    (_, index) => Math.max(1, Math.min(page - 2, totalPages - 4)) + index,
+  );
 
   useEffect(() => {
   const timer = setTimeout(() => {
@@ -84,6 +89,7 @@ const Blog = () => {
     setSearch("");
     setCategory("");
     setStatus("");
+    setPage(1);
   };
 
   const formatDate = (date?: string) => {
@@ -118,83 +124,83 @@ const Blog = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f8fa] px-4 py-6 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#f7f8fa] px-3 py-4 sm:px-5 lg:px-6">
       <div className="mx-auto max-w-[1500px]">
         {/* ================= HEADER ================= */}
-        <div className="mb-5 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-[30px] font-bold tracking-tight text-[#071b38] sm:text-[36px]">
-              Support Blogs
+            <h1 className="text-2xl font-bold tracking-tight text-[#172b4d] sm:text-[28px]">
+              Blogs
             </h1>
 
-            <p className="mt-1 text-[16px] text-[#687b95]">
-              Manage and organize support Blogs for your users.
+            <p className="mt-0.5 text-sm text-[#5f6f82]">
+              Manage articles, categories, and publishing.
             </p>
           </div>
 
           <button
             onClick={() => router.push("/admin/pages/Blogs/add")}
-            className="inline-flex h-[56px] items-center justify-center gap-3 rounded-[17px] bg-[#ff6900] px-7 text-[16px] font-semibold text-white shadow-sm transition hover:bg-[#ed5f00] active:scale-[0.98]"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#f36d45] px-4 text-sm font-semibold text-white transition hover:bg-[#dc5c36]"
           >
-            <Plus size={21} strokeWidth={2.5} />
-            Create Support Article
+            <Plus size={17} strokeWidth={2.5} />
+            Create Blog
           </button>
         </div>
 
         {/* ================= TABS ================= */}
-        <div className="mb-5 border-b border-[#dfe3e8]">
-          <div className="flex gap-7">
-            <button className="relative flex items-center gap-3 px-6 pb-4 pt-1 text-[16px] font-semibold text-[#ff6633]">
-              <FileText size={21} strokeWidth={2} />
-              Support Blogs
+        <div className="mb-4 border-b border-[#e2e6ea]">
+          <div className="flex gap-5">
+            <button className="relative flex items-center gap-2 px-2 pb-2.5 pt-1 text-sm font-semibold text-[#dc5c36]">
+              <FileText size={17} strokeWidth={2} />
+              Blogs
               <span className="absolute bottom-0 left-0 h-[3px] w-full rounded-full bg-[#ff6633]" />
             </button>
 
             <button
               onClick={() => router.push("/admin/pages/Blogs/category")}
-              className="flex items-center gap-3 px-2 pb-4 pt-1 text-[16px] font-semibold text-[#718198] transition hover:text-[#ff6633]"
+              className="flex items-center gap-2 px-2 pb-2.5 pt-1 text-sm font-semibold text-[#627187] transition hover:text-[#dc5c36]"
             >
-              <FolderOpen size={21} strokeWidth={2} />
+              <FolderOpen size={17} strokeWidth={2} />
               Categories
             </button>
           </div>
         </div>
 
         {/* ================= FILTER BOX ================= */}
-        <div className="mb-5 rounded-[20px] border border-[#e0e4e9] bg-white p-5 shadow-[0_2px_5px_rgba(0,0,0,0.05)] sm:p-6">
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.5fr_1fr_1fr_auto] lg:items-end">
+        <div className="mb-4 rounded-2xl border border-[#e0e4e9] bg-white p-3 sm:p-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_auto] lg:items-end">
             {/* Search */}
             <div>
-              <label className="mb-2 block text-[14px] font-semibold text-[#253b58]">
+              <label className="mb-1.5 block text-sm font-semibold text-[#253b58]">
                 Search Blogs
               </label>
 
               <div className="relative">
                 <Search
-                  size={21}
-                  className="absolute left-5 top-1/2 -translate-y-1/2 text-[#94a3b8]"
+                  size={17}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94a3b8]"
                 />
 
                 <input
                   type="text"
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                   placeholder="Search by title, description..."
-                  className="h-[55px] w-full rounded-[15px] border border-[#dfe4ea] bg-[#fafbfc] pl-12 pr-4 text-[16px] text-[#253b58] outline-none transition placeholder:text-[#9aa9bd] focus:border-[#ff7043] focus:ring-2 focus:ring-[#ff7043]/10"
+                  className="h-10 w-full rounded-xl border border-[#dfe4ea] bg-white pl-10 pr-3 text-sm font-medium text-[#253b58] outline-none transition placeholder:font-normal placeholder:text-[#8b99aa] focus:border-[#f36d45] focus:ring-2 focus:ring-[#f36d45]/10"
                 />
               </div>
             </div>
 
             {/* Category */}
             <div>
-              <label className="mb-2 block text-[14px] font-semibold text-[#253b58]">
+              <label className="mb-1.5 block text-sm font-semibold text-[#253b58]">
                 Category
               </label>
 
               <select
                 value={category}
                 onChange={(e) => { setCategory(e.target.value); setPage(1); }}
-                className="h-[55px] w-full appearance-auto rounded-[15px] border border-[#dfe4ea] bg-[#fafbfc] px-4 text-[16px] text-[#253b58] outline-none transition focus:border-[#ff7043] focus:ring-2 focus:ring-[#ff7043]/10"
+                className="h-10 w-full rounded-xl border border-[#dfe4ea] bg-white px-3 text-sm font-medium text-[#253b58] outline-none transition focus:border-[#f36d45] focus:ring-2 focus:ring-[#f36d45]/10"
               >
                 <option value="">Choose Category</option>
 
@@ -208,14 +214,14 @@ const Blog = () => {
 
             {/* Status */}
             <div>
-              <label className="mb-2 block text-[14px] font-semibold text-[#253b58]">
+              <label className="mb-1.5 block text-sm font-semibold text-[#253b58]">
                 Status
               </label>
 
               <select
                 value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className="h-[55px] w-full appearance-auto rounded-[15px] border border-[#dfe4ea] bg-[#fafbfc] px-4 text-[16px] text-[#253b58] outline-none transition focus:border-[#ff7043] focus:ring-2 focus:ring-[#ff7043]/10"
+                onChange={(e) => { setStatus(e.target.value); setPage(1); }}
+                className="h-10 w-full rounded-xl border border-[#dfe4ea] bg-white px-3 text-sm font-medium text-[#253b58] outline-none transition focus:border-[#f36d45] focus:ring-2 focus:ring-[#f36d45]/10"
               >
                 <option value="">All Status</option>
                 <option value="published">Published</option>
@@ -226,16 +232,16 @@ const Blog = () => {
             {/* Clear */}
             <button
               onClick={clearFilters}
-              className="flex h-[55px] items-center justify-center gap-2 rounded-[15px] border border-[#dfe4ea] bg-white px-6 text-[16px] font-medium text-[#40536d] transition hover:border-[#ff7043] hover:text-[#ff7043]"
+              className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[#dfe4ea] bg-white px-4 text-sm font-semibold text-[#40536d] transition hover:border-[#f36d45] hover:text-[#dc5c36]"
             >
-              <RotateCcw size={18} />
-              Clear Filters
+              <RotateCcw size={15} />
+              Clear
             </button>
           </div>
         </div>
 
         {/* ================= TABLE ================= */}
-        <div className="overflow-hidden rounded-[20px] border border-[#dfe4e8] bg-white shadow-[0_2px_5px_rgba(0,0,0,0.04)]">
+        <div className="overflow-hidden rounded-2xl border border-[#dfe4e8] bg-white">
           {loading ? (
             <div className="flex min-h-[300px] items-center justify-center">
               <div className="flex flex-col items-center gap-3">
@@ -259,35 +265,35 @@ const Blog = () => {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1050px] border-collapse text-left">
+              <table className="w-full min-w-[940px] border-collapse text-left">
                 {/* TABLE HEADER */}
                 <thead>
-                  <tr className="bg-[#f96b45] text-white">
-                    <th className="w-[75px] border-r border-white/30 px-5 py-5 text-[13px] font-bold">
+                  <tr className="border-b border-[#e7e9ed] bg-[#fbf7f4] text-[#4a5668]">
+                    <th className="w-12 px-4 py-3 text-xs font-semibold">
                       #
                     </th>
 
-                    <th className="min-w-[500px] border-r border-white/30 px-5 py-5 text-[13px] font-bold">
+                    <th className="min-w-[320px] px-4 py-3 text-xs font-semibold">
                       ARTICLE
                     </th>
 
-                    <th className="w-[150px] border-r border-white/30 px-5 py-5 text-[13px] font-bold">
+                    <th className="w-[150px] px-4 py-3 text-xs font-semibold">
                       CATEGORY
                     </th>
 
-                    <th className="w-[170px] border-r border-white/30 px-5 py-5 text-[13px] font-bold">
+                    <th className="w-[120px] px-4 py-3 text-xs font-semibold">
                       STATUS
                     </th>
 
-                    <th className="w-[100px] border-r border-white/30 px-5 py-5 text-center text-[13px] font-bold">
+                    <th className="w-[90px] px-4 py-3 text-center text-xs font-semibold">
                       VIEWS
                     </th>
 
-                    <th className="w-[150px] border-r border-white/30 px-5 py-5 text-[13px] font-bold">
+                    <th className="w-[135px] px-4 py-3 text-xs font-semibold">
                       CREATED AT
                     </th>
 
-                    <th className="w-[155px] px-5 py-5 text-[13px] font-bold">
+                    <th className="w-[110px] px-4 py-3 text-xs font-semibold">
                       ACTIONS
                     </th>
                   </tr>
@@ -301,27 +307,27 @@ const Blog = () => {
                       className="border-b border-[#dfe3e7] transition hover:bg-[#fffaf7]"
                     >
                       {/* NUMBER */}
-                      <td className="border-r border-[#dfe3e7] px-5 py-5 text-[15px] text-[#8291a5]">
-                        {index + 1}
+                      <td className="px-4 py-3 text-sm text-[#8291a5]">
+                        {(page - 1) * limit + index + 1}
                       </td>
 
                       {/* ARTICLE */}
-                      <td className="border-r border-[#dfe3e7] px-5 py-4">
-                        <div className="flex items-center gap-4">
-                          <div className="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-[15px] bg-[#fff5ec]">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#fff5ec]">
                             {blog.image ? (
                               <img
                                 src={blog.image}
-                                alt={blog.title || "Article"}
-                                className="h-[50px] w-[50px] rounded-[15px] object-cover"
+                                alt={blog.imageAlt?.trim() || blog.title || "Article"}
+                                className="h-11 w-11 object-cover"
                               />
                             ) : (
                               <BookOpen size={23} className="text-[#ff6500]" />
                             )}
                           </div>
 
-                          <div className="">
-                            <h3 className="line-clamp-2 text-sm font-bold text-[#102744]">
+                          <div className="min-w-0">
+                            <h3 className="line-clamp-2 text-sm font-semibold leading-5 text-[#102744]">
                               {blog.title || "Untitled Article"}
                             </h3>
 
@@ -331,23 +337,23 @@ const Blog = () => {
                       </td>
 
                       {/* CATEGORY */}
-                      <td className="border-r border-[#dfe3e7] px-5 py-5">
-                        <div className="flex flex-wrap justify-center gap-1.5">
+                      <td className="px-4 py-3">
+                        <div className="flex flex-wrap gap-1">
                           {getBlogCategories(blog).length ? getBlogCategories(blog).map((name) => (
-                            <span key={name} className="rounded-[12px] bg-[#fff4ec] px-3 py-1.5 text-[12px] font-semibold text-[#ff5f00]">{name}</span>
+                            <span key={name} className="rounded-md bg-[#fff4ec] px-2 py-1 text-xs font-semibold text-[#bd5636]">{name}</span>
                           )) : <span className="text-sm text-gray-500">Uncategorized</span>}
                         </div>
                       </td>
 
                       {/* STATUS */}
-                      <td className="border-r border-[#dfe3e7] px-5 py-5">
+                      <td className="px-4 py-3">
                         {blog.isPublished ? (
-                          <span className="inline-flex items-center gap-2 rounded-[12px] bg-[#e9faf3] px-4 py-2 text-[13px] font-semibold text-[#09a66b]">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e9faf3] px-2.5 py-1 text-xs font-semibold text-[#087c55]">
                             <span className="h-2 w-2 rounded-full bg-[#08b875]" />
                             Published
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-2 rounded-[12px] bg-[#fff6df] px-4 py-2 text-[13px] font-semibold text-[#c58a00]">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff6df] px-2.5 py-1 text-xs font-semibold text-[#956a00]">
                             <span className="h-2 w-2 rounded-full bg-[#e1a600]" />
                             Draft
                           </span>
@@ -355,7 +361,7 @@ const Blog = () => {
                       </td>
 
                       {/* VIEWS */}
-                      <td className="border-r border-[#dfe3e7] px-5 py-5 text-center">
+                      <td className="px-4 py-3 text-center">
                         <div className="flex items-center justify-center gap-2 text-[14px] text-[#40536d]">
                           <Eye size={17} className="text-[#8d9aae]" />
                           {blog.count || 0}
@@ -363,7 +369,7 @@ const Blog = () => {
                       </td>
 
                       {/* CREATED AT */}
-                      <td className="border-r border-[#dfe3e7] px-5 py-4">
+                      <td className="px-4 py-3">
                         <div className="text-xs font-medium text-[#253b58]">
                           {formatDate(blog.createdAt)}
                         </div>
@@ -374,8 +380,8 @@ const Blog = () => {
                       </td>
 
                       {/* ACTIONS */}
-                      <td className="px-5 py-4">
-                        <div className="flex items-center justify-center gap-3">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
                           <button
                             onClick={() =>
                               router.push(
@@ -383,17 +389,17 @@ const Blog = () => {
                               )
                             }
                             title="Edit Article"
-                            className="flex h-[45px] w-[45px] items-center justify-center rounded-[13px] border border-[#e1e5ea] bg-white text-[#718198] transition hover:border-[#8b98aa] hover:bg-[#f8fafc] hover:text-[#334155]"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e1e5ea] bg-white text-[#56677c] transition hover:border-[#8b98aa] hover:bg-[#f8fafc] hover:text-[#334155]"
                           >
-                            <Edit size={19} />
+                            <Edit size={16} />
                           </button>
 
                           <button
                             onClick={() => handleDelete(blog.slug)}
                             title="Delete Article"
-                            className="flex h-[45px] w-[45px] items-center justify-center rounded-[13px] border border-[#ffd5d5] bg-white text-[#ff6262] transition hover:bg-[#fff2f2] hover:text-[#ef4444]"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#ffd5d5] bg-white text-[#d94848] transition hover:bg-[#fff2f2]"
                           >
-                            <Trash2 size={19} />
+                            <Trash2 size={16} />
                           </button>
                         </div>
                       </td>
@@ -404,7 +410,7 @@ const Blog = () => {
               <div className="flex items-center justify-center gap-2 my-5">
                 {/* Previous */}
                 <button
-                  disabled={pagination.page === 1}
+                  disabled={page === 1}
                   onClick={() => setPage(page - 1)}
                   className="h-10 px-4 rounded-lg border border-gray-200
       bg-white text-sm font-medium text-gray-600
@@ -418,10 +424,7 @@ const Blog = () => {
 
                 {/* Page Numbers */}
                 <div className="flex items-center gap-1.5">
-                  {Array.from(
-                    { length: pagination.totalPages },
-                    (_, index) => index + 1,
-                  ).map((item) => (
+                  {visiblePages.map((item) => (
                     <button
                       key={item}
                       onClick={() => setPage(item)}
@@ -443,7 +446,7 @@ const Blog = () => {
 
                 {/* Next */}
                 <button
-                  disabled={pagination.page === pagination.totalPages}
+                  disabled={page >= totalPages}
                   onClick={() => setPage(page + 1)}
                   className="h-10 px-4 rounded-lg border border-gray-200
       bg-white text-sm font-medium text-gray-600
@@ -464,10 +467,10 @@ const Blog = () => {
           <div className="mt-4 text-sm text-[#7c8da4]">
             Showing{" "}
             <span className="font-semibold text-[#253b58]">
-              {blogs.length}
+              {(page - 1) * limit + 1}–{(page - 1) * limit + blogs.length}
             </span>{" "}
             of{" "}
-            <span className="font-semibold text-[#253b58]">{blogs.length}</span>{" "}
+            <span className="font-semibold text-[#253b58]">{pagination?.total ?? blogs.length}</span>{" "}
             Blogs
           </div>
         )}

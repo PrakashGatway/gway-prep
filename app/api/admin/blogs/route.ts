@@ -120,7 +120,12 @@ export async function GET(req: NextRequest) {
           totalPages: Math.ceil(total / limit),
         },
       },
-      { status: 200 },
+      {
+        status: 200,
+        headers: typeof isPublished === "boolean" && isPublished
+          ? { "Cache-Control": "public, max-age=900, s-maxage=900" }
+          : { "Cache-Control": "private, no-store" },
+      },
     );
   } catch (error) {
     console.error("[BLOG LIST]", error);

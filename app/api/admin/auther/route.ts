@@ -53,6 +53,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     
     const newAuthor = await AuthorModel.create({
       name: typeof name === "string" ? name.trim() : name,
+      metaTitle: body.metaTitle,
+      canonicalUrl: body.canonicalUrl,
+      metaDescription: body.metaDescription,
+      metaKeywords: body.metaKeywords,
       slug: normalizedSlug,
       subtitle,
       shortBio,

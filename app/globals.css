@@ -434,6 +434,19 @@ html:not([data-user-authenticated="true"]) input[type="submit"] {
   min-height: 4.5rem;
 }
 
+@keyframes navbar-phone-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 4px 16px rgba(243, 108, 69, 0.2); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 7px rgba(243, 108, 69, 0.16), 0 6px 20px rgba(243, 108, 69, 0.28); }
+}
+
+.navbar-phone-pulse {
+  animation: navbar-phone-pulse 2.4s ease-in-out 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-phone-pulse { animation: none; }
+}
+
 .site-navbar img {
   transition: transform 180ms ease, opacity 180ms ease;
 }
@@ -469,4 +482,43 @@ html:not([data-user-authenticated="true"]) input[type="submit"] {
     border-top-right-radius: 1.5rem;
   }
 
+}
+
+.exam-lead-form label {
+  color: #3c3531;
+  font-weight: 600;
+}
+
+.exam-lead-form input:not([type="checkbox"]),
+.exam-lead-form select {
+  border-color: #e8dcd5;
+  color: #302b28;
+}
+
+.exam-lead-form form > div:last-child > button:last-child {
+  width: 100%;
+  justify-content: center;
+  border-radius: 9999px;
+}
+
+.page-editor-form label {
+  color: #334155;
+  font-weight: 600;
+}
+
+.page-editor-form input:not([type="checkbox"]):not([type="file"]):not([type="color"]):not([type="range"]),
+.page-editor-form select,
+.page-editor-form textarea {
+  border-color: #dfe4ea;
+  border-radius: 0.75rem;
+  color: #253b58;
+  font-size: 0.875rem;
+  padding: 0.625rem 0.75rem;
+}
+
+.page-editor-form input:not([type="checkbox"]):not([type="file"]):not([type="color"]):not([type="range"]):focus,
+.page-editor-form select:focus,
+.page-editor-form textarea:focus {
+  border-color: #f36d45;
+  outline: 2px solid rgb(243 109 69 / 12%);
 }

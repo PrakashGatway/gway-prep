@@ -87,10 +87,10 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
           <button type="button" onClick={onClose} aria-label="Close menu" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"><X size={20} /></button>
         </div>
 
-        <nav className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-5" aria-label="Main menu">
+        <nav className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Main menu">
           {navGroups.map((group) => (
             <div key={group.title}>
-              <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">{group.title}</p>
+              <p className="px-3 pb-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-600">{group.title}</p>
               <div className="space-y-1">
                 {group.items.map(({ icon: Icon, label, href }) => {
                   const active = pathname === href || pathname.startsWith(`${href}/`);
@@ -100,7 +100,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
                       href={href}
                       onClick={onClose}
                       aria-current={active ? "page" : undefined}
-                      className={`flex min-h-10 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 ${active ? "bg-orange-50 text-[#e85d32]" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
+                      className={`flex min-h-10 items-center gap-3 rounded-xl px-3 py-2.5 text-base font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 ${active ? "bg-orange-50 text-[#bd4524]" : "text-slate-800 hover:bg-slate-100 hover:text-slate-950"}`}
                     >
                       <Icon size={18} className="shrink-0" />
                       <span>{label}</span>
@@ -113,7 +113,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
         </nav>
 
         <div className="shrink-0 border-t border-slate-100 p-3">
-          <button onClick={handleLogout} className="flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-rose-600 transition hover:bg-rose-50">
+          <button onClick={handleLogout} className="flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-base font-semibold text-rose-700 transition hover:bg-rose-50">
             <LogOut size={18} /> Sign out
           </button>
         </div>

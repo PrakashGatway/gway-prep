@@ -1,4 +1,4 @@
-import { getPageInfo, getPages } from "@/app/services/api";
+import { getPageInfo, getPages } from "@/app/services/publicContentCache";
 
 export type EventFaqItem = {
   question: string;

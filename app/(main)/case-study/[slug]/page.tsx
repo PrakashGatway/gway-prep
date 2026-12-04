@@ -17,7 +17,7 @@ import {
   getPages,
   getStudent,
   getStudentBySlug,
-} from "@/app/services/api";
+} from "@/app/services/publicContentCache";
 import { slugify } from "@/app/lib/slug";
 import { getStudentCaseStudySlug } from "@/app/lib/studentCaseStudy";
 import CaseStudyFaqs, { type CaseStudyFaq } from "../faqs";

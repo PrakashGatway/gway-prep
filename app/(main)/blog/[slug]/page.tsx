@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BlogDetails from "@/components/Blogdetail";
-import axiosInstance from "@/app/lib/axios";
+import { cachedSiteApiResponse } from "@/app/services/publicContentCache";
 import Script from "next/script";
 import { getBlogCategories } from "@/app/lib/blog-categories";
 
@@ -18,7 +18,7 @@ const LOGO_ID = `${SITE_URL}/#logo`;
 
 async function getBlogData(slug: string) {
   try {
-    const response = await axiosInstance.get(
+    const response = await cachedSiteApiResponse(
       `/admin/blogs/${slug}`
     );
 
@@ -40,7 +40,7 @@ async function getRelatedBlogs(blog: { category?: unknown; categories?: unknown 
       isPublished: "published",
     });
     names.forEach((name) => params.append("category", name));
-    const response = await axiosInstance.get(
+    const response = await cachedSiteApiResponse(
       `/admin/blogs?${params.toString()}`
     );
 
@@ -66,7 +66,7 @@ async function getRelatedBlogs(blog: { category?: unknown; categories?: unknown 
 
 async function getLatestBlogs(currentSlug: string) {
   try {
-    const response = await axiosInstance.get(
+    const response = await cachedSiteApiResponse(
       "/admin/blogs?page=1&limit=12&isPublished=published"
     );
     const posts = Array.isArray(response.data?.data) ? response.data.data : [];
@@ -145,9 +145,7 @@ export async function generateMetadata({
           url: image,
           width: 1200,
           height: 630,
-          alt:
-            blog?.title ||
-            "Ooshas Prep Blog",
+          alt: blog?.imageAlt?.trim() || blog?.title || "Ooshas Prep Blog",
         },
       ],
 

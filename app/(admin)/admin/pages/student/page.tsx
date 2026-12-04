@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteStudent, getStudent } from "@/app/services/api";
+import { deleteStudent, getStudent, getStudentFilterOptions } from "@/app/services/api";
 import {
   Plus,
   Trash,
@@ -25,6 +25,7 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 interface Student {
   _id: string;
   name: string;
+  slug?: string | null;
   image?: string;
   course?: string;
   email?: string;
@@ -51,6 +52,12 @@ const StudentPage = () => {
   const [totalStudents, setTotalStudents] = useState(0);
   const [filter, setFilter] = useState("");
   const [search, setSearch] = useState("");
+  const [course, setCourse] = useState("");
+  const [type, setType] = useState("");
+  const [createdFrom, setCreatedFrom] = useState("");
+  const [createdTo, setCreatedTo] = useState("");
+  const [sort, setSort] = useState<"createdAtDesc" | "createdAtAsc">("createdAtDesc");
+  const [filterOptions, setFilterOptions] = useState<{ courses: string[]; types: string[] }>({ courses: [], types: [] });
   const [viewMode, setViewMode] = useState<"grid" | "list">("list");
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [notification, setNotification] = useState<{
@@ -60,6 +67,17 @@ const StudentPage = () => {
 
   // Memoized values
   const shouldShowPagination = useMemo(() => totalPages > 1, [totalPages]);
+  const hasActiveFilters = Boolean(filter || course || type || createdFrom || createdTo || sort !== "createdAtDesc");
+  const clearFilters = () => {
+    setFilter("");
+    setSearch("");
+    setCourse("");
+    setType("");
+    setCreatedFrom("");
+    setCreatedTo("");
+    setSort("createdAtDesc");
+    setPage(1);
+  };
   const pageNumbers = useMemo(() => {
     const pages: (number | string)[] = [];
     const maxVisible = 5;
@@ -83,7 +101,7 @@ const StudentPage = () => {
   const fetchStudents = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await getStudent(search, page, limit, "createdAtDesc");
+      const res = await getStudent(search, page, limit, sort, { course, type, createdFrom, createdTo });
       
       if (res?.data) {
         setStudents(res.data);
@@ -101,7 +119,13 @@ const StudentPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [search, page, limit]);
+  }, [search, page, limit, sort, course, type, createdFrom, createdTo]);
+
+  useEffect(() => {
+    getStudentFilterOptions()
+      .then((options) => setFilterOptions(options))
+      .catch((error) => console.error("Failed to load student filters:", error));
+  }, []);
 
   // Debounce search input
   useEffect(() => {
@@ -188,14 +212,14 @@ const StudentPage = () => {
         <User size={28} className="text-orange-500" />
       </div>
       <h3 className="mt-5 text-xl font-semibold text-gray-900">
-        {search ? "No Students Found" : "No Students Yet"}
+        {hasActiveFilters ? "No Students Found" : "No Students Yet"}
       </h3>
       <p className="mt-2 text-gray-500">
-        {search 
+        {hasActiveFilters
           ? "Try adjusting your search or filters."
           : "Get started by adding your first student."}
       </p>
-      {!search && (
+      {!hasActiveFilters && (
         <button
           onClick={() => router.push("/admin/pages/student/add")}
           className="mx-auto mt-5 flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-white transition hover:bg-orange-600"
@@ -204,13 +228,13 @@ const StudentPage = () => {
           Add Student
         </button>
       )}
-      {search && (
+      {hasActiveFilters && (
         <button
-          onClick={() => setFilter("")}
+          onClick={clearFilters}
           className="mx-auto mt-5 flex items-center gap-2 rounded-xl bg-gray-100 px-5 py-2.5 text-gray-700 transition hover:bg-gray-200"
         >
           <X size={18} />
-          Clear Search
+          Clear Filters
         </button>
       )}
     </div>
@@ -254,6 +278,9 @@ const StudentPage = () => {
               {student.course && (
                 <p className="text-xs text-gray-400 truncate">{student.course}</p>
               )}
+              {student.createdAt && (
+                <p className="mt-1 text-xs text-gray-500">Added {new Date(student.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</p>
+              )}
             </div>
           </div>
 
@@ -286,19 +313,21 @@ const StudentPage = () => {
   // Render list view
   const renderListView = () => (
     <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-      <div className="hidden grid-cols-[80px_110px_minmax(150px,1fr)_140px_100px] gap-4 border-b border-gray-200 bg-gray-50 px-6 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500 xl:grid">
+      <div className="hidden grid-cols-[55px_85px_minmax(150px,1fr)_135px_130px_110px_80px] gap-3 border-b border-gray-200 bg-gray-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500 xl:grid">
         <div>Photo</div>
         <div>ID</div>
         <div>Student</div>
+        <div>Slug</div>
         <div>Course</div>
+        <div>Created At</div>
         <div className="text-right">Actions</div>
       </div>
 
       {students.map((student, index) => (
         <div
           key={student._id}
-          className={`group grid grid-cols-1 items-center gap-3 px-6 py-4 transition hover:bg-orange-50/50 cursor-pointer
-            xl:grid-cols-[80px_110px_minmax(150px,1fr)_140px_100px] ${
+          className={`group grid grid-cols-1 items-center gap-3 px-4 py-3 transition hover:bg-orange-50/50 cursor-pointer
+            xl:grid-cols-[55px_85px_minmax(150px,1fr)_135px_130px_110px_80px] ${
               index !== students.length - 1 ? "border-b border-gray-100" : ""
             }`}
           onClick={() => router.push(`/admin/pages/student/${student._id}`)}
@@ -330,9 +359,17 @@ const StudentPage = () => {
             )}
           </div>
 
+          <div className="truncate text-sm text-gray-600" title={student.slug || "null"}>
+            {student.slug || "null"}
+          </div>
+
           <div className="flex min-w-0 items-center gap-2 text-sm text-gray-600">
             <BookCheck size={15} className="shrink-0 text-gray-400" />
             <span className="truncate">{student.course || "-"}</span>
+          </div>
+
+          <div className="text-sm text-gray-600">
+            {student.createdAt ? new Date(student.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—"}
           </div>
 
           <div className="flex justify-end gap-2" onClick={(e) => e.stopPropagation()}>
@@ -426,7 +463,7 @@ const StudentPage = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
+    <div className="min-h-screen bg-[#f7f8fa] p-3 sm:p-5">
       {/* Notification */}
       {notification && (
         <div className="fixed top-4 right-4 z-50 animate-slide-in">
@@ -452,17 +489,17 @@ const StudentPage = () => {
         </div>
       )}
 
-      <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Students</h1>
-          <p className="mt-1 text-gray-500">
+          <h1 className="text-2xl font-bold text-[#172b4d] sm:text-[28px]">Students</h1>
+          <p className="mt-0.5 text-sm text-[#5f6f82]">
             {totalStudents > 0 
               ? `Managing ${totalStudents} student${totalStudents > 1 ? 's' : ''}`
               : "No students registered yet"}
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2">
           <div className="relative flex-1 min-w-[200px]">
             <Search
               size={18}
@@ -473,7 +510,7 @@ const StudentPage = () => {
               placeholder="Search by name or course..."
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-10 pr-10 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
+              className="h-10 w-full rounded-xl border border-[#dfe4ea] bg-white pl-10 pr-10 text-sm font-medium text-[#253b58] outline-none placeholder:font-normal focus:border-[#f36d45] focus:ring-2 focus:ring-[#f36d45]/10"
             />
             {filter && (
               <button
@@ -489,7 +526,7 @@ const StudentPage = () => {
             <button
               type="button"
               onClick={() => setViewMode("list")}
-              className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${
+              className={`flex h-8 w-8 items-center justify-center rounded-lg transition ${
                 viewMode === "list"
                   ? "bg-orange-500 text-white shadow-md"
                   : "text-gray-500 hover:bg-orange-50 hover:text-orange-500"
@@ -501,7 +538,7 @@ const StudentPage = () => {
             <button
               type="button"
               onClick={() => setViewMode("grid")}
-              className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${
+              className={`flex h-8 w-8 items-center justify-center rounded-lg transition ${
                 viewMode === "grid"
                   ? "bg-orange-500 text-white shadow-md"
                   : "text-gray-500 hover:bg-orange-50 hover:text-orange-500"
@@ -514,12 +551,45 @@ const StudentPage = () => {
 
           <button
             onClick={() => router.push("/admin/pages/student/add")}
-            className="flex items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-white shadow-sm transition hover:bg-orange-600 hover:shadow-md hover:scale-105"
+            className="flex h-10 items-center justify-center gap-2 rounded-xl bg-[#f36d45] px-4 text-sm font-semibold text-white transition hover:bg-[#dc5c36]"
           >
             <Plus size={18} />
             Add Student
           </button>
         </div>
+      </div>
+
+      <div className="mb-4 grid gap-3 rounded-2xl border border-[#e0e4e9] bg-white p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-[1fr_130px_150px_150px_160px_auto] lg:items-end">
+        <div>
+          <label htmlFor="student-course-filter" className="mb-1 block text-xs font-semibold text-[#40536d]">Course</label>
+          <select id="student-course-filter" value={course} onChange={(e) => { setCourse(e.target.value); setPage(1); }} className="h-10 w-full rounded-lg border border-[#dfe4ea] bg-white px-2.5 text-sm font-medium text-[#253b58]">
+            <option value="">All courses</option>
+            {filterOptions.courses.map((value) => <option key={value} value={value}>{value}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="student-type-filter" className="mb-1 block text-xs font-semibold text-[#40536d]">Type</label>
+          <select id="student-type-filter" value={type} onChange={(e) => { setType(e.target.value); setPage(1); }} className="h-10 w-full rounded-lg border border-[#dfe4ea] bg-white px-2.5 text-sm font-medium text-[#253b58]">
+            <option value="">All types</option>
+            {filterOptions.types.map((value) => <option key={value} value={value}>{value}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="student-created-from" className="mb-1 block text-xs font-semibold text-[#40536d]">Created from</label>
+          <input id="student-created-from" type="date" value={createdFrom} max={createdTo || undefined} onChange={(e) => { setCreatedFrom(e.target.value); setPage(1); }} className="h-10 w-full rounded-lg border border-[#dfe4ea] bg-white px-2.5 text-sm text-[#253b58]" />
+        </div>
+        <div>
+          <label htmlFor="student-created-to" className="mb-1 block text-xs font-semibold text-[#40536d]">Created to</label>
+          <input id="student-created-to" type="date" value={createdTo} min={createdFrom || undefined} onChange={(e) => { setCreatedTo(e.target.value); setPage(1); }} className="h-10 w-full rounded-lg border border-[#dfe4ea] bg-white px-2.5 text-sm text-[#253b58]" />
+        </div>
+        <div>
+          <label htmlFor="student-created-sort" className="mb-1 block text-xs font-semibold text-[#40536d]">Created At</label>
+          <select id="student-created-sort" value={sort} onChange={(e) => { setSort(e.target.value as "createdAtDesc" | "createdAtAsc"); setPage(1); }} className="h-10 w-full rounded-lg border border-[#dfe4ea] bg-white px-2.5 text-sm font-medium text-[#253b58]">
+            <option value="createdAtDesc">Newest first</option>
+            <option value="createdAtAsc">Oldest first</option>
+          </select>
+        </div>
+        <button type="button" onClick={clearFilters} disabled={!hasActiveFilters} className="h-10 rounded-lg border border-[#dfe4ea] px-3 text-sm font-semibold text-[#40536d] transition hover:border-[#f36d45] hover:text-[#dc5c36] disabled:opacity-50">Clear</button>
       </div>
 
       <div>

@@ -74,6 +74,7 @@ interface BlogForm {
   categories: string[];
   tags: string[];
   image: string;
+  imageAlt: string;
   metaTitle: string;
   metaDescription: string;
   isPublished: boolean;
@@ -126,6 +127,7 @@ const defaultForm: BlogForm = {
   category: "",
   categories: [],
   image: "",
+  imageAlt: "",
   tags: [],
   metaTitle: "",
   metaDescription: "",
@@ -204,6 +206,7 @@ const BlogFormContent = () => {
             categories: getBlogCategories(blogData),
             tags: Array.isArray(blogData.tags) ? blogData.tags : [],
             image: blogData.image || "",
+            imageAlt: blogData.imageAlt || "",
             metaTitle: blogData.metaTitle || "",
             metaDescription: blogData.metaDescription || "",
             isPublished:
@@ -653,6 +656,7 @@ const BlogFormContent = () => {
         categories: values.categories,
         tags: values.tags,
         image: values.image,
+        imageAlt: values.imageAlt.trim(),
         metaTitle: values.metaTitle.trim(),
         metaDescription: values.metaDescription.trim(),
         isPublished: Boolean(values.isPublished),
@@ -807,7 +811,7 @@ const BlogFormContent = () => {
             <div className="relative inline-block">
               <img
                 src={value}
-                alt={field.label}
+                alt={values.imageAlt.trim() || values.title || field.label}
                 className="h-32 w-auto rounded-lg border object-cover"
               />
               <button

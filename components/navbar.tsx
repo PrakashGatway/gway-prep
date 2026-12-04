@@ -21,12 +21,14 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useGlobal } from "@/hooks/AppStateContext";
-import AuthDrawer from "./auth/drawer";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 
 interface NavbarProps {
   Data?: any[];
 }
+
+const AuthDrawer = dynamic(() => import("./auth/drawer"), { ssr: false });
 
 export function Navbar({ Data }: NavbarProps) {
   const router = useRouter();
@@ -36,7 +38,12 @@ export function Navbar({ Data }: NavbarProps) {
   const accountUser = user as { name?: string; email?: string } | null;
 
   const [isOpen, setIsOpen] = React.useState(false);
+  const [authDrawerLoaded, setAuthDrawerLoaded] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    if (drawer) setAuthDrawerLoaded(true);
+  }, [drawer]);
 
   const [activeDropdown, setActiveDropdown] = React.useState<string | null>(
     null,
@@ -526,6 +533,7 @@ export function Navbar({ Data }: NavbarProps) {
         </div>
       </div>
       <nav
+        onMouseLeave={closeDesktopDropdown}
         className={`site-navbar
           sticky
           top-0
@@ -704,7 +712,7 @@ export function Navbar({ Data }: NavbarProps) {
 
                   <AnimatePresence>
                     {item.hasDropdown && activeDropdown === item.name && (
-                      <div className="absolute left-1/2 top-[calc(100%+0.25rem)] z-[600] w-[calc(100%-2rem)] max-w-7xl -translate-x-1/2 overflow-hidden rounded-3xl border border-white bg-white -[0_18px_38px_rgba(15,23,42,0.16)]">
+                      <div className="absolute left-1/2 top-full z-[600] w-[calc(100%-2rem)] max-w-7xl -translate-x-1/2 pt-1">
                         <motion.div
                           initial={{
                             opacity: 0,
@@ -721,7 +729,7 @@ export function Navbar({ Data }: NavbarProps) {
                           transition={{
                             duration: 0.15,
                           }}
-                          className="mx-auto w-full max-w-7xl"
+                          className="mx-auto w-full max-w-7xl overflow-hidden rounded-3xl border border-white bg-white shadow-[0_18px_38px_rgba(15,23,42,0.16)]"
                           onMouseEnter={() => setActiveDropdown(item.name)}
                         >
                           <div
@@ -731,9 +739,9 @@ export function Navbar({ Data }: NavbarProps) {
                               <div className="p-6 max-w-7xl mx-auto">
                                 <div className="flex items-end justify-between gap-6 pb-5">
                                   <div>
-                                    <h3 className="mt-1 text-xl font-bold tracking-tight text-slate-900">
+                                    <p className="mt-1 text-xl font-bold tracking-tight text-slate-900">
                                       Find the right study tool
-                                    </h3>
+                                    </p>
                                     <p className="mt-px text-sm text-slate-500">
                                       Calculators, guides and practical help for
                                       your next exam.
@@ -820,8 +828,7 @@ export function Navbar({ Data }: NavbarProps) {
                                           items-center
                                           gap-3
                                           rounded-xl
-                                          border-l-4
-                                          px-2
+                                          px-3
                                           py-1.5
                                           font-medium
                                           transition-all
@@ -831,8 +838,8 @@ export function Navbar({ Data }: NavbarProps) {
                                             dd.sublink?.some((sub: any) =>
                                               matchesPath(sub.slug),
                                             )
-                                              ? "border-[#F36C45] bg-[#FFF1EC] font-semibold text-[#D9542D]"
-                                              : "border-transparent hover:bg-[#FFF8F5] hover:text-[#F36C45]"
+                                              ? "bg-[#FFF1EC] font-semibold text-[#D9542D]"
+                                              : "hover:bg-[#FFF8F5] hover:text-[#F36C45]"
                                           }
                                         `}
                                         >
@@ -957,9 +964,9 @@ export function Navbar({ Data }: NavbarProps) {
                                           <div key={dd.slug} className="p-6">
                                             <div className=" flex items-end justify-between pb-5">
                                               <div>
-                                                <h4 className="text-xl font-semibold tracking-tight text-slate-900">
+                                                <p className="text-xl font-semibold tracking-tight text-slate-900">
                                                   {dd.name}
-                                                </h4>
+                                                </p>
                                               </div>
                                               <Link
                                                 href={navHref(dd.slug)}
@@ -1057,41 +1064,14 @@ export function Navbar({ Data }: NavbarProps) {
               className="hidden items-center gap-3 xl:flex"
               onMouseEnter={closeDesktopDropdown}
             >
-              <motion.a
+              <a
                 href="tel:+919166146538"
                 aria-label="Consult an Ooshas Prep expert at +91 9166146538"
-                className="flex items-center gap-2 rounded-full border border-[#ee6841] bg-white px-3.5 py-2.5 text-sm font-bold text-[#1c3058] -[0_4px_16px_rgba(243,108,69,0.2)] ring-2 ring-[#F36C45]/25 ring-offset-2 ring-offset-white transition hover:-translate-y-0.5 hover:-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F36C45]"
-                initial={
-                  shouldReduceMotion
-                    ? false
-                    : {
-                        scale: 0.94,
-                        box: "0 0 0 0 rgba(243, 108, 69, 0)",
-                      }
-                }
-                animate={
-                  shouldReduceMotion
-                    ? undefined
-                    : {
-                        scale: [1, 1.12, 1, 1.12, 1],
-                        box: [
-                          "0 4px 16px rgba(243, 108, 69, 0.2)",
-                          "0 0 0 9px rgba(243, 108, 69, 0.24), 0 6px 20px rgba(243, 108, 69, 0.35)",
-                          "0 4px 16px rgba(243, 108, 69, 0.2)",
-                          "0 0 0 9px rgba(243, 108, 69, 0.24), 0 6px 20px rgba(243, 108, 69, 0.35)",
-                          "0 4px 16px rgba(243, 108, 69, 0.2)",
-                        ],
-                      }
-                }
-                transition={{
-                  duration: 2.4,
-                  repeat: shouldReduceMotion ? 0 : 2,
-                  ease: "easeInOut",
-                }}
+                className="navbar-phone-pulse flex items-center gap-2 rounded-full border border-[#ee6841] bg-white px-3.5 py-2.5 text-sm font-bold text-[#1c3058] ring-2 ring-[#F36C45]/25 ring-offset-2 ring-offset-white transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F36C45]"
               >
                 <Phone size={16} aria-hidden="true" />
                 9166146538
-              </motion.a>
+              </a>
               {/* Login */}
 
               {!user?.email ? (
@@ -1244,9 +1224,9 @@ export function Navbar({ Data }: NavbarProps) {
                           </div>
 
                           <div className="min-w-0">
-                            <h3 className="truncate text-[16px] font-semibold text-gray-900">
+                            <p className="truncate text-[16px] font-semibold text-gray-900">
                               {user?.name || "Welcome Back"}
-                            </h3>
+                            </p>
 
                             <p className="mt-0.5 truncate text-xs text-gray-500">
                               {user?.email}
@@ -2015,9 +1995,9 @@ export function Navbar({ Data }: NavbarProps) {
                     </button>
                     <div className="mb-3 rounded-3xl bg-gradient-to-br from-[#fff1e8] via-white to-orange-50 p-5 ring-1 ring-orange-100">
                      
-                      <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900">
+                      <p className="mt-1 text-xl font-bold tracking-tight text-slate-900">
                         {mobileDropdown}
-                      </h2>
+                      </p>
                       <p className="mt-2 text-sm leading-6 text-slate-600">
                         {mobileDropdown === "Resources"
                           ? "Open a calculator or explore practical study guides."
@@ -2100,7 +2080,7 @@ export function Navbar({ Data }: NavbarProps) {
         )}
       </AnimatePresence>
 
-      <AuthDrawer isOpen={drawer} setIsOpen={setDrawer} />
+      {authDrawerLoaded && <AuthDrawer isOpen={drawer} setIsOpen={setDrawer} />}
     </>
   );
 }

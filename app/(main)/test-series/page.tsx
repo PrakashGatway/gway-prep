@@ -1,6 +1,6 @@
 import SATCourses from "@/components/sat-courses/courses";
 import TestSeries from "@/components/test-series/testSeries";
-import { serverInstance } from "@/services/axiosInstance";
+import { cachedPortalApiResponse } from "@/app/services/publicContentCache";
 
 export default async function TestseriesPage({ searchParams }) {
   let Courses = [];
@@ -16,12 +16,13 @@ export default async function TestseriesPage({ searchParams }) {
 
   try {
     // 1. Get categories
-    const categoryRes = await serverInstance.get("/categories");
+    const [categoryRes, allCourseRes] = await Promise.all([
+      cachedPortalApiResponse("/categories"),
+      cachedPortalApiResponse("/mcu/series?category=all"),
+    ]);
     Category = categoryRes.data?.data || [];
 
     // 2. Get all courses
-    const allCourseRes = await serverInstance.get("/mcu/series?category=all");
-
     console.log(allCourseRes,"res")
     AllCourses = allCourseRes.data?.data || [];
 
@@ -34,13 +35,11 @@ export default async function TestseriesPage({ searchParams }) {
 
     // 4. Get SAT courses
     if (isSat?._id) {
-      const courseRes = await serverInstance.get("/mcu/series", {
-        params: {
-          category: isSat._id,
-          search,
-          sort,
-          limit: 20,
-        },
+      const courseRes = await cachedPortalApiResponse("/mcu/series", {
+        category: isSat._id,
+        search,
+        sort,
+        limit: 20,
       });
 
       Courses = courseRes.data?.data || [];
