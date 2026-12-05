@@ -362,6 +362,31 @@ html:not([data-user-authenticated="true"]) input[type="submit"] {
   border-radius: 0.5rem !important;
 }
 
+.test-prep-student-track {
+  display: flex;
+  width: max-content;
+  gap: 0.75rem;
+  will-change: transform;
+}
+
+.test-prep-slide-left {
+  animation: test-prep-slide-left 32s linear infinite;
+}
+
+.test-prep-slide-right {
+  animation: test-prep-slide-right 32s linear infinite;
+}
+
+@keyframes test-prep-slide-left {
+  to { transform: translateX(calc(-50% - 0.375rem)); }
+}
+
+@keyframes test-prep-slide-right {
+  from { transform: translateX(calc(-50% - 0.375rem)); }
+  to { transform: translateX(0); }
+}
+
+
 
 
 

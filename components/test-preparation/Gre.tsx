@@ -825,34 +825,22 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
   return (
     <div className="font-medium">
       <section
-        className="test-preparation-hero relative overflow-visible"
-        style={{
-          scrollbarWidth: "none",
-          backgroundImage: "url('image/exam-bg.webp')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
+        className="test-preparation-hero relative overflow-hidden px-2.5 sm:px-4 bg-[#FFF9F5]"
       >
-        <div className="max-w-7xl mx-auto py-8 sm:py-10 px-4 sm:px-3">
-          {/* Heading */}
-          <div className=" sm:text-center">
-            <h1 className="sm:text-center max-w-4xl mx-auto text-2xl md:text-3xl lg:text-4xl font-bold ">
+        <div className="mx-auto grid max-w-7xl items-center gap-5 py-6 sm:gap-4 sm:py-10 lg:min-h-[480px] lg:grid-cols-11 lg:py-8">
+          <div className="min-w-0 lg:col-span-5 text-left">
+            <h1 className="break-words text-2xl md:text-4xl font-bold leading-[1.15] tracking-tight text-[#191919]">
               {heroSection.title?.split("||")[0]}
-              <span className="text-primary">
+              <span className="text-[#F36C45]">
                 {heroSection.title?.split("||")[1]}
               </span>
               {heroSection.title?.split("||")[2]}
             </h1>
-
-            <p className="mt-2 max-w-5xl mx-auto text-base sm:text-base md:text-lg">
+            {/* <div className="mt-5 h-[2px] w-32 bg-[#F36C45] sm:w-44" aria-hidden="true" /> */}
+            <p className="mt-6 max-w-[590px] text-base leading-relaxed text-[#333] sm:text-lg">
               {heroSection.paragraph}
             </p>
-          </div>
-
-          <StudentsSlider data={studentsData || []} />
-
-          <div className="bg-transparent flex flex-col sm:flex-row items-center justify-center pt-4 gap-4 max-w-2xl mx-auto">
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <button
               type="button"
               onClick={() =>
@@ -862,7 +850,7 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
                   () => setIsPopupOpen(true),
                 )
               }
-              className="cursor-pointer bg-[#FF7324] hover:bg-[#e05f1b] px-6 py-3 flex items-center justify-center gap-2 transition-all w-full sm:w-auto font-medium text-white text-base  shadow-[0_10px_25px_-5px_rgba(255,115,36,0.3)]"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 bg-[#F36C45] px-4 py-3 text-sm font-semibold sm:text-base text-white transition hover:bg-[#DD5935] sm:w-auto"
             >
               {heroSection?.ctaButtonText || "Calculate My GRE Score"} →
             </button>
@@ -876,13 +864,19 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
                   () => router.push("/auth"),
                 )
               }
-              style={{
-                backgroundColor: studentsData?.[0]?.colorCode || "#555",
-              }}
-              className="cursor-pointer hover:bg-white/10 px-6 py-3 flex items-center justify-center transition-all w-full sm:w-auto font-medium text-white text-base  bg-transparent"
+              className="flex w-full cursor-pointer items-center justify-center border border-[#F36C45] bg-white px-4 py-3 text-sm sm:text-base font-semibold text-[#C94F2D] transition hover:bg-[#FFF0E8] sm:w-auto"
             >
               {heroSection.mockTestButtonText || "Take Mock Test"}
             </button>
+            </div>
+          </div>
+
+          <div className="min-w-0 lg:col-span-6">
+          <StudentsSlider
+            data={studentsData}
+            category={String(slug || heroSection.category_name || "Test Prep").split("-")[0].toUpperCase()}
+            badgeImage={pageInfo?.seoMeta?.navIcon}
+          />
           </div>
 
           <PopupModal

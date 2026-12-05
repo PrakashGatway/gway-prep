@@ -1,6 +1,6 @@
 import axios from "axios";
 
-let mode = "devv";
+let mode = "dev";
 
 const getBaseURL = () => {
   if (mode === "dev") {
