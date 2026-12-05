@@ -1042,15 +1042,7 @@ export default function ScoreCalculatorPage({ pageInfo, slug }: any) {
                         Enter correct answers out of 27 Reading and Writing or
                         22 Math questions per module. Two questions in each
                         module are unscored; raw counts cannot reproduce the
-                        adaptive official score.{" "}
-                        <a
-                          href="https://satsuite.collegeboard.org/scores/what-scores-mean/how-scores-calculated"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-semibold text-[#F36D45] underline"
-                        >
-                          How College Board scores the SAT
-                        </a>
+                        adaptive official score.
                       </p>
                       {/* Reading & Writing */}
                       <div>
@@ -1295,15 +1287,7 @@ export default function ScoreCalculatorPage({ pageInfo, slug }: any) {
                       <p className="mb-4 text-sm text-slate-600">
                         Enter correct answers for each section. ETS uses
                         section-level adaptation and equating, so these counts
-                        cannot reproduce an official score.{" "}
-                        <a
-                          href="https://grediagnostic.ets.org/GREDWeb/gred/gre_home.jsp"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-semibold text-[#F36D45] underline"
-                        >
-                          How ETS scores the GRE
-                        </a>
+                        cannot reproduce an official score.
                       </p>
                       {/* Verbal Reasoning */}
                       <div>
@@ -1664,7 +1648,7 @@ export default function ScoreCalculatorPage({ pageInfo, slug }: any) {
                   ))}
                   <div className="mt-5 flex flex-col items-stretch justify-between gap-3 rounded-xl bg-white sm:flex-row sm:items-center">
                     <p className="text-sm text-slate-600">
-                      Section-to-total estimate with Magoosh’s June 2026 percentile tables.
+                      Your estimated total is calculated from the section scores entered above.
                     </p>
                     <button
                       type="button"
@@ -1696,8 +1680,7 @@ export default function ScoreCalculatorPage({ pageInfo, slug }: any) {
                   <p className="mb-4 text-sm text-slate-600">
                     {toeflScale === "current"
                       ? "For tests taken on or after January 21, 2026. Enter the four section bands from your ETS report; the overall band is their average rounded to the nearest 0.5."
-                      : "For tests taken before January 21, 2026. Enter your four 0–30 section scores; their sum is the 0–120 total."}{" "}
-                    <a href="https://www.ets.org/toefl/institutions/ibt/score-scale-update.html" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#F36D45] underline">ETS scoring guide</a>
+                      : "For tests taken before January 21, 2026. Enter your four 0–30 section scores; their sum is the 0–120 total."}
                   </p>
                   {(["reading", "listening", "speaking", "writing"] as (keyof TOEFLScores)[]).map(
                     (section) => {
@@ -1941,15 +1924,7 @@ export default function ScoreCalculatorPage({ pageInfo, slug }: any) {
                     scores from a current Duolingo English Test report or practice
                     result. DET reports each skill on a 10–160 scale in 5-point
                     increments. The overall score is the average of these four
-                    scores. Each integrated skill pair is averaged and rounded up to a 5-point score; the overall score is then calculated from those four integrated scores. {" "}
-                    <a
-                      href="https://testcenter.zendesk.com/hc/en-us/articles/26438481805837-Subscore-Update-July-2024"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-[#F36D45] underline"
-                    >
-                      Duolingo scoring guidance
-                    </a>
+                    scores. Each integrated skill pair is averaged and rounded up to a 5-point score; the overall score is then calculated from those four integrated scores.
                   </p>
                   {([
                     { key: "reading", label: "Reading" },
@@ -2220,8 +2195,8 @@ export default function ScoreCalculatorPage({ pageInfo, slug }: any) {
                       {selectedExam === "SAT" && (
                         <p className="mt-2 max-w-xs text-xs leading-5 text-slate-500">
                           Percentile: {getSATResult().totalPercent}% · {satInputMode === "sections"
-                            ? "Based on Magoosh’s percentile table for your entered section scores."
-                            : "Estimated with Magoosh’s digital SAT module conversion and percentile tables."}
+                            ? "Ooshas Prep estimate based on your entered section scores."
+                            : "Ooshas Prep estimate based on your digital SAT module performance."}
                         </p>
                       )}
                       {selectedExam === "GRE" && (
@@ -2293,7 +2268,7 @@ export default function ScoreCalculatorPage({ pageInfo, slug }: any) {
                         : selectedExam === "GRE"
                           ? "Verbal and Quant percentiles are separate; ETS does not publish a combined-score percentile."
                         : selectedExam === "SAT"
-                          ? "Magoosh percentile estimates for Reading & Writing, Math, and total score."
+                          ? "Ooshas Prep percentile estimates for Reading & Writing, Math, and total score."
                           : selectedExam === "TOEFL" && toeflScale === "current"
                               ? "Position within the 1–6 section band range, not a percentile."
                             : "Based on your practice scores."}
@@ -2341,7 +2316,7 @@ export default function ScoreCalculatorPage({ pageInfo, slug }: any) {
                     </div>
                   ))}
                   <p className="text-xs leading-5 text-slate-500">
-                    The digital SAT estimate uses separate Module 1 and Module 2 conversion paths. Module 1 performance selects the path; Magoosh’s tables estimate the scale and percentile.
+                    The digital SAT estimate uses separate Module 1 and Module 2 conversion paths. Module 1 performance selects the path; Ooshas Prep estimates the scale and percentile.
                   </p>
                 </div>
               ) : selectedExam === "GRE" ? (
@@ -2389,7 +2364,7 @@ export default function ScoreCalculatorPage({ pageInfo, slug }: any) {
                     </div>
                   ))}
                   <p className="text-xs leading-5 text-slate-500">
-                    Percentiles use Magoosh’s published ETS tables for July 2021–June 2024. The combined score is a sum only; it has no official percentile.
+                    Section percentiles are estimates. The combined score is the sum of Verbal and Quant scores; no official combined-score percentile is available.
                   </p>
                 </div>
               ) : selectedExam === "DUOLINGO" ? (
@@ -2754,9 +2729,9 @@ export default function ScoreCalculatorPage({ pageInfo, slug }: any) {
             {/* Disclaimer */}
             <div className="mt-4 rounded-2xl border border-orange-100 bg-white/85 p-4 text-center text-sm leading-5 text-slate-600">
               {report.exam === "GRE"
-                ? `${greInputMode === "sections" ? "The combined score is the sum of your entered Verbal and Quant scores." : "The combined score is estimated from your correct-answer counts."} Section percentiles use Magoosh’s published ETS tables for July 2021–June 2024. ETS does not publish a composite-score percentile.`
+                ? `${greInputMode === "sections" ? "The combined score is the sum of your entered Verbal and Quant scores." : "The combined score is estimated from your correct-answer counts."} Section percentiles are estimates; no official combined-score percentile is available.`
                     : report.exam === "SAT"
-                    ? "SAT scaled scores and percentiles use Magoosh’s digital SAT calculator tables. Raw-correct estimates depend on Module 1 routing; official adaptive scores may vary by test form."
+                    ? "Ooshas Prep estimates SAT scaled scores and percentiles. Raw-correct estimates depend on Module 1 routing; official adaptive scores may vary by test form."
                 : report.exam === "TOEFL"
                   ? "The total follows ETS's scoring rule for the selected TOEFL scale using the scores you entered. The performance insights are for practice planning, not an official score report."
                 : report.exam === "DUOLINGO"

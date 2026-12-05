@@ -48,8 +48,8 @@ function lookupPercentile(score: number, bands: readonly ScorePercentileBand[]):
 
 export function calculateGMATScore(quant: number, verbal: number, dataInsights: number): number {
   const rawScore = ((quant + verbal + dataInsights - 180) * 20) / 3 + 205;
-  // Match Magoosh's live calculator: round to the nearest 5, then move a
-  // multiple of 10 down by 5 so every reported total ends in 5.
+  // Round to the nearest 5, then move a multiple of 10 down by 5
+  // so every reported total ends in 5.
   const nearestFiveMultiple = Math.round(rawScore / 5);
   const reportedScore =
     nearestFiveMultiple * 5 - (nearestFiveMultiple % 2 === 0 ? 5 : 0);
