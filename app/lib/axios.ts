@@ -1,12 +1,14 @@
 import axios from "axios";
 
-let mode = "dev";
-
+const mode = "production";
 const getBaseURL = () => {
-  if (mode === "dev") {
-    return "http://localhost:3000/api";
+  if (typeof window !== "undefined") {
+    return "/api";
   }
-  return "https://www.ooshasprep.com/api";
+
+  return mode == "production"
+    ? "https://www.ooshasprep.com/api"
+    : "http://localhost:3000/api";
 };
 
 const axiosInstance = axios.create({
