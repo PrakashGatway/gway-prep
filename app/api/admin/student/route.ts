@@ -99,10 +99,22 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       });
     }
 
+    if (searchParams.get("homeAchievers") === "1") {
+      const data = await Student.find({
+        isNew: true,
+        type: "image",
+        message: { $exists: true, $ne: "" },
+      }).sort({ createdAt: -1 }).lean();
+      return NextResponse.json({ data });
+    }
+
     if (query === "all") {
       const data = await Student.find();
       return NextResponse.json({
-        data: data,
+        data: data.map((student: any) => ({
+          ...student.toObject(),
+          isNew: student.isNew === true,
+        })),
       });
     }
 
@@ -167,9 +179,14 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       Student.countDocuments(filter),
     ]);
 
+    const normalizedStudents = students.map((student: any) => ({
+      ...student,
+      isNew: student.isNew === true,
+    }));
+
     return NextResponse.json(
       {
-        data: students,
+        data: normalizedStudents,
         pagination: {
           total,
           page,

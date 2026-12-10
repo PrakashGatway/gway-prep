@@ -16,7 +16,7 @@ import { Mission } from "@/components/mission";
 import { Aboutresult } from "@/components/about_result";
 import { AboutSection } from "@/components/about-section";
 import { Banerhome } from "@/components/banerhome";
-import { getPageInfo, getPages, getStudent } from "../services/publicContentCache";
+import { getHomeAchievers, getPageInfo, getPages, getStudent, getVideoTestimonials } from "../services/publicContentCache";
 import Script from "next/script";
 export const dynamic = "force-dynamic";
 
@@ -84,10 +84,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [pageData, NavData, studentsData] = await Promise.all([
+  const [pageData, NavData, studentsData, homeAchievers, videoTestimonials] = await Promise.all([
     getPageInfo("home"),
     getPages("30"),
     getStudent("", 1, 8),
+    getHomeAchievers(),
+    getVideoTestimonials(),
   ]);
 
   const sections = pageData?.sections || {};
@@ -215,13 +217,13 @@ export default async function Home() {
       <HomeStudent data={studentsData} />
       <Banerhome img="/home/000002.png" data={sections["Home-Tech-platform"]} />
       {/* <Mission data={sections["Home-page-mission"]} /> */}
-      {/* <VideoTestimonialCard
+      <VideoTestimonialCard
         heading={sections["Home-Video-Testimonial"]}
-        data={studentsData}
-      /> */}
+        data={videoTestimonials}
+      />
       <TextTestimonials
         heading={sections["Home-Text-Testimonial"]}
-        data={studentsData}
+        data={homeAchievers}
       />
       <PartnerSection />
       <Consultants data={sections["Home-f&q"]} />

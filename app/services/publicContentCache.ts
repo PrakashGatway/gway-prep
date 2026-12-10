@@ -3,6 +3,7 @@ import axiosInstance from "@/app/lib/axios";
 import { serverInstance } from "@/services/axiosInstance";
 import { connectDB } from "@/app/lib/db";
 import PageData from "@/app/Model/PageData";
+import Student from "@/app/Model/Student";
 
 // Server components can query their own database directly. Keep the result in
 // the same JSON shape as the page API so client component props remain serializable.
@@ -74,6 +75,37 @@ export async function getStudent(query = "", page = 1, limit = 10) {
   const params = new URLSearchParams({ query, page: String(page), limit: String(limit) });
   const response = await cachedSiteApiResponse(`/admin/student?${params.toString()}`);
   return response.data;
+}
+
+export async function getHomeAchievers() {
+  try {
+    await connectDB();
+    const students = await Student.find({
+      isNew: true,
+      type: "image",
+      message: { $exists: true, $ne: "" },
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+    return { data: JSON.parse(JSON.stringify(students)) };
+  } catch (error) {
+    console.error("Homepage achievers fetch failed:", error);
+    return { data: [] };
+  }
+}
+
+export async function getVideoTestimonials() {
+  try {
+    await connectDB();
+    const students = await Student.find({
+      type: "video",
+      video: { $exists: true, $nin: ["", null] },
+    }).sort({ createdAt: -1 }).lean();
+    return { data: JSON.parse(JSON.stringify(students)) };
+  } catch (error) {
+    console.error("Video testimonials fetch failed:", error);
+    return { data: [] };
+  }
 }
 
 export async function getStudentBySlug(slug: string) {

@@ -24,6 +24,7 @@ export interface IStudent extends Document {
     outcome?: Record<string, any>;
     faqs?: Array<{ question: string; answer: string }>;
     type?: 'image' | 'video';
+    isNew?: boolean;
     message?: string;
     messageDate?: string;
     video?: string;
@@ -63,6 +64,7 @@ const StudentSchema = new Schema<IStudent>(
             default: [],
         },
         type: { type: String, enum: ['image', 'video'], default: "image" },
+        isNew: { type: Boolean, default: false },
         message: String,
         messageDate: String,
         video : String,
@@ -93,6 +95,7 @@ const requiredStudentPaths = [
     "colorCode",
     "faqs",
     "help",
+    "isNew",
     "seoTitle",
     "metaDescription",
     "seoKeywords",

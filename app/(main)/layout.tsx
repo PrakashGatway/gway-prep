@@ -11,6 +11,7 @@ import { Toaster } from "react-hot-toast";
 import SiteBanner from "@/components/site-banner";
 import FloatingWhatsApp, { type ContactPage } from "@/components/floating-whatsapp";
 import WebsiteTracker from "@/components/analytics/WebsiteTracker";
+import CursorDot from "@/components/cursor-dot";
 
 export const dynamic = "force-dynamic";
 
@@ -120,6 +121,7 @@ export default async function RootLayout({
           ></iframe>
         </noscript>
         <GlobalProvider>
+          <CursorDot />
           <WebsiteTracker />
           <Navbar Data={NavData} />
           {children}

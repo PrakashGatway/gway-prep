@@ -49,7 +49,11 @@ const EditorForm = () => {
       // Populate form fields with fetched data
       if (res.data && res.data.data) {
         const studentData = res.data.data;
-        setValues(studentData);
+        setValues({
+          ...studentData,
+          // Keep older records/API serializers compatible with the checkbox.
+          isNew: studentData.isNew === true || studentData.isNew === "true" || studentData.isNew === 1,
+        });
       }
     } catch (error) {
       console.error("Error fetching student:", error);
@@ -165,6 +169,17 @@ const EditorForm = () => {
       : values[field.name] || '';
 
     switch (field.type) {
+      case "checkbox":
+        return (
+          <input
+            type="checkbox"
+            name={field.name}
+            aria-label={field.label}
+            checked={Boolean(values[field.name])}
+            onChange={(e) => handleInputChange(field.name, e.target.checked)}
+            className="h-4 w-4 accent-[#F36D45]"
+          />
+        );
       case "text":
       case "number":
         return (
@@ -311,8 +326,28 @@ const EditorForm = () => {
       <form className="space-y-4" onSubmit={handleSubmit}>
         {(() => {
           const fields = formData[0]?.fields || [];
+          const fallbackFields = [
+            {
+              name: "course",
+              label: "Student Course",
+              type: "select",
+              option: ["IELTS", "PTE", "TOEFL", "GRE", "GMAT", "SAT", "Duolingo", "Study Abroad", "Other"],
+            },
+            {
+              name: "isNew",
+              label: "New — show in homepage achievers slider",
+              type: "checkbox",
+              required: false,
+            },
+          ];
+          const studentFields = fallbackFields.reduce(
+            (currentFields: any[], fallbackField) => currentFields.some((field) => field.name === fallbackField.name)
+              ? currentFields
+              : [...currentFields, fallbackField],
+            fields,
+          );
           const groups = [
-            { title: "General information", description: "Basic student and exam details.", names: ["name", "course", "score", "university", "rating"] },
+            { title: "General information", description: "Basic student and exam details.", names: ["name", "course", "score", "university", "rating", "isNew"] },
             { title: "SEO details", description: "Manage how this student story appears in search results.", names: ["seoTitle", "metaDescription", "seoKeywords", "slug"] },
             { title: "Media and links", description: "Add images, alt text, video, and call-to-action links.", names: ["image", "imageAlt", "heroImage", "heroImageAlt", "universityLogo", "universityLogoAlt", "video", "button1Text", "button1Url", "button2Text", "button2Url", "type"] },
             { title: "Student story", description: "Add the story content and frequently asked questions.", names: ["title", "subtitle", "about", "help", "outcome", "message", "messageDate", "faqs"] },
@@ -330,7 +365,7 @@ const EditorForm = () => {
           return (
             <>
               {groups.map((group) => {
-                const groupFields = fields.filter((field: any) => group.names.includes(field.name));
+                const groupFields = studentFields.filter((field: any) => group.names.includes(field.name));
                 if (!groupFields.length) return null;
                 return (
                   <section key={group.title} className="rounded-lg border border-gray-100 bg-gray-50/50 p-3 sm:p-4">
@@ -342,7 +377,7 @@ const EditorForm = () => {
                   </section>
                 );
               })}
-              {fields.filter((field: any) => !used.has(field.name)).map(renderFieldBlock)}
+              {studentFields.filter((field: any) => !used.has(field.name)).map(renderFieldBlock)}
             </>
           );
         })()}

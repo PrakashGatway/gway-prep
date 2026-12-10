@@ -31,6 +31,7 @@ interface Student {
   email?: string;
   phone?: string;
   createdAt?: string;
+  isNew?: boolean;
 }
 
 interface PaginationData {
@@ -269,9 +270,12 @@ const StudentPage = () => {
             </div>
 
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-lg font-semibold text-gray-800 group-hover:text-orange-600 transition">
-                {student.name}
-              </h2>
+              <div className="flex min-w-0 items-center gap-2">
+                <h2 className="truncate text-lg font-semibold text-gray-800 group-hover:text-orange-600 transition">
+                  {student.name}
+                </h2>
+                {student.isNew && <span className="shrink-0 rounded bg-orange-50 px-1.5 py-0.5 text-[10px] font-semibold text-[#D9532B]">New · Achievers</span>}
+              </div>
               <p className="text-sm text-gray-500">
                 ID: {student._id.slice(-8)}
               </p>
@@ -351,9 +355,12 @@ const StudentPage = () => {
           </div>
 
           <div className="min-w-0">
-            <h2 className="truncate font-semibold text-gray-900 group-hover:text-orange-600 transition">
-              {student.name || "Unnamed Student"}
-            </h2>
+            <div className="flex min-w-0 items-center gap-2">
+              <h2 className="truncate font-semibold text-gray-900 group-hover:text-orange-600 transition">
+                {student.name || "Unnamed Student"}
+              </h2>
+              {student.isNew && <span className="shrink-0 rounded bg-orange-50 px-1.5 py-0.5 text-[10px] font-semibold text-[#D9532B]">New · Achievers</span>}
+            </div>
             {student.email && (
               <p className="truncate text-xs text-gray-500">{student.email}</p>
             )}

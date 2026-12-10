@@ -24,6 +24,7 @@ export const StudentValidationSchema = z.object({
   outcome: z.any().default({}),
   faqs: z.array(z.object({ question: z.string(), answer: z.string() })).optional().default([]),
   type: z.enum(["image", "video"]).default("image"),
+  isNew: z.boolean().optional().default(false),
   message: z.string().optional(),
   messageDate: z.string().optional(),// Use z.coerce.date() if sending ISO strings
   video: z.string().optional(),

@@ -679,10 +679,10 @@ export const pageData: any = {
           },
           {
             name: "course",
-            label: "student course",
+            label: "Student Course",
             type: "select",
             required: false,
-            option: ["IELTS", "PTE", "TOEFL", "GRE", "GMAT", "SAT", "Study Abroad", "Other"],
+            option: ["IELTS", "PTE", "TOEFL", "GRE", "GMAT", "SAT", "Duolingo", "Study Abroad", "Other"],
           },
           {
             name: "colorCode",
@@ -752,6 +752,12 @@ export const pageData: any = {
             type: "select",
             required: true,
             option: ["image", "video"],
+          },
+          {
+            name: "isNew",
+            label: "New — show in homepage achievers slider",
+            type: "checkbox",
+            required: false,
           },
           {
             name: "message",

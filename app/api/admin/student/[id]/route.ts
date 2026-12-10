@@ -23,7 +23,7 @@ export async function GET(
     }
 
     return NextResponse.json(
-      { data: student },
+      { data: { ...student.toObject(), isNew: student.isNew === true } },
       { status: 200 }
     );
   } catch (error) {

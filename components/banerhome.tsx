@@ -5,24 +5,27 @@ export function Banerhome({ data, img }: any) {
   return (
     <section className="py-6 sm:py-8 md:py-10 lg:py-12 bg-white " id="about">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-0">
+         <h2 className="text-2xl sm:text-3xl lg:px-2 md:text-4xl  font-semibold text-start">
+              {data.fields.title.split("||")[0]}
+              <span className="text-primary">
+                {data.fields.title.split("||")[1]}
+              </span>
+            </h2>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-8 md:gap-10 lg:gap-12 items-start">
           
-          
-
           <div className="pl-0 lg:pl-6 xl:pl-10 bg-white order-2 lg:order-none">
-            
             {/* <div className="text-left text-2xl md:text-3xl lg:text-5xl font-bold" dangerouslySetInnerHTML={{ __html: data.fields?.title }} /> */}
-            <h2 className="text-2xl sm:text-3xl md:text-4xl  font-semibold text-center">
-            {data.fields.title.split("||")[0]} 
-            <span className="text-primary">{data.fields.title.split("||")[1]}</span>
-          </h2>
+           
 
             <div className="space-y-6 sm:space-y-8 mt-6 sm:mt-8 lg:mt-10">
               {data.fields?.items.map((item: any, i: number) => (
-                <div className="flex flex-col sm:flex-row lg:items-start gap-3 sm:gap-4" key={i}>
+                <div
+                  className="flex flex-col sm:flex-row lg:items-start gap-3 sm:gap-4"
+                  key={i}
+                >
                   <div className="flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center mx-auto sm:mx-0">
-                    <img 
-                      src={item.icon || "/home/06.png"} 
+                    <img
+                      src={item.icon || "/home/06.png"}
                       alt=""
                       className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 object-contain"
                     />
@@ -42,7 +45,9 @@ export function Banerhome({ data, img }: any) {
 
           <img
             src={data.fields.image || "/image/leptop-img.webp"}
-            alt={data?.fields?.imageAlt || data?.fields?.title || "Tech Platform"}
+            alt={
+              data?.fields?.imageAlt || data?.fields?.title || "Tech Platform"
+            }
             className="w-full h-auto lg:sticky top-32 rounded-lg sm:rounded-xl lg:rounded-2xl order-1 lg:order-none"
           />
         </div>
@@ -51,8 +56,6 @@ export function Banerhome({ data, img }: any) {
   );
 }
 
-
-
 // "use client";
 
 // export function Banerhome({ data, img }: any) {
@@ -60,7 +63,7 @@ export function Banerhome({ data, img }: any) {
 //     <section className="py-8 sm:py-12 md:py-16 lg:py-20 bg-white" id="about">
 //       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 //         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 md:gap-10 lg:gap-12 items-start">
-          
+
 //           <img
 //             src={data.fields.image || "/image/about.jpeg"}
 //             alt="About Us"
@@ -68,16 +71,16 @@ export function Banerhome({ data, img }: any) {
 //           />
 
 //           <div className="pl-0 lg:pl-6 xl:pl-10 bg-white font-sans order-2 lg:order-none">
-            
+
 //             <div className="text-center lg:text-left" dangerouslySetInnerHTML={{ __html: data.fields?.title }} />
 
 //             <div className="space-y-6 sm:space-y-8 mt-4 sm:mt-6 lg:mt-8">
 //               {data.fields?.items.map((item: any, i: number) => (
 //                 <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4" key={i}>
 //                   <div className="flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center mx-auto sm:mx-0">
-//                     <img 
-//                       src={item.icon || "/home/06.png"} 
-//                       alt="icon" 
+//                     <img
+//                       src={item.icon || "/home/06.png"}
+//                       alt="icon"
 //                       className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 object-contain"
 //                     />
 //                   </div>
@@ -99,8 +102,3 @@ export function Banerhome({ data, img }: any) {
 //     </section>
 //   );
 // }
-
-
-
-
-

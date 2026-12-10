@@ -60,15 +60,13 @@ function YoutubeThumbnail({
       <img
         src={`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`}
         alt="Video thumbnail"
-        className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${
+        className={`w-full h-full object-cover transition-transform group-hover:scale-101 duration-500 group-hover:scale-102 ${
           imgError ? "hidden" : ""
         }`}
         onError={() => setImgError(true)}
       />
       {imgError && <div className="w-full h-full bg-gray-900" />}
-      {/* Gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-      {/* Play button */}
+
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="relative">
           <div
@@ -76,28 +74,22 @@ function YoutubeThumbnail({
             style={{ animationDuration: "2s" }}
           />
           <div
-            className={`relative rounded-full bg-white/95 flex items-center justify-center shadow-2xl shadow-black/30 transition-transform duration-300 group-hover:scale-110 ${
+            className={`relative rounded-full bg-black/40 backdrop-blur-[2px] flex items-center justify-center shadow-2xl shadow-black/30 transition-transform duration-300 group-hover:scale-110 ${
               isShort
                 ? "w-12 h-12 sm:w-14 sm:h-14"
                 : "w-16 h-16 sm:w-20 sm:h-20"
             }`}
           >
             <Play
-              size={isShort ? 20 : 28}
-              className="text-[#FF6B35] ml-1"
-              fill="#FF6B35"
+              size={isShort ? 32 : 28}
+              className="text-[#FF6B35] ml-px"
+              fill="white"
               strokeWidth={0}
             />
           </div>
         </div>
       </div>
 
-      {/* Shorts Badge */}
-      {isShort && (
-        <div className="absolute top-3 right-3 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-md shadow-lg">
-          SHORTS
-        </div>
-      )}
     </button>
   );
 }
@@ -279,7 +271,7 @@ export function VideoTestimonialCard({ heading, data }: any) {
       slides: { perView: 1, spacing: 16 },
       breakpoints: {
         "(min-width: 640px)": { slides: { perView: 2, spacing: 20 } },
-        "(min-width: 1024px)": { slides: { perView: 3, spacing: 24 } },
+        "(min-width: 1024px)": { slides: { perView: 5, spacing: 20 } },
       },
     },
     [
@@ -320,8 +312,8 @@ export function VideoTestimonialCard({ heading, data }: any) {
   return (
     <div className="max-w-7xl mx-auto  px-4 sm:px-6 lg:px-0">
       {/* Heading - Updated to 5xl with responsive sizes */}
-      <div className="text-center mb-8 sm:mb-10 md:mb-12 px-0">
-        <h2 className="text-center text-2xl md:text-3xl lg:text-4xl font-semibold">
+      <div className="text-left mb-8 sm:mb-10 md:mb-12 px-0">
+        <h2 className="text-left text-2xl md:text-3xl lg:text-4xl font-semibold">
           <span className="text-primary">What Our</span>{" "}
           <span className="">Students Say</span>
         </h2>
@@ -336,7 +328,7 @@ export function VideoTestimonialCard({ heading, data }: any) {
       </div>
 
       {/* Slider */}
-      <div className="relative px-2 sm:px-4 lg:px-0">
+      <div className="relative">
         <div ref={sliderRef} className="keen-slider">
           {videoItems.map((item: any) => {
             const isPlaying = activeVideo === item.video;
@@ -346,13 +338,12 @@ export function VideoTestimonialCard({ heading, data }: any) {
                 key={item._id}
                 className="keen-slider__slide flex justify-center"
               >
-                <div className="w-full max-w-[420px] group px-1 sm:px-2">
+                <div className="w-full">
                   {/* Video Area */}
                   <div
-                    className={`relative rounded-2xl overflow-hidden bg-gray-900 shadow-xl 
-                    shadow-black/10 ring-1 ring-black/5 ${
+                    className={`relative max-h-100 overflow-hidden rounded-3xl ${
                       item.isShort
-                        ? "aspect-[9/16] max-h-[400px] mx-auto w-[70%] sm:w-[80%] md:w-[85%]"
+                        ? "aspect-[9/16]"
                         : "aspect-video"
                     }`}
                   >
@@ -389,98 +380,24 @@ export function VideoTestimonialCard({ heading, data }: any) {
                         onClick={() => setActiveVideo(item.video)}
                       />
                     )}
-
-                    {/* Shorts Indicator on Thumbnail */}
-                    {item.isShort && !isPlaying && (
-                      <div className="absolute bottom-3 left-3 bg-black/70 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
-                        <svg
-                          width="14"
-                          height="14"
-                          viewBox="0 0 24 24"
-                          fill="currentColor"
-                        >
-                          <path d="M17.77 10.32c-.77-.32-1.2-.5-1.2-.5L18 9.06c1.84-.96 2.53-1.64 2.53-2.33 0-1.17-1.96-2.1-4.53-2.1-2.57 0-4.53.93-4.53 2.1 0 .69.69 1.37 2.53 2.33l.43.22c-.52.2-.94.38-1.32.56-.96.46-2.18 1.04-2.18 2.17 0 1.17 1.96 2.1 4.53 2.1 2.57 0 4.53-.93 4.53-2.1 0-1.13-1.22-1.71-2.18-2.17-.38-.18-.8-.36-1.32-.56zm-10.28-2.9c-.37-.15-.78-.22-1.2-.22-1.66 0-3 1.12-3 2.5s1.34 2.5 3 2.5 3-1.12 3-2.5c0-.37-.12-.74-.34-1.07-.14-.2-.3-.38-.46-.53z" />
-                        </svg>
-                        Short
-                      </div>
-                    )}
                   </div>
 
                   {/* Info bar */}
-                  <div className="mt-4 flex items-center justify-between gap-2 sm:gap-3 px-2 sm:px-4">
+                  <div className="mt-3 flex items-center justify-center gap-2 rounded-2xl border border-[#F36D45]/15 bg-white px-3 py-2 sm:gap-3 sm:px-4">
                     <div className="min-w-0">
-                      <p className="text-sm sm:text-base font-semibold text-gray-900 truncate">
-                        {item.name}
-                      </p>
-                      <p className="text-xs sm:text-sm text-gray-500 mt-0.5 truncate">
-                        {item.couse} &middot;{" "}
-                        <span className="text-[#FF6B35] font-medium">
+                      <p className="text-sm font-bold text-[#30251F] sm:text-lg">
+                        {item.name} <span className="rounded-md bg-[#FF6B35] px-2 py-0.5 text-sm font-semibold text-white">
                           {item.score}
                         </span>
                       </p>
+
                     </div>
-                    {!isPlaying && (
-                      <div
-                        className={`flex-shrink-0 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full ${
-                          item.isShort
-                            ? "bg-gradient-to-r from-red-500 to-red-600"
-                            : "bg-[#FF6B35]/10"
-                        }`}
-                      >
-                        <span
-                          className={`text-[10px] sm:text-xs font-semibold whitespace-nowrap ${
-                            item.isShort ? "text-white" : "text-[#FF6B35]"
-                          }`}
-                        >
-                          {item.isShort ? "⚡ Short" : "▶ Watch"}
-                        </span>
-                      </div>
-                    )}
                   </div>
                 </div>
               </div>
             );
           })}
         </div>
-
-        {/* Arrows - Adjusted for better positioning */}
-        <button
-          onClick={() => slider?.current?.prev()}
-          className="hidden md:flex absolute -left-3 lg:-left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 
-            bg-white rounded-full shadow-lg shadow-black/10 border border-gray-100
-            items-center justify-center text-[#FF6B35] hover:bg-[#FF6B35] hover:text-white
-            transition-all duration-200 hover:scale-105 active:scale-95"
-          aria-label="Previous"
-        >
-          <ChevronLeft size={20} />
-        </button>
-
-        <button
-          onClick={() => slider?.current?.next()}
-          className="hidden md:flex absolute -right-3 lg:-right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 
-            bg-white rounded-full shadow-lg shadow-black/10 border border-gray-100
-            items-center justify-center text-[#FF6B35] hover:bg-[#FF6B35] hover:text-white
-            transition-all duration-200 hover:scale-105 active:scale-95"
-          aria-label="Next"
-        >
-          <ChevronRight size={20} />
-        </button>
-      </div>
-
-      {/* Dots */}
-      <div className="flex justify-center gap-1.5 sm:gap-2 mt-6 sm:mt-8">
-        {videoItems.map((_: any, i: number) => (
-          <button
-            key={i}
-            onClick={() => slider?.current?.moveToIdx(i)}
-            className={`rounded-full transition-all duration-300 ${
-              currentSlide === i
-                ? "w-6 sm:w-8 h-2 sm:h-3 bg-[#FF6B35]"
-                : "w-2 h-2 sm:w-3 sm:h-3 bg-[#FF6B35]/25 hover:bg-[#FF6B35]/40"
-            }`}
-            aria-label={`Go to slide ${i + 1}`}
-          />
-        ))}
       </div>
     </div>
   );
@@ -489,202 +406,180 @@ export function VideoTestimonialCard({ heading, data }: any) {
 export function TextTestimonials({ heading, data }: any) {
   // console.log(data.data, "text data")
   const imageTestimonials =
-    data?.data?.filter((ele: any) => ele.type === "image") || [];
+    data?.data?.filter(
+      (ele: any) => ele.type === "image" && ele.isNew === true,
+    ) || [];
 
   const validTestimonials = imageTestimonials.filter(
     (ele: any) => ele.message !== "",
   );
 
-  const [currentSlide, setCurrentSlide] = useState(0);
   const [selectedTestimonial, setSelectedTestimonial] = useState<any>(null);
+  const visibleItems =
+    validTestimonials.length > 1
+      ? Array.from(
+          { length: Math.max(5, validTestimonials.length) },
+          (_, index) => validTestimonials[index % validTestimonials.length],
+        )
+      : validTestimonials;
+  const marqueeRef = useRef<HTMLDivElement>(null);
+  const marqueePausedRef = useRef(false);
+  const marqueeItems =
+    visibleItems.length > 1 ? [...visibleItems, ...visibleItems] : visibleItems;
 
-  const [sliderRef, slider] = useKeenSlider(
-    {
-      loop: true,
-      slides: { perView: 1, spacing: 16 },
-      breakpoints: {
-        "(min-width: 640px)": {
-          slides: { perView: 2, spacing: 20 },
-        },
-        "(min-width: 1024px)": {
-          slides: { perView: 3, spacing: 24 },
-        },
-      },
-      slideChanged(s) {
-        setCurrentSlide(s.track.details.rel);
-      },
-    },
-    [
-      (slider) => {
-        let timeout: any;
-        let mouseOver = false;
+  useEffect(() => {
+    const track = marqueeRef.current;
+    if (!track || visibleItems.length < 2) return;
 
-        const clearNextTimeout = () => clearTimeout(timeout);
+    let frame = 0;
+    let previousTime = 0;
+    let position = 0;
+    const animate = (time: number) => {
+      if (previousTime && !marqueePausedRef.current && !document.hidden) {
+        position += Math.min(time - previousTime, 64) * 0.075;
+        const loopWidth = track.scrollWidth / 2;
+        if (loopWidth > 0 && position >= loopWidth) position %= loopWidth;
+        track.style.transform = `translate3d(-${position}px, 0, 0)`;
+      }
+      previousTime = time;
+      frame = requestAnimationFrame(animate);
+    };
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, [visibleItems.length]);
 
-        const nextTimeout = () => {
-          clearNextTimeout();
-
-          if (mouseOver) return;
-
-          timeout = setTimeout(() => {
-            slider.next();
-          }, 5000);
-        };
-
-        slider.on("created", () => {
-          slider.container.addEventListener("mouseover", () => {
-            mouseOver = true;
-            clearNextTimeout();
-          });
-
-          slider.container.addEventListener("mouseout", () => {
-            mouseOver = false;
-            nextTimeout();
-          });
-
-          nextTimeout();
-        });
-
-        slider.on("dragStarted", clearNextTimeout);
-        slider.on("animationEnded", nextTimeout);
-        slider.on("updated", nextTimeout);
-      },
-    ],
-  );
+  if (validTestimonials.length === 0) return null;
 
   return (
-    <div className="py-8 sm:py-10 lg:py-12">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-0">
-        {/* Heading - Updated to 5xl with responsive sizes */}
-        <div className="text-center mb-6 sm:mb-8">
-          <h2 className="text-center text-2xl md:text-3xl lg:text-4xl font-semibold">
+    <section className="mt-10 ">
+      <div className="mx-auto max-w-7xl px-2">
+        <div className="mb-6 text-start sm:mb-8">
+          <h2 className="text-2xl font-semibold text-[#30251F] md:text-3xl lg:text-4xl">
             What Our Test Preparation{" "}
             <span className="text-primary">Achievers Say</span>
           </h2>
           {heading?.fields?.["title"] && (
             <div
-              className="text-base sm:text-lg text-gray-600 mt-3 max-w-3xl mx-auto"
+              className="mx-auto mt-3 max-w-3xl text-sm font-medium text-[#594A42] sm:text-base"
               dangerouslySetInnerHTML={{
                 __html: heading.fields["title"],
               }}
             />
           )}
         </div>
+      </div>
 
-        {/* Slider */}
-        <div className="relative px-1 sm:px-2 lg:px-4 xl:px-0">
-          <div ref={sliderRef} className="keen-slider py-2">
-            {validTestimonials.map((item: any, idx: number) => (
-              <div
-                key={idx}
-                className="keen-slider__slide relative bg-white rounded p-4 sm:p-6 lg:p-8 transition-shadow duration-300 border-2 border-gray-200 mt-4"
-              >
-                {/* Quote Icon */}
-                <div className="md:absolute top-2 left-3 w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center z-20">
-                  <img
-                    src="/icon/quote.png"
-                    alt="quote icon"
-                    className="w-12 h-12 sm:w-14 sm:h-14 object-contain"
-                  />
-                </div>
-
-                <div className="h-full flex flex-col md:pt-6 mt-2">
-                  {/* Testimonial Text */}
-                  <div className="flex-1">
-                    <div
-                      className="text-gray-800 text-justify leading-relaxed text-sm sm:text-base lg:text-base line-clamp-4"
-                      dangerouslySetInnerHTML={{ __html: item.message }}
-                    />
-                    {item.message?.length > 140 && (
-                      <div className="flex justify-end">
-                        <button
-                          onClick={() => setSelectedTestimonial(item)}
-                          className="cursor-pointer mt-px text-[#FF6B35] font-semibold hover:underline text-sm sm:text-base"
-                        >
-                          Read More
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Footer */}
-                  <div className="hidden md:block sm:mt-1 pt-4 border-t-2">
-                    <div className="flex items-end justify-between gap-2 sm:gap-3">
-                      <div className="flex gap-2 sm:gap-3 items-center min-w-0">
-                        {item.image ? (
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                            className="h-10 w-10 sm:h-16 sm:w-16 rounded-full object-cover bg-primary flex-shrink-0"
-                          />
-                        ) : (
-                          <UserRound className="h-10 w-10 sm:h-16 text-white sm:w-16 p-2 rounded-full object-cover bg-primary flex-shrink-0" />
-                        )}
-
-                        <div className="min-w-0">
-                          <p className="font-bold text-gray-900 text-sm sm:text-base truncate">
-                            {item.name}
-                          </p>
-
-                          <p className="text-[#FF6B35] text-xs sm:text-sm font-semibold truncate">
-                            {item.score}
-                          </p>
+      <div className="overflow-hidden bg-[#F36D45] py-7 sm:py-9">
+        <div className="achiever-viewport scrollbar-hide mx-auto max-w-7xl overflow-x-clip px-4">
+          <div
+            ref={marqueeRef}
+            className="achiever-marquee flex w-max gap-4 pr-4 sm:gap-6 sm:pr-6"
+            onMouseEnter={() => {
+              marqueePausedRef.current = true;
+            }}
+            onMouseLeave={() => {
+              marqueePausedRef.current = false;
+            }}
+            onFocusCapture={() => {
+              marqueePausedRef.current = true;
+            }}
+            onBlurCapture={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget))
+                marqueePausedRef.current = false;
+            }}
+          >
+            {marqueeItems.map((item: any, idx: number) => {
+              const score = String(item.score || "").trim();
+              const scoreParts = score.match(/^([\d.]+)\s*(.*)$/);
+              const scoreValue = scoreParts?.[1] || score;
+              const scoreUnit =
+                scoreParts?.[2] ||
+                (/ielts/i.test(item.course || "") ? "Band" : "");
+              const isDuplicate = idx >= visibleItems.length;
+              return (
+                <div
+                  key={`${item._id || idx}-${idx}`}
+                  className="w-[min(72vw,260px)] shrink-0 sm:w-[260px] lg:w-[270px]"
+                  aria-hidden={isDuplicate || undefined}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTestimonial(item)}
+                    className="group block w-full text-left"
+                    aria-label={`Read ${item.name || "student"}'s testimonial`}
+                    tabIndex={isDuplicate ? -1 : 0}
+                  >
+                    <div className="relative aspect-[1/1.08] overflow-hidden rounded-4xl bg-white">
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt={
+                            item.imageAlt ||
+                            item.name ||
+                            "Test preparation achiever"
+                          }
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-101"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-white">
+                          <UserRound className="h-16 w-16" aria-hidden="true" />
                         </div>
-                      </div>
-                      <div className="flex justify-end items-end flex-shrink-0">
-                        {[...Array(5)].map((_, i) => (
-                          <Star
-                            key={i}
-                            size={14}
-                            className={
-                              i < item.rating
-                                ? "fill-amber-400 text-amber-400"
-                                : "fill-gray-200 text-gray-200"
-                            }
-                          />
-                        ))}
-                      </div>
+                      )}
+                      <div
+                        className="pointer-events-none absolute h-[70%] bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"
+                        aria-hidden="true"
+                      />
                     </div>
-                  </div>
+                    <div className="mt-2 flex min-h-[92px] items-center justify-between gap-2 rounded-3xl bg-white px-4 py-3 text-[#171717]">
+                      <div className="min-w-0">
+                        {item.course && (
+                          <span className="inline-block rounded bg-[#FFE236] px-1.5 py-0.5 text-xs font-bold uppercase leading-none text-[#171717]">
+                            {item.course}
+                          </span>
+                        )}
+                        <p className="mt-1 truncate text-lg font-bold leading-tight sm:text-xl">
+                          {item.name}
+                        </p>
+                      </div>
+                      {score && (
+                        <div className="shrink-0 text-right">
+                          <p className="text-[28px] font-semibold leading-none">
+                            {scoreValue}
+                          </p>
+                          {scoreUnit && (
+                            <p className="mt-0.5 text-sm font-medium leading-none">
+                              {scoreUnit}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </button>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
-
-          {/* Prev Button - Updated positioning */}
-          <button
-            onClick={() => slider?.current?.prev()}
-            className="hidden md:flex absolute -left-4 lg:-left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white rounded-full shadow-lg shadow-black/10 border border-gray-100 items-center justify-center text-[#FF6B35] hover:bg-[#FF6B35] hover:text-white transition-all duration-200 hover:scale-105 active:scale-95"
-            aria-label="Previous"
-          >
-            <ChevronLeft size={18} />
-          </button>
-
-          {/* Next Button - Updated positioning */}
-          <button
-            onClick={() => slider?.current?.next()}
-            className="hidden md:flex absolute -right-4 lg:-right-0 top-1/2  -translate-y-1/2 z-20 w-10 h-10 bg-white rounded-full shadow-lg shadow-black/10 border border-gray-100 items-center justify-center text-[#FF6B35] hover:bg-[#FF6B35] hover:text-white transition-all duration-200 hover:scale-105 active:scale-95"
-            aria-label="Next"
-          >
-            <ChevronRight size={18} />
-          </button>
-        </div>
-
-        {/* Dots */}
-        <div className="flex justify-center gap-1.5 sm:gap-2 mt-6 sm:mt-8">
-          {validTestimonials.map((_: any, i: number) => (
-            <button
-              key={i}
-              onClick={() => slider?.current?.moveToIdx(i)}
-              className={`rounded-full transition-all duration-300 ${
-                currentSlide === i
-                  ? "w-6 sm:w-8 h-2 sm:h-3 bg-[#FF6B35]"
-                  : "w-2 h-2 sm:w-3 sm:h-3 bg-[#FF6B35]/25 hover:bg-[#FF6B35]/40"
-              }`}
-            />
-          ))}
         </div>
       </div>
+
+      <style jsx>{`
+        .achiever-marquee {
+          will-change: transform;
+          backface-visibility: hidden;
+        }
+        .achiever-viewport {
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+        }
+        .achiever-viewport::-webkit-scrollbar {
+          display: none;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .achiever-viewport {
+            overflow-x: auto;
+          }
+        }
+      `}</style>
 
       {/* Modal */}
       {selectedTestimonial && (
@@ -706,11 +601,18 @@ export function TextTestimonials({ heading, data }: any) {
 
             {/* User Info */}
             <div className="flex items-center gap-4 mb-6">
-              <img
-                src={selectedTestimonial.image}
-                alt={selectedTestimonial.name}
-                className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover"
-              />
+              {selectedTestimonial.image ? (
+                <img
+                  src={selectedTestimonial.image}
+                  alt={selectedTestimonial.imageAlt || selectedTestimonial.name}
+                  className="h-14 w-14 rounded-full object-cover sm:h-16 sm:w-16"
+                />
+              ) : (
+                <UserRound
+                  className="h-14 w-14 rounded-full bg-[#FFF4EC] p-3 text-[#F36D45] sm:h-16 sm:w-16"
+                  aria-hidden="true"
+                />
+              )}
 
               <div>
                 <p className="text-2xl font-bold">{selectedTestimonial.name}</p>
@@ -743,7 +645,7 @@ export function TextTestimonials({ heading, data }: any) {
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
