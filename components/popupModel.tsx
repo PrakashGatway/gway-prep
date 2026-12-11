@@ -22,12 +22,14 @@ interface PopupModalProps {
   isPopupOpen: boolean;
   setIsPopupOpen: (value: boolean) => void;
   onClose?: () => void;
+  floatingInputs?: boolean;
 }
 
 export default function PopupModal({
   isPopupOpen,
   setIsPopupOpen,
   onClose,
+  floatingInputs = true,
 }: PopupModalProps) {
   const [formData, setFormData] = useState({
     fullName: "",
@@ -239,6 +241,7 @@ export default function PopupModal({
                   <FormSection
                     FORM_CONFIG={FORM_CONFIG}
                     onSubmitted={handleClose}
+                    floatingInputs={floatingInputs}
                   />
                   {/* <form onSubmit={handleSubmit} className="space-y-5">
                     

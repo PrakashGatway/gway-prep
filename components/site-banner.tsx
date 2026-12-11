@@ -24,8 +24,10 @@ function normalizePath(path: string) {
   return normalized === "/" ? "/" : normalized;
 }
 
-export default function SiteBanner() {
+export default function SiteBanner({ floatingInputPaths = [] }: { floatingInputPaths?: string[] }) {
   const pathname = usePathname() || "/";
+  const floatingInputs = pathname === "/contact" || pathname.startsWith("/blog/")
+    || floatingInputPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
   const [banner, setBanner] = useState<SiteBannerRecord | null>(null);
   const [centerVisible, setCenterVisible] = useState(false);
   const [notificationVisible, setNotificationVisible] = useState(false);
@@ -219,7 +221,7 @@ export default function SiteBanner() {
       )}
 
       {banner.action === "popup-form" && formOpen && (
-        <PopupModal isPopupOpen={formOpen} setIsPopupOpen={setFormOpen} />
+        <PopupModal isPopupOpen={formOpen} setIsPopupOpen={setFormOpen} floatingInputs={floatingInputs} />
       )}
     </>
   );

@@ -71,10 +71,44 @@ export async function getBlogCategory() {
   return response.data;
 }
 
+const cachedPublicStudents = unstable_cache(
+  async (query: string, page: number, pageSize: number) => {
+    await connectDB();
+    const visibility = { isNew: { $ne: true } };
+    if (query === "all") {
+      return { data: JSON.parse(JSON.stringify(await Student.find(visibility).lean())) };
+    }
+
+    const search = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const filter = search
+      ? {
+          ...visibility,
+          $or: ["name", "slug", "type", "university", "course"].map((field) => ({
+            [field]: { $regex: search, $options: "i" },
+          })),
+        }
+      : visibility;
+    const skip = (page - 1) * pageSize;
+    const [data, total] = await Promise.all([
+      Student.aggregate([
+        { $match: filter },
+        { $sample: { size: skip + pageSize } },
+        { $skip: skip },
+        { $limit: pageSize },
+      ]),
+      Student.countDocuments(filter),
+    ]);
+    return {
+      data: JSON.parse(JSON.stringify(data)),
+      pagination: { total, page, limit: pageSize, totalPages: Math.ceil(total / pageSize) },
+    };
+  },
+  ["public-students-db-v1"],
+  { revalidate: 900, tags: ["public-students"] },
+);
+
 export async function getStudent(query = "", page = 1, limit = 10) {
-  const params = new URLSearchParams({ query, page: String(page), limit: String(limit) });
-  const response = await cachedSiteApiResponse(`/admin/student?${params.toString()}`);
-  return response.data;
+  return cachedPublicStudents(query, page, limit);
 }
 
 export async function getHomeAchievers() {
@@ -83,7 +117,6 @@ export async function getHomeAchievers() {
     const students = await Student.find({
       isNew: true,
       type: "image",
-      message: { $exists: true, $ne: "" },
     })
       .sort({ createdAt: -1 })
       .lean();
@@ -99,6 +132,7 @@ export async function getVideoTestimonials() {
     await connectDB();
     const students = await Student.find({
       type: "video",
+      isNew: { $ne: true },
       video: { $exists: true, $nin: ["", null] },
     }).sort({ createdAt: -1 }).lean();
     return { data: JSON.parse(JSON.stringify(students)) };
@@ -108,7 +142,12 @@ export async function getVideoTestimonials() {
   }
 }
 
-export async function getStudentBySlug(slug: string) {
-  const response = await cachedSiteApiResponse(`/admin/student?slug=${encodeURIComponent(slug)}`);
-  return response.data?.data || null;
-}
+export const getStudentBySlug = unstable_cache(
+  async (slug: string) => {
+    await connectDB();
+    const student = await Student.findOne({ slug: slug.trim().toLowerCase(), isNew: { $ne: true } }).lean();
+    return student ? JSON.parse(JSON.stringify(student)) : null;
+  },
+  ["public-student-by-slug-v1"],
+  { revalidate: 900, tags: ["public-students"] },
+);

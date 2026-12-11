@@ -31,23 +31,34 @@ import { useGlobal } from "@/hooks/AppStateContext";
 import Image from "next/image";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { useSearchParams } from "next/navigation";
+import type { CountryCode } from "libphonenumber-js/min";
+import CountryCodeSelect from "@/components/country-code-select";
+import { formatPhoneInput, parsePhoneForCountry } from "@/app/lib/phone";
 // import { useSearchParams } from "next/navigation";
 
 // Input Field Component
-const InputField = ({ icon: Icon, label, error, ...props }: any) => (
+const InputField = ({ icon: Icon, label, error, prefix, ...props }: any) => (
   <div className="space-y-1.5">
     <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
       {Icon && <Icon className="w-4 h-4 text-gray-400" />}
       <label htmlFor={props.id}>{label}</label>
     </div>
-    <input
-      {...props}
-      className={`w-full px-4 py-2.5 border-2 rounded-full bg-[#f3f3f3] transition-all duration-200 focus:bg-white focus:outline-none focus:ring-b-2 focus:ring-[#f26e46]/20 ${
-        error
-          ? "border-red-400 focus:border-red-500"
-          : "border-gray-200 focus:border-[#f26e46] hover:border-gray-300"
-      } ${props.className || ""}`}
-    />
+    <div className={prefix ? "relative" : undefined}>
+      {prefix && (
+        <div className="absolute inset-y-1 left-3 z-10 grid w-[5.5rem] border-r border-[#eae7e5] text-sm text-[#514945] focus-within:text-[#a73d20]">
+          {prefix}
+        </div>
+      )}
+      <input
+        {...props}
+        aria-invalid={Boolean(error) || undefined}
+        className={`w-full py-2.5 border-2 rounded-full bg-[#f3f3f3] transition-all duration-200 focus:bg-white focus:outline-none focus:ring-b-2 focus:ring-[#f26e46]/20 ${prefix ? "pl-[7rem] pr-4" : "px-4"} ${
+          error
+            ? "border-red-400 focus:border-red-500"
+            : "border-gray-200 focus:border-[#f26e46] hover:border-gray-300"
+        } ${props.className || ""}`}
+      />
+    </div>
     {error && (
       <p className="flex items-center gap-1.5 text-sm text-red-500 mt-1">
         <AlertCircle className="w-3.5 h-3.5" />
@@ -75,6 +86,8 @@ function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
   const [resendCooldown, setResendCooldown] = useState(0);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [oauthPhone, setOauthPhone] = useState("");
+  const [signupCountry, setSignupCountry] = useState<CountryCode>("IN");
+  const [oauthCountry, setOauthCountry] = useState<CountryCode>("IN");
   const [compactCaptcha, setCompactCaptcha] = useState(false);
 
   useEffect(() => {
@@ -198,7 +211,6 @@ function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
     }
   }, [ReferalFromUrl]);
 
-  const validatePhone = (value: string) => /^[6-9]\d{9}$/.test(value);
   const validateName = (value: string) => /^[A-Za-z ]{2,}$/.test(value);
   const validateEmail = (value: string) =>
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -304,8 +316,8 @@ function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
     if (!validateName(formData.name)) {
       newErrors.name = "Please enter a valid name (letters and spaces only).";
     }
-    if (!validatePhone(formData.phoneNumber)) {
-      newErrors.phoneNumber = "Please enter a valid 10-digit phone number.";
+    if (!parsePhoneForCountry(formData.phoneNumber, signupCountry)) {
+      newErrors.phoneNumber = "Enter a valid mobile number for the selected country.";
     }
 
     setErrors(newErrors);
@@ -337,9 +349,16 @@ function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
 
+    const phoneNumber = userExists ? null : parsePhoneForCountry(formData.phoneNumber, signupCountry);
+    if (!userExists && !phoneNumber) {
+      setErrors({ phoneNumber: "Enter a valid mobile number for the selected country." });
+      setMode("register");
+      return;
+    }
+
     setLoading(true);
     try {
-      const payload = userExists ? { email, otp } : { email, otp, ...formData };
+      const payload = userExists ? { email, otp } : { email, otp, ...formData, phoneNumber };
 
       const res = await axiosInstance.post("/auth/verify_otp", payload);
 
@@ -367,11 +386,11 @@ function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
 
   const handleGoogleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const phoneNumber = oauthPhone.replace(/\D/g, "");
-    if (!validatePhone(phoneNumber)) {
+    const phoneNumber = parsePhoneForCountry(oauthPhone, oauthCountry);
+    if (!phoneNumber) {
       setErrors((previous: any) => ({
         ...previous,
-        oauthPhone: "Enter a valid 10-digit mobile number.",
+        oauthPhone: "Enter a valid mobile number for the selected country.",
       }));
       return;
     }
@@ -569,16 +588,28 @@ function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
                   type="tel"
                   icon={Phone}
                   label="Phone Number"
-                  placeholder="Enter your 10-digit phone number"
+                  prefix={
+                    <CountryCodeSelect
+                      id="signup-phone-country"
+                      label="Country code for phone number"
+                      country={signupCountry}
+                      onChange={(country) => {
+                        setSignupCountry(country);
+                        setErrors((previous: any) => ({ ...previous, phoneNumber: "" }));
+                      }}
+                    />
+                  }
+                  placeholder="Mobile number"
+                  inputMode="tel"
+                  autoComplete="tel-national"
                   value={formData.phoneNumber}
-                  onChange={(e: any) => {
-                    const value = e.target.value.replace(/\D/g, "");
-                    setFormData({ ...formData, phoneNumber: value });
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                    const phoneNumber = formatPhoneInput(e.target.value);
+                    setFormData((previous) => ({ ...previous, phoneNumber }));
                     if (errors.phoneNumber)
                       setErrors({ ...errors, phoneNumber: "" });
                   }}
                   error={errors.phoneNumber}
-                  maxLength={10}
                   required
                 />
 
@@ -753,12 +784,22 @@ function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
                 className="mb-3 mt-1"
                 icon={Phone}
                 label="Mobile Number"
-                placeholder="Enter your 10-digit mobile number"
+                prefix={
+                  <CountryCodeSelect
+                    id="google-phone-country"
+                    label="Country code for mobile number"
+                    country={oauthCountry}
+                    onChange={(country) => {
+                      setOauthCountry(country);
+                      setErrors((previous: any) => ({ ...previous, oauthPhone: "" }));
+                    }}
+                  />
+                }
+                placeholder="Mobile number"
+                inputMode="tel"
                 value={oauthPhone}
                 onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                  setOauthPhone(
-                    event.target.value.replace(/\D/g, "").slice(0, 10),
-                  );
+                  setOauthPhone(formatPhoneInput(event.target.value));
                   if (errors.oauthPhone)
                     setErrors((previous: any) => ({
                       ...previous,
@@ -766,8 +807,7 @@ function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
                     }));
                 }}
                 error={errors.oauthPhone}
-                maxLength={10}
-                autoComplete="tel"
+                autoComplete="tel-national"
               />
               <button
                 type="submit"

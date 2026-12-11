@@ -50,6 +50,9 @@ function YoutubeThumbnail({
   isShort?: boolean;
 }) {
   const [imgError, setImgError] = useState(false);
+  const [thumbnailUrl, setThumbnailUrl] = useState(
+    `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+  );
 
   return (
     <button
@@ -58,12 +61,20 @@ function YoutubeThumbnail({
       aria-label="Play video"
     >
       <img
-        src={`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`}
+        src={thumbnailUrl}
         alt="Video thumbnail"
         className={`w-full h-full object-cover transition-transform group-hover:scale-101 duration-500 group-hover:scale-102 ${
           imgError ? "hidden" : ""
         }`}
-        onError={() => setImgError(true)}
+        onError={() => {
+          if (thumbnailUrl.includes("maxresdefault")) {
+            setThumbnailUrl(
+              `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+            );
+          } else {
+            setImgError(true);
+          }
+        }}
       />
       {imgError && <div className="w-full h-full bg-gray-900" />}
 
@@ -89,7 +100,6 @@ function YoutubeThumbnail({
           </div>
         </div>
       </div>
-
     </button>
   );
 }
@@ -105,7 +115,7 @@ function YoutubeIframe({
 }) {
   return (
     <iframe
-      src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0${isShort ? "&loop=1" : ""}`}
+      src={`https://www.youtube.com/embed/${videoId}?autoplay=1&controls=0&disablekb=1&modestbranding=1&playsinline=1&rel=0&hd=1&vq=hd1080${isShort ? `&loop=1&playlist=${videoId}` : ""}`}
       title="Testimonial video"
       className="w-full h-full absolute inset-0"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -265,58 +275,45 @@ export function VideoTestimonialCard({ heading, data }: any) {
         isShort: isYoutubeShortUrl(item.video),
       })) || [];
 
-  const [sliderRef, slider] = useKeenSlider(
-    {
-      loop: true,
-      slides: { perView: 1, spacing: 16 },
-      breakpoints: {
-        "(min-width: 640px)": { slides: { perView: 2, spacing: 20 } },
-        "(min-width: 1024px)": { slides: { perView: 5, spacing: 20 } },
-      },
+  const [sliderRef, slider] = useKeenSlider({
+    loop: true,
+    slides: { perView: 1, spacing: 16 },
+    breakpoints: {
+      "(min-width: 640px)": { slides: { perView: 2, spacing: 20 } },
+      "(min-width: 1024px)": { slides: { perView: 5, spacing: 20 } },
     },
-    [
-      (slider) => {
-        let timeout: any;
-        let mouseOver = false;
-
-        const clearNextTimeout = () => clearTimeout(timeout);
-
-        const nextTimeout = () => {
-          if (mouseOver) return;
-          timeout = setTimeout(() => {
-            if (slider.track?.details) slider.next();
-          }, 5000);
-        };
-
-        slider.on("created", () => {
-          slider.container.addEventListener("mouseover", () => {
-            mouseOver = true;
-            clearNextTimeout();
-          });
-          slider.container.addEventListener("mouseout", () => {
-            mouseOver = false;
-            nextTimeout();
-          });
-          nextTimeout();
-        });
-
-        slider.on("dragStarted", clearNextTimeout);
-        slider.on("animationEnded", nextTimeout);
-        slider.on("updated", nextTimeout);
-      },
-    ],
-  );
+  });
 
   const currentSlide = slider?.current?.track?.details?.rel || 0;
 
   return (
-    <div className="max-w-7xl mx-auto  px-4 sm:px-6 lg:px-0">
+    <div className="max-w-7xl mb-6 mx-auto px-4 sm:px-6 lg:px-0">
       {/* Heading - Updated to 5xl with responsive sizes */}
-      <div className="text-left mb-8 sm:mb-10 md:mb-12 px-0">
+      <div className="relative mb-8 flex items-start justify-between gap-4 px-0 sm:mb-10 md:mb-12">
         <h2 className="text-left text-2xl md:text-3xl lg:text-4xl font-semibold">
           <span className="text-primary">What Our</span>{" "}
           <span className="">Students Say</span>
         </h2>
+        <div className="flex shrink-0 gap-2 pt-1">
+          <button
+            type="button"
+            disabled={videoItems.length < 2}
+            onClick={() => slider.current?.prev()}
+            aria-label="Previous video testimonial"
+            className="grid size-12 place-items-center !rounded-full border border-[#F36D45]/25 bg-white text-[#F36D45] shadow-md transition hover:bg-[#F36D45] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ChevronLeft size={22} />
+          </button>
+          <button
+            type="button"
+            disabled={videoItems.length < 2}
+            onClick={() => slider.current?.next()}
+            aria-label="Next video testimonial"
+            className="grid size-12 place-items-center !rounded-full border border-[#F36D45]/25 bg-white text-[#F36D45] shadow-md transition hover:bg-[#F36D45] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ChevronRight size={22} />
+          </button>
+        </div>
         {heading?.fields?.["video-testimonial-title"] && (
           <div
             className="text-base sm:text-lg text-gray-600 mt-3 max-w-3xl mx-auto"
@@ -341,10 +338,8 @@ export function VideoTestimonialCard({ heading, data }: any) {
                 <div className="w-full">
                   {/* Video Area */}
                   <div
-                    className={`relative max-h-100 overflow-hidden rounded-3xl ${
-                      item.isShort
-                        ? "aspect-[9/16]"
-                        : "aspect-video"
+                    className={`relative mx-auto max-h-100 overflow-hidden rounded-3xl ${
+                      item.isShort ? "aspect-[9/16]" : "aspect-video"
                     }`}
                   >
                     {isPlaying ? (
@@ -356,7 +351,7 @@ export function VideoTestimonialCard({ heading, data }: any) {
                           />
                           <button
                             onClick={() => setActiveVideo(null)}
-                            className="absolute -top-1 -right-1 z-20 w-8 h-8 bg-black/70 hover:bg-black/90 text-white rounded-full flex items-center justify-center transition-colors"
+                            className="absolute top-1.5 right-1.5 z-20 w-8 h-8 bg-black/20 hover:bg-black/90 text-white rounded-full flex items-center justify-center transition-colors"
                             aria-label="Close video"
                           >
                             <X size={14} />
@@ -383,14 +378,14 @@ export function VideoTestimonialCard({ heading, data }: any) {
                   </div>
 
                   {/* Info bar */}
-                  <div className="mt-3 flex items-center justify-center gap-2 rounded-2xl border border-[#F36D45]/15 bg-white px-3 py-2 sm:gap-3 sm:px-4">
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#30251F] sm:text-lg">
-                        {item.name} <span className="rounded-md bg-[#FF6B35] px-2 py-0.5 text-sm font-semibold text-white">
+                  <div className="mt-1 flex items-center justify-center gap-2 px-3 py-2 sm:gap-3">
+                    <div className="min-w-0 ">
+                      <p className="text-sm font-extrabold text-gray-900 sm:text-lg">
+                        {item.name}{" "}
+                        <span className="rounded-md bg-[#FF6B35] px-2 py-0.5 text-sm font-bold text-white">
                           {item.score}
                         </span>
                       </p>
-
                     </div>
                   </div>
                 </div>
@@ -404,15 +399,10 @@ export function VideoTestimonialCard({ heading, data }: any) {
 }
 
 export function TextTestimonials({ heading, data }: any) {
-  // console.log(data.data, "text data")
-  const imageTestimonials =
+  const validTestimonials =
     data?.data?.filter(
       (ele: any) => ele.type === "image" && ele.isNew === true,
     ) || [];
-
-  const validTestimonials = imageTestimonials.filter(
-    (ele: any) => ele.message !== "",
-  );
 
   const [selectedTestimonial, setSelectedTestimonial] = useState<any>(null);
   const visibleItems =
@@ -496,18 +486,29 @@ export function TextTestimonials({ heading, data }: any) {
                 scoreParts?.[2] ||
                 (/ielts/i.test(item.course || "") ? "Band" : "");
               const isDuplicate = idx >= visibleItems.length;
+              const hasMessage =
+                typeof item.message === "string" && item.message.trim() !== "";
+              const Card = hasMessage ? "button" : "div";
               return (
                 <div
                   key={`${item._id || idx}-${idx}`}
-                  className="w-[min(72vw,260px)] shrink-0 sm:w-[260px] lg:w-[270px]"
+                  className="w-[min(72vw,260px)] shrink-0 sm:w-[240px] lg:w-[250px]"
                   aria-hidden={isDuplicate || undefined}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedTestimonial(item)}
+                  <Card
+                    type={hasMessage ? "button" : undefined}
+                    onClick={
+                      hasMessage
+                        ? () => setSelectedTestimonial(item)
+                        : undefined
+                    }
                     className="group block w-full text-left"
-                    aria-label={`Read ${item.name || "student"}'s testimonial`}
-                    tabIndex={isDuplicate ? -1 : 0}
+                    aria-label={
+                      hasMessage
+                        ? `Read ${item.name || "student"}'s testimonial`
+                        : undefined
+                    }
+                    tabIndex={hasMessage && isDuplicate ? -1 : undefined}
                   >
                     <div className="relative aspect-[1/1.08] overflow-hidden rounded-4xl bg-white">
                       {item.image ? (
@@ -537,7 +538,7 @@ export function TextTestimonials({ heading, data }: any) {
                             {item.course}
                           </span>
                         )}
-                        <p className="mt-1 truncate text-lg font-bold leading-tight sm:text-xl">
+                        <p className="mt-1 truncate text-lg font-extrabold leading-tight sm:text-xl">
                           {item.name}
                         </p>
                       </div>
@@ -554,7 +555,7 @@ export function TextTestimonials({ heading, data }: any) {
                         </div>
                       )}
                     </div>
-                  </button>
+                  </Card>
                 </div>
               );
             })}

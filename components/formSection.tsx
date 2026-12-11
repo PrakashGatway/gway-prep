@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -19,8 +19,13 @@ import {
   Users as UsersIcon,
 } from "lucide-react";
 import axiosInstance from "../app/lib/axios";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import type { CountryCode } from "libphonenumber-js/min";
+import { formatPhoneInput, parsePhoneForCountry } from "@/app/lib/phone";
+import homepageInputs from "./homepage-inputs.module.css";
+import HomepageSelect from "./homepage-select";
+import CountryCodeSelect from "./country-code-select";
 
 type FormData = {
   [key: string]: string | string[];
@@ -33,6 +38,7 @@ interface FieldConfig {
   type: string;
   step: number;
   grid?: string;
+  optionStyle?: "text";
   required?: boolean;
   placeholder?: string;
   icon?: any;
@@ -72,6 +78,7 @@ interface RegistrationSectionProps {
   shadowless?: boolean;
   fullWidthButton?: boolean;
   mutedIcons?: boolean;
+  floatingInputs?: boolean;
 }
 
 export default function FormSection({
@@ -80,11 +87,17 @@ export default function FormSection({
   shadowless = false,
   fullWidthButton = false,
   mutedIcons = false,
+  floatingInputs = false,
 }: RegistrationSectionProps) {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [phoneCountryByField, setPhoneCountryByField] = useState<Partial<Record<string, CountryCode>>>({});
+  const homepage = usePathname() === "/";
+  const styledInputs = homepage || floatingInputs;
+  const formId = useId();
+  const inputStyle = styledInputs ? ` ${homepageInputs.input}` : "";
 
   const initialFormData: FormData = {};
   FORM_CONFIG.fields.forEach((field) => {
@@ -156,9 +169,23 @@ export default function FormSection({
     });
 
     // Validate phone number
+    const submissionData = { ...formData };
     const phoneValue = formData["phone"] || formData["mobile"];
 
-    if (phoneValue) {
+    if (styledInputs) {
+      for (const field of FORM_CONFIG.fields) {
+        if (field.type !== "tel" || !formData[field.name]) continue;
+        const country = phoneCountryByField[field.name] || "IN";
+        const phone = parsePhoneForCountry(String(formData[field.name]), country);
+
+        if (!phone) {
+          allErrors[field.name] = "Enter a valid mobile number for the selected country";
+          allValid = false;
+        } else {
+          submissionData[field.name] = phone;
+        }
+      }
+    } else if (phoneValue) {
       const digitsOnly = String(phoneValue).replace(/\D/g, "");
 
       if (digitsOnly.length !== 10) {
@@ -202,7 +229,7 @@ export default function FormSection({
 
       const payload = {
         path: pagePath,
-        data: formData,
+        data: submissionData,
       };
 
       const response = await axiosInstance.post("/admin/formDetails", payload);
@@ -456,7 +483,7 @@ export default function FormSection({
         disabled={isLoading}
         whileHover={{ scale: 1.01 }}
         whileTap={{ scale: 0.97 }}
-        className={`${sizeClasses[submitConfig.size || "large"]} font-bold text-white rounded-xl transition-all ${shadowless ? "shadow-none hover:shadow-none" : "shadow-lg hover:shadow-xl"}
+        className={`mt-5 ${sizeClasses[submitConfig.size || "large"]} font-bold text-white rounded-xl transition-all ${shadowless ? "shadow-none hover:shadow-none" : "shadow-lg hover:shadow-xl"}
          disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 w-full`}
         style={{
           background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}dd)`,
@@ -559,7 +586,10 @@ export default function FormSection({
 
   return (
     <>
-      <form onSubmit={(e) => handleSubmit(e)} className="bg-white ">
+      <form
+        onSubmit={(e) => handleSubmit(e)}
+        className={homepage ? "homepage-fields bg-white" : "bg-white"}
+      >
         {/* Top Submit Button */}
         {renderSubmitButton("top")}
 
@@ -592,29 +622,59 @@ export default function FormSection({
             )}
 
             {/* Dynamic Fields */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className={styledInputs ? "grid grid-cols-2 gap-2.5" : "grid grid-cols-1 gap-3 sm:grid-cols-2"}>
               {currentStepFields.map((field) => {
-                const gridClass =
-                  field.grid === "half" ? "col-span-1" : "col-span-1 sm:col-span-2";
+                const gridClass = styledInputs
+                  ? field.grid === "inline" ? "col-span-1 min-w-0" : "col-span-2 min-w-0"
+                  : field.grid === "half" ? "col-span-1 min-w-0" : "col-span-1 sm:col-span-2";
 
                 const hasError = !!errors[field.name];
+                const inputId = `${formId}-${field.name}`;
+                const phoneCountry = phoneCountryByField[field.name] || "IN";
+                const selectOptions = field.type === "select"
+                  ? field.options?.filter((option) => option.value !== "") || []
+                  : [];
+                const inputAccessibility = {
+                  id: inputId,
+                  "aria-invalid": hasError || undefined,
+                };
+                const fieldLabel = (
+                  <label
+                    htmlFor={inputId}
+                    className={styledInputs ? homepageInputs.label : "mb-1.5 block text-sm font-medium text-gray-700"}
+                  >
+                    {field.label}
+                    {field.required && <span className="ml-1 text-red-500" aria-hidden="true">*</span>}
+                  </label>
+                );
 
                 return (
-                  <div key={field.name} className={gridClass}>
+                  <div
+                    key={field.name}
+                    className={`${gridClass}${styledInputs ? ` ${homepageInputs.field}` : ""}`}
+                    data-filled={styledInputs ? Boolean(formData[field.name]) : undefined}
+                  >
                     {/* ================= SELECT ================= */}
                     {field.type === "select" && (
                       <>
-                        {field.label && (
-                          <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                            {field.label}
-                            {field.required && (
-                              <span className="ml-1 text-red-500">*</span>
-                            )}
-                          </label>
-                        )}
+                        {fieldLabel}
 
+                        {styledInputs ? (
+                          <HomepageSelect
+                            inputId={inputId}
+                            name={field.name}
+                            aria-invalid={hasError || undefined}
+                            options={selectOptions}
+                            value={selectOptions.find((option) => option.value === formData[field.name]) || null}
+                            onChange={(option) => updateField(field.name, option?.value || "")}
+                            placeholder=""
+                            isClearable={!field.required}
+                            required={field.required}
+                          />
+                        ) : (
                         <select
                           name={field.name}
+                          {...inputAccessibility}
                           value={(formData[field.name] as string) || ""}
                           onChange={(e) =>
                             updateField(field.name, e.target.value)
@@ -624,10 +684,8 @@ export default function FormSection({
                               ? "border-red-500"
                               : "border-[#f36d45]/40 focus:border-[#f36d45]"
                           }`}
-                          style={{
-                            boxShadow: "none",
-                          }}
-                           onFocus={(e) => {
+                          style={{ boxShadow: "none" }}
+                          onFocus={(e) => {
                             e.currentTarget.style.boxShadow = shadowless
                               ? "none"
                               : hasError
@@ -639,12 +697,18 @@ export default function FormSection({
                           }}
                           required={field.required}
                         >
+                          {!field.options?.some((option) => option.value === "") && (
+                            <option value="" disabled>
+                              {field.placeholder || `Select ${field.label || "an option"}`}
+                            </option>
+                          )}
                           {field.options?.map((option) => (
                             <option key={option.value} value={option.value}>
                               {option.label}
                             </option>
                           ))}
                         </select>
+                        )}
 
                         {hasError && (
                           <p className="mt-1 text-xs text-red-500">
@@ -652,31 +716,60 @@ export default function FormSection({
                           </p>
                         )}
 
-                        {formData[field.name] === "other" && (
-                          <input
-                            type="text"
-                            name={field.other}
-                            value={(formData[field.other] as string) || ""}
-                            onChange={(e) =>
-                              updateField(field.other, e.target.value)
-                            }
-                            className="mt-2 w-full rounded-xl border border-[#f36d45]/40 bg-white px-4 py-3 text-sm outline-none transition-all focus:border-[#f36d45] focus:ring-4 focus:ring-[#f36d4520]"
-                          />
+                        {field.other && formData[field.name] === "other" && (
+                          <div className={styledInputs ? `${homepageInputs.field} mt-2` : "mt-2"}>
+                            {styledInputs && (
+                              <label htmlFor={`${inputId}-other`} className={homepageInputs.label}>
+                                Other {field.label}
+                              </label>
+                            )}
+                            <input
+                              id={`${inputId}-other`}
+                              type="text"
+                              name={field.other}
+                              aria-label={styledInputs ? undefined : `Other ${field.label}`}
+                              value={(formData[field.other] as string) || ""}
+                              onChange={(e) =>
+                                updateField(e.currentTarget.name, e.target.value)
+                              }
+                              className={`w-full rounded-xl border border-[#f36d45]/40 bg-white px-4 py-3 text-sm outline-none transition-all focus:border-[#f36d45] focus:ring-4 focus:ring-[#f36d4520]${inputStyle}`}
+                              placeholder={`Enter ${field.label || "details"}`}
+                            />
+                          </div>
                         )}
+                      </>
+                    )}
+
+                    {/* ================= MULTI-SELECT ================= */}
+                    {field.type === "multi-select" && (
+                      <>
+                        {fieldLabel}
+                        <HomepageSelect<any, true>
+                          inputId={inputId}
+                          name={field.name}
+                          isMulti
+                          aria-invalid={hasError || undefined}
+                          options={field.options || []}
+                          value={(field.options || []).filter((option) =>
+                            ((formData[field.name] as string[]) || []).includes(option.value),
+                          )}
+                          onChange={(options) =>
+                            updateField(field.name, (options || []).map((option: any) => option.value))
+                          }
+                          placeholder={styledInputs ? "" : (field.placeholder || `Select ${field.label}`)}
+                          closeMenuOnSelect={false}
+                          hideSelectedOptions={false}
+                          isClearable
+                          required={field.required}
+                        />
+                        {hasError && <p className="mt-1 text-xs text-red-500">{errors[field.name]}</p>}
                       </>
                     )}
 
                     {/* ================= TEXT ================= */}
                     {field.type === "text" && field.icon && (
                       <>
-                        {field.label && (
-                          <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                            {field.label}
-                            {field.required && (
-                              <span className="ml-1 text-red-500">*</span>
-                            )}
-                          </label>
-                        )}
+                        {fieldLabel}
 
                         <div className="relative">
                           <field.icon className={`absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 ${mutedIcons ? "text-[#4B5563]" : "text-[#f36d45]"}`} />
@@ -684,7 +777,9 @@ export default function FormSection({
                           <input
                             name={field.name}
                             type="text"
+                            {...inputAccessibility}
                             value={(formData[field.name] as string) || ""}
+                            placeholder={styledInputs ? field.label : field.placeholder || `Enter ${field.label || "your name"}`}
                             onChange={(e) =>
                               updateField(field.name, e.target.value)
                             }
@@ -692,7 +787,7 @@ export default function FormSection({
                               hasError
                                 ? "border-red-500 focus:ring-4 focus:ring-red-100"
                                 : "border-[#f36d45]/40 focus:border-[#f36d45] focus:ring-4 focus:ring-[#f36d4520]"
-                            }`}
+                            }${inputStyle}`}
                             required={field.required}
                           />
                         </div>
@@ -708,14 +803,7 @@ export default function FormSection({
                     {/* ================= EMAIL ================= */}
                     {field.type === "email" && field.icon && (
                       <>
-                        {field.label && (
-                          <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                            {field.label}
-                            {field.required && (
-                              <span className="ml-1 text-red-500">*</span>
-                            )}
-                          </label>
-                        )}
+                        {fieldLabel}
 
                         <div className="relative">
                           <field.icon className={`absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 ${mutedIcons ? "text-[#4B5563]" : "text-[#f36d45]"}`} />
@@ -723,7 +811,9 @@ export default function FormSection({
                           <input
                             name={field.name}
                             type="email"
+                            {...inputAccessibility}
                             value={(formData[field.name] as string) || ""}
+                            placeholder={styledInputs ? "Email address" : field.placeholder || `Enter ${field.label || "your email"}`}
                             onChange={(e) =>
                               updateField(field.name, e.target.value)
                             }
@@ -731,7 +821,7 @@ export default function FormSection({
                               hasError
                                 ? "border-red-500 focus:ring-4 focus:ring-red-100"
                                 : "border-[#f36d45]/40 focus:border-[#f36d45] focus:ring-4 focus:ring-[#f36d4520]"
-                            }`}
+                            }${inputStyle}`}
                             required={field.required}
                           />
                         </div>
@@ -747,37 +837,46 @@ export default function FormSection({
                     {/* ================= PHONE ================= */}
                     {field.type === "tel" && field.icon && (
                       <>
-                        {field.label && (
-                          <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                            {field.label}
-                            {field.required && (
-                              <span className="ml-1 text-red-500">*</span>
-                            )}
-                          </label>
-                        )}
+                        {fieldLabel}
 
                         <div className="relative">
-                          <field.icon className={`absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 ${mutedIcons ? "text-[#4B5563]" : "text-[#f36d45]"}`} />
+                          {styledInputs ? (
+                            <div className={homepageInputs.dialCode}>
+                              <CountryCodeSelect
+                                id={`${inputId}-country`}
+                                label={`Country code for ${field.label}`}
+                                country={phoneCountry}
+                                onChange={(country) => {
+                                  setPhoneCountryByField((previous) => ({ ...previous, [field.name]: country }));
+                                  setErrors((previous) => ({ ...previous, [field.name]: "" }));
+                                }}
+                              />
+                            </div>
+                          ) : (
+                            <field.icon className={`absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 ${mutedIcons ? "text-[#4B5563]" : "text-[#f36d45]"}`} />
+                          )}
 
                           <input
                             name={field.name}
                             type="tel"
-                            inputMode="numeric"
-                            minLength={10}
-                            maxLength={10}
+                            {...inputAccessibility}
+                            inputMode={styledInputs ? "tel" : "numeric"}
+                            minLength={styledInputs ? undefined : 10}
+                            maxLength={styledInputs ? 16 : 10}
                             value={(formData[field.name] as string) || ""}
+                            placeholder={styledInputs ? "Mobile number" : field.placeholder || `Enter ${field.label || "your phone number"}`}
                             onChange={(e) => {
-                              const digitsOnly = e.target.value
-                                .replace(/\D/g, "")
-                                .slice(0, 10);
-
-                              updateField(field.name, digitsOnly);
+                              const value = e.target.value;
+                              updateField(
+                                field.name,
+                                styledInputs ? formatPhoneInput(value) : value.replace(/\D/g, "").slice(0, 10),
+                              );
                             }}
                             className={`w-full rounded-xl border bg-white py-3 pl-10 pr-4 text-sm text-gray-700 outline-none transition-all placeholder:text-gray-400 ${
                               hasError
                                 ? "border-red-500 focus:ring-4 focus:ring-red-100"
                                 : "border-[#f36d45]/40 focus:border-[#f36d45] focus:ring-4 focus:ring-[#f36d4520]"
-                            }`}
+                            }${inputStyle}`}
                             required={field.required}
                           />
                         </div>
@@ -793,14 +892,7 @@ export default function FormSection({
                     {/* ================= NUMBER ================= */}
                     {field.type === "number" && field.icon && (
                       <>
-                        {field.label && (
-                          <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                            {field.label}
-                            {field.required && (
-                              <span className="ml-1 text-red-500">*</span>
-                            )}
-                          </label>
-                        )}
+                        {fieldLabel}
 
                         <div className="relative">
                           <field.icon className={`absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 ${mutedIcons ? "text-[#4B5563]" : "text-[#f36d45]"}`} />
@@ -808,7 +900,9 @@ export default function FormSection({
                           <input
                             name={field.name}
                             type="number"
+                            {...inputAccessibility}
                             value={(formData[field.name] as string) || ""}
+                            placeholder={styledInputs ? field.label : field.placeholder || `Enter ${field.label || "a number"}`}
                             onChange={(e) =>
                               updateField(field.name, e.target.value)
                             }
@@ -816,7 +910,7 @@ export default function FormSection({
                               hasError
                                 ? "border-red-500 focus:ring-4 focus:ring-red-100"
                                 : "border-[#f36d45]/40 focus:border-[#f36d45] focus:ring-4 focus:ring-[#f36d4520]"
-                            }`}
+                            }${inputStyle}`}
                             required={field.required}
                           />
                         </div>
@@ -832,14 +926,7 @@ export default function FormSection({
                     {/* ================= DATE ================= */}
                     {field.type === "date" && field.icon && (
                       <>
-                        {field.label && (
-                          <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                            {field.label}
-                            {field.required && (
-                              <span className="ml-1 text-red-500">*</span>
-                            )}
-                          </label>
-                        )}
+                        {fieldLabel}
 
                         <div className="relative">
                           <field.icon className={`absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 ${mutedIcons ? "text-[#4B5563]" : "text-[#f36d45]"}`} />
@@ -847,6 +934,7 @@ export default function FormSection({
                           <input
                             name={field.name}
                             type="date"
+                            {...inputAccessibility}
                             value={(formData[field.name] as string) || ""}
                             onChange={(e) =>
                               updateField(field.name, e.target.value)
@@ -855,7 +943,7 @@ export default function FormSection({
                               hasError
                                 ? "border-red-500 focus:ring-4 focus:ring-red-100"
                                 : "border-[#f36d45]/40 focus:border-[#f36d45] focus:ring-4 focus:ring-[#f36d4520]"
-                            }`}
+                            }${inputStyle}`}
                             required={field.required}
                           />
                         </div>
@@ -871,28 +959,22 @@ export default function FormSection({
                     {/* ================= TEXTAREA ================= */}
                     {field.type === "textarea" && (
                       <>
-                        {field.label && (
-                          <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                            {field.label}
-                            {field.required && (
-                              <span className="ml-1 text-red-500">*</span>
-                            )}
-                          </label>
-                        )}
+                        {fieldLabel}
 
                         <textarea
                           name={field.name}
+                          {...inputAccessibility}
                           value={(formData[field.name] as string) || ""}
                           onChange={(e) =>
                             updateField(field.name, e.target.value)
                           }
                           rows={2}
-                          placeholder={field.placeholder}
+                          placeholder={field.placeholder || (styledInputs ? field.label : undefined)}
                           className={`w-full resize-none rounded-xl border bg-white px-4 py-3 text-sm text-gray-700 outline-none transition-all placeholder:text-gray-400 ${
                             hasError
                               ? "border-red-500 focus:ring-4 focus:ring-red-100"
                               : "border-[#f36d45]/40 focus:border-[#f36d45] focus:ring-4 focus:ring-[#f36d4520]"
-                          }`}
+                          }${inputStyle}`}
                           required={field.required}
                         />
 
@@ -976,7 +1058,55 @@ export default function FormSection({
                     )}
 
                     {/* ================= CHECKBOX GROUP ================= */}
-                    {field.type === "checkbox-group" && (
+                    {field.type === "checkbox-group" && field.optionStyle === "text" && (
+                      <fieldset
+                        className="mt-2 min-w-0"
+                        aria-describedby={`${inputId}-hint${hasError ? ` ${inputId}-error` : ""}`}
+                        aria-invalid={hasError || undefined}
+                      >
+                        <legend className="text-sm font-semibold text-[#292522]">
+                          {field.label}
+                          {field.required && <span className="ml-1 text-red-600">*</span>}
+                        </legend>
+                        <p id={`${inputId}-hint`} className="mt-1 text-xs text-[#6f6966]">
+                          Select all that apply.
+                        </p>
+                        <div className="mt-2.5 grid grid-cols-3 gap-2">
+                          {field.options?.map((option) => {
+                            const selected = (formData[field.name] as string[]) || [];
+                            const checked = selected.includes(option.value);
+
+                            return (
+                              <label key={option.value} className="min-w-0 cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  name={field.name}
+                                  value={option.value}
+                                  checked={checked}
+                                  onChange={(event) => updateField(
+                                    field.name,
+                                    event.target.checked
+                                      ? [...selected, option.value]
+                                      : selected.filter((value) => value !== option.value),
+                                  )}
+                                  className="peer sr-only"
+                                />
+                                <span className="flex min-h-10 items-center justify-center rounded-lg border border-[#eae1dc] bg-white px-2 py-1.5 text-center text-sm font-semibold text-[#493e39] transition-colors hover:border-[#f29b80] hover:bg-[#fff8f4] peer-checked:border-[#e45f37] peer-checked:bg-[#ffede6] peer-checked:text-[#a73d20] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#e45f37]">
+                                  {option.label}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                        {hasError && (
+                          <p id={`${inputId}-error`} className="mt-1 text-xs text-red-600">
+                            {errors[field.name]}
+                          </p>
+                        )}
+                      </fieldset>
+                    )}
+
+                    {field.type === "checkbox-group" && field.optionStyle !== "text" && (
                       <>
                         <label className="mb-2 block text-sm font-medium text-gray-700">
                           {field.label}
@@ -1090,7 +1220,7 @@ export default function FormSection({
 
         {/* Navigation Buttons */}
         <div
-          className={`flex ${FORM_CONFIG.steps.length > 1 ? "justify-start" : "justify-start"} gap-4 mt-2  `}
+          className={`flex ${FORM_CONFIG.steps.length > 1 ? "justify-start" : "justify-start"} gap-4 mt-5 pt-2  `}
         >
           {step > 1 && (
             <motion.button

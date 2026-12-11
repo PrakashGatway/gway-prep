@@ -22,7 +22,7 @@ import PricingSection from "../plan";
 import { Consultants } from "../destinations-consultants";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import { getStudent } from "@/app/services/api";
+import { getPublicStudents } from "@/app/services/api";
 import Image from "next/image";
 import { StudentsSlider } from "../3dslider";
 import { useRouter } from "next/navigation";
@@ -566,7 +566,7 @@ function FreeResources({ resourcesData }: { resourcesData: any }) {
         </div>
       </div>
     </section>
-    <PopupModal isPopupOpen={isPopupOpen} setIsPopupOpen={setIsPopupOpen} />
+    <PopupModal isPopupOpen={isPopupOpen} setIsPopupOpen={setIsPopupOpen} floatingInputs />
     </>
   );
 }
@@ -748,7 +748,7 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
       try {
         let qeury = pageInfo?.seoMeta?.duplicateOf || slug;
 
-        const data = await getStudent(qeury || "", 1, 8);
+        const data = await getPublicStudents(qeury || "", 1, 8);
 
         if (mounted) setstudentsData(data.data || []);
       } catch (err) {
@@ -882,6 +882,7 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
           <PopupModal
             isPopupOpen={isPopupOpen}
             setIsPopupOpen={setIsPopupOpen}
+            floatingInputs
           />
         </div>
 

@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import axiosInstance from "./lib/axios";
 import { getStudentCaseStudySlug } from "./lib/studentCaseStudy";
+import { getStudent } from "./services/publicContentCache";
 
 const BASE_URL = "https://www.ooshasprep.com";
 
@@ -8,15 +9,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const response = await axiosInstance.get("/admin/pageInfo/all");
     const response1 = await axiosInstance.get("/admin/blogs/all");
-    const response2 = await axiosInstance
-      .get("/admin/student?query=all")
-      .catch(() => ({ data: { data: [] } }));
+    const response2 = await getStudent("all").catch(() => ({ data: [] }));
     const response3 = await axiosInstance
       .get("/admin/events?page=1&limit=50&time=all")
       .catch(() => ({ data: { data: [] } }));
     const pages = response.data?.data || [];
     const pages1 = response1.data?.data || [];
-    const students = response2.data?.data || [];
+    const students = response2.data || [];
     const events = response3.data?.data || [];
     const routes: string[] = ["", "case-study", "events"];
 

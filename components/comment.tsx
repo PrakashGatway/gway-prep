@@ -2,8 +2,9 @@ import axiosInstance from "@/app/lib/axios";
 import { GlobalProvider, useGlobal } from "@/hooks/AppStateContext";
 import { ChevronDown, MessageCircle, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import toast from "react-hot-toast";
+import fieldStyles from "./homepage-inputs.module.css";
 
 function SectionHeading({
   eyebrow,
@@ -44,7 +45,11 @@ function QuestionsSection({
   css,
   user,
   slug,
+  floatingInputs = false,
 }: any) {
+  const commentId = useId();
+  const contactFieldClass = floatingInputs ? fieldStyles.field : undefined;
+  const contactLabelClass = floatingInputs ? fieldStyles.label : "mb-1.5 block text-xs font-semibold text-[#26334d]";
   const [comments, setComments] = useState<any[]>([]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -215,14 +220,16 @@ function QuestionsSection({
             </div>
 
             {/* Comment Input */}
-            <div className="relative flex-1">
+            <div className={`relative min-w-0 flex-1${floatingInputs ? ` ${fieldStyles.field}` : ""}`}>
+              {floatingInputs && <label htmlFor={commentId} className={fieldStyles.label}>Write your comment</label>}
               <textarea
+                id={commentId}
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="Write your comment here..."
-                aria-label="Write your comment"
+                aria-label={floatingInputs ? undefined : "Write your comment"}
                 rows={3}
-                className={`
+                className={floatingInputs ? `w-full resize-none ${fieldStyles.input} ${fieldStyles.commentInput}` : `
           w-full
           resize-none
           bg-white
@@ -243,7 +250,6 @@ function QuestionsSection({
           focus:bg-white
           focus:ring-2
           focus:ring-[#F36C45]/10
-          ${isCalculator ? "" : ""}
         `}
               />
 
@@ -521,26 +527,28 @@ function QuestionsSection({
               {/* ================= FORM ================= */}
               <form className="relative space-y-3.5 px-7 pb-5 pt-4 sm:px-9">
                 {/* Name */}
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[#26334d]">
+                <div className={contactFieldClass}>
+                  <label htmlFor={`${commentId}-name`} className={contactLabelClass}>
                     Full Name
                   </label>
 
                   <input
+                    id={`${commentId}-name`}
                     onChange={(e) => setName(e.target.value)}
                     type="text"
                     placeholder="Enter your name"
-                    className="h-12 w-full rounded-xl border border-gray-200 bg-[#f8fafc] px-4 text-sm text-gray-900 outline-none transition-all duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#f36d45] focus:bg-white focus:ring-4 focus:ring-[#f36d45]/10"
+                    className={floatingInputs ? `w-full ${fieldStyles.input}` : "h-12 w-full rounded-xl border border-gray-200 bg-[#f8fafc] px-4 text-sm text-gray-900 outline-none transition-all duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#f36d45] focus:bg-white focus:ring-4 focus:ring-[#f36d45]/10"}
                   />
                 </div>
 
                 {/* Phone */}
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[#26334d]">
+                <div className={contactFieldClass}>
+                  <label htmlFor={`${commentId}-phone`} className={contactLabelClass}>
                     Phone Number
                   </label>
 
                   <input
+                    id={`${commentId}-phone`}
                     onChange={(e) => setPhone(e.target.value)}
                     type="tel"
                     required
@@ -548,21 +556,22 @@ function QuestionsSection({
                     maxLength={10}
                     pattern="[0-9]{10}"
                     placeholder="Enter your phone number"
-                    className="h-12 w-full rounded-xl border border-gray-200 bg-[#f8fafc] px-4 text-sm"
+                    className={floatingInputs ? `w-full ${fieldStyles.input}` : "h-12 w-full rounded-xl border border-gray-200 bg-[#f8fafc] px-4 text-sm"}
                   />
                 </div>
 
                 {/* Email */}
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[#26334d]">
+                <div className={contactFieldClass}>
+                  <label htmlFor={`${commentId}-email`} className={contactLabelClass}>
                     Email Address
                   </label>
 
                   <input
+                    id={`${commentId}-email`}
                     onChange={(e) => setEmail(e.target.value)}
                     type="email"
                     placeholder="Enter your email"
-                    className="h-12 w-full rounded-xl border border-gray-200 bg-[#f8fafc] px-4 text-sm text-gray-900 outline-none transition-all duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#f36d45] focus:bg-white focus:ring-4 focus:ring-[#f36d45]/10"
+                    className={floatingInputs ? `w-full ${fieldStyles.input}` : "h-12 w-full rounded-xl border border-gray-200 bg-[#f8fafc] px-4 text-sm text-gray-900 outline-none transition-all duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#f36d45] focus:bg-white focus:ring-4 focus:ring-[#f36d45]/10"}
                   />
                 </div>
 

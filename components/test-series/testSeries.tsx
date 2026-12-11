@@ -7,7 +7,7 @@ import { BookOpen, Clock, Languages } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { getStudent } from "@/app/services/api";
+import { getPublicStudents } from "@/app/services/api";
 
 export default function TestSeries({
   courses,
@@ -722,7 +722,7 @@ export const SATSuccessStories = () => {
 
   useEffect(() => {
     const fetchStudent = async () => {
-      const data = await getStudent("SAT", 1, 8);
+      const data = await getPublicStudents("SAT", 1, 8);
       console.log(data);
       setStudentData(data.data);
     };

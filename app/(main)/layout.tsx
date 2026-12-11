@@ -126,7 +126,11 @@ export default async function RootLayout({
           <Navbar Data={NavData} />
           {children}
           <Footer Data={NavData} />
-          <SiteBanner />
+          <SiteBanner
+            floatingInputPaths={contactPages
+              .filter(({ template }) => ["preparation", "examdetails"].includes(template.toLowerCase()))
+              .map(({ path }) => path)}
+          />
           <Suspense fallback={null}>
             <FloatingWhatsApp pages={contactPages} />
           </Suspense>

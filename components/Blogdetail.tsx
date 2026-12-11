@@ -215,7 +215,7 @@ const LeadForm = () => {
         <span>Please provide your contact information</span>
       </div>
 
-      <FormSection FORM_CONFIG={FORM_CONFIG} />
+      <FormSection FORM_CONFIG={FORM_CONFIG} floatingInputs />
     </div>
   );
 };
@@ -1089,6 +1089,7 @@ export default function BlogDetailPage({
               page={"blog"}
               heading={"Comments"}
               css={"bg-white py-6 my-6"}
+              floatingInputs
             />
 
             {/* {data.tags && data.tags.length > 0 && (

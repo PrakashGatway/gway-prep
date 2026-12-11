@@ -3,12 +3,13 @@
 import { ArrowBigRight, Dot, ListChecks } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import React, { useId, useState } from "react";
 import { motion } from "framer-motion";
 import axiosInstance from "@/app/lib/axios";
 import toast from "react-hot-toast";
 import { ContactLink } from "./contact-link";
+import homepageInputs from "./homepage-inputs.module.css";
 
 interface FooterProps {
   Data?: any[];
@@ -16,6 +17,8 @@ interface FooterProps {
 
 export function Footer({ Data = [] }: FooterProps) {
   const router = useRouter();
+  const homepage = usePathname() === "/";
+  const emailInputId = useId();
 
   const courses = React.useMemo(
     () =>
@@ -135,7 +138,7 @@ export function Footer({ Data = [] }: FooterProps) {
                           className="
                       text-sm
                       font-bold
-                      text-[#F36D45]
+                      text-[#A94024]
                       
                       transition-colors
                       duration-200
@@ -165,7 +168,7 @@ export function Footer({ Data = [] }: FooterProps) {
                                 }}
                                 className="
                             text-xs
-                            text-gray-600
+                            text-[#3C3430]
                             hover:text-[#F36D45]
                             transition-colors
                             duration-200
@@ -221,7 +224,7 @@ export function Footer({ Data = [] }: FooterProps) {
               <h3 className="text-base font-bold tracking-wide text-[#17243A] my-4">
                 Quick Links
               </h3>
-              <ul className="space-y-2 text-sm text-gray-700">
+              <ul className="space-y-2 text-sm text-[#3C3430]">
                 {quickLinks.map((link) => (
                   <li
                     key={link.label}
@@ -240,7 +243,7 @@ export function Footer({ Data = [] }: FooterProps) {
               <h3 className="text-base font-bold tracking-wide text-[#17243A] my-4">
                 Our Services
               </h3>
-              <ul className="space-y-2 text-sm text-gray-700">
+              <ul className="space-y-2 text-sm text-[#3C3430]">
                 {courseData.map((item: any) => (
                   <li
                     key={item._id}
@@ -259,7 +262,7 @@ export function Footer({ Data = [] }: FooterProps) {
               <h3 className="text-base font-bold tracking-wide text-[#17243A] my-4">
                 Resources
               </h3>
-              <ul className="space-y-2 text-sm text-gray-700">
+              <ul className="space-y-2 text-sm text-[#3C3430]">
                 {calculator.map((resource) => (
                   <li
                     key={resource.slug}
@@ -278,7 +281,7 @@ export function Footer({ Data = [] }: FooterProps) {
               <h3 className="text-base font-bold tracking-wide text-[#17243A] my-4">
                 Exam Details
               </h3>
-              <ul className="space-y-2 text-sm text-gray-700">
+              <ul className="space-y-2 text-sm text-[#3C3430]">
                 {courseData1.map((item: any) => (
                   <li
                     key={item._id}
@@ -307,13 +310,21 @@ export function Footer({ Data = [] }: FooterProps) {
                   Get Exam Updates
                 </p>
                 <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-                  <input
-                    type="email"
-                    onChange={(e) => setemail(e.target.value)}
-                    placeholder="Your email address"
-                    aria-label="Email address for exam updates"
-                    className="w-full sm:w-64 md:w-72 lg:w-96 border border-[#E8C9BC] flex items-center gap-2 bg-white px-4 py-3 rounded-xl shadow-[0_4px_16px_rgba(90,55,40,0.06)] text-[#3E3733] placeholder:text-[#9A8177] font-medium transition-all hover:border-[#F3B49F] focus:border-[#F36D45] focus:outline-none focus:ring-2 focus:ring-[#F36D45]/15"
-                  />
+                  <div className={`w-full sm:w-64 md:w-72 lg:w-96${homepage ? ` ${homepageInputs.field}` : ""}`}>
+                    {homepage && (
+                      <label htmlFor={emailInputId} className={homepageInputs.label}>
+                        Your email address
+                      </label>
+                    )}
+                    <input
+                      id={emailInputId}
+                      type="email"
+                      onChange={(e) => setemail(e.target.value)}
+                      placeholder="Your email address"
+                      aria-label={homepage ? undefined : "Email address for exam updates"}
+                      className={`w-full border border-[#E8C9BC] flex items-center gap-2 bg-white px-4 py-3 rounded-xl shadow-[0_4px_16px_rgba(90,55,40,0.06)] text-[#3E3733] placeholder:text-[#9A8177] font-medium transition-all hover:border-[#F3B49F] focus:border-[#F36D45] focus:outline-none focus:ring-2 focus:ring-[#F36D45]/15${homepage ? ` ${homepageInputs.input}` : ""}`}
+                    />
+                  </div>
                   <button
                     onClick={() => {
                       submit();
@@ -348,10 +359,10 @@ export function Footer({ Data = [] }: FooterProps) {
             <p className="text-white text-xs text-center sm:text-left">
               © {new Date().getFullYear()} Ooshas Prep. All rights reserved.
             </p>
-            <Link href="/privacy-policy" className="text-white text-xs">
+            <Link href="/privacy-policy" className="text-xs text-[#362019] hover:underline">
               Privacy Policy
             </Link>
-            <Link href="/terms-and-conditions" className="text-white text-xs">
+            <Link href="/terms-and-conditions" className="text-xs text-[#362019] hover:underline">
               Terms of Service
             </Link>
           </div>

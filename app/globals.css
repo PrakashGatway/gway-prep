@@ -509,17 +509,6 @@ html:not([data-user-authenticated="true"]) input[type="submit"] {
 
 }
 
-.exam-lead-form label {
-  color: #3c3531;
-  font-weight: 600;
-}
-
-.exam-lead-form input:not([type="checkbox"]),
-.exam-lead-form select {
-  border-color: #e8dcd5;
-  color: #302b28;
-}
-
 .exam-lead-form form > div:last-child > button:last-child {
   width: 100%;
   justify-content: center;

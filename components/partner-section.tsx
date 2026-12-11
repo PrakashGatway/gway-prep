@@ -16,11 +16,6 @@ import {
   Smartphone,
   MapPinned,
   GraduationCap,
-  BookOpen,
-  Calculator,
-  Languages,
-  Headphones,
-  Mic2,
   Send,
   CheckCircle,
 } from "lucide-react";
@@ -83,19 +78,18 @@ const FORM_CONFIG: any = {
     },
     {
       name: "programs",
-      label: "Which Program are you looking for?",
-      type: "checkbox-group",
+      label: "Which program are you looking for?",
+      type: "multi-select",
       required: true,
       step: 1,
       grid: "full",
       options: [
-        { value: "Gre", label: "GRE", icon: BookOpen },
-        { value: "Gmat", label: "GMAT", icon: Calculator },
-        { value: "Sat", label: "SAT", icon: GraduationCap },
-        { value: "Ielts", label: "IELTS", icon: Languages },
-        { value: "Toefl", label: "TOEFL", icon: Headphones },
-        { value: "Pte", label: "PTE", icon: Mic2 },
-        // { value: "Others", label: "Others" }
+        { value: "Gre", label: "GRE" },
+        { value: "Gmat", label: "GMAT" },
+        { value: "Sat", label: "SAT" },
+        { value: "Ielts", label: "IELTS" },
+        { value: "Toefl", label: "TOEFL" },
+        { value: "Pte", label: "PTE" },
       ],
     },
   ],
@@ -114,14 +108,20 @@ const FORM_CONFIG: any = {
 
 export function PartnerSection() {
   return (
-    <section
-      id="partner"
-      className="relative overflow-hidden py-8 md:py-10 lg:py-12
-    bg-[url('/image/bg-contect.jpeg')]
-    bg-cover bg-center bg-no-repeat
-    bg-scroll md:bg-fixed"
-    >
-      <div className="absolute inset-0 bg-black/50 z-0"></div>
+<section
+  id="partner"
+  className="relative isolate overflow-hidden py-8 md:py-10 lg:py-12"
+>
+  {/* Blurred Background */}
+  <div
+    className="absolute -inset-4 -z-10
+      bg-[url('/image/bg-content.png')]
+      bg-cover bg-center bg-no-repeat
+      bg-scroll md:bg-fixed
+      blur-[3px]"
+  />
+
+      <div className="absolute inset-0 bg-black/70 z-0"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-0 relative z-10">
         <div className="flex flex-col lg:flex-row justify-between items-start gap-8 lg:gap-12 text-white">
@@ -197,17 +197,17 @@ export function PartnerSection() {
           </div>
 
           {/* Right Column: Inquiry Form */}
-          <div className="w-full shrink-0 overflow-hidden rounded-[28px] border border-[#f4ded3] bg-white text-[#17243A] lg:w-[520px]">
-            <div className="border-b border-[#f4e8e1] bg-[#FFF7F2] px-5 py-4 sm:px-7 sm:py-5">
+          <div className="w-full shrink-0 bg-white text-[#17243A] lg:w-[520px]">
+            <div className="px-5 pb-0 pt-4 text-left sm:px-7">
               <p className="text-xl font-semibold leading-snug sm:text-2xl">
                 Plan your next score milestone
               </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
+              <p className="mt-px text-sm leading-relaxed text-[#4B5563]">
                 Share a few details and our team will help you choose the right
                 preparation path.
               </p>
             </div>
-            <div className="px-5 py-5 sm:px-7 sm:py-6">
+            <div className="px-5 py-5 sm:px-7 sm:py-5">
               <FormSection
                 FORM_CONFIG={FORM_CONFIG}
                 shadowless

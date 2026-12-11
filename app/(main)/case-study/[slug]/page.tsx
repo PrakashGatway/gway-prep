@@ -199,7 +199,10 @@ function cleanEditorHtml(value: unknown): string {
   return value
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
     .replace(/\sstyle\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/\s(?:align|face|size|color|bgcolor|width|height)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(
+      /\s(?:align|face|size|color|bgcolor|width|height)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,
+      "",
+    )
     .replace(/<\/?font\b[^>]*>/gi, "");
 }
 
@@ -224,9 +227,7 @@ async function loadCaseStudyPage(): Promise<AnyRecord | null> {
 
     return (
       pages.find((page: AnyRecord) => {
-        const template = String(
-          page?.template ?? page?.seoMeta?.template ?? "",
-        )
+        const template = String(page?.template ?? page?.seoMeta?.template ?? "")
           .trim()
           .toLowerCase()
           .replace(/[\s_-]/g, "");
@@ -264,7 +265,9 @@ export async function generateMetadata({
     student.course || "Case Study"
   } | Ooshas Prep`;
   const fallbackDescription = `${student.name || "An Ooshas Prep student"}${
-    student.course ? `’s ${student.course} preparation journey` : "’s preparation journey"
+    student.course
+      ? `’s ${student.course} preparation journey`
+      : "’s preparation journey"
   }${student.score ? ` and achievement of ${student.score}` : ""}.`;
   const title = student.seoTitle?.trim() || fallbackTitle;
   const description = student.metaDescription?.trim() || fallbackDescription;
@@ -273,9 +276,14 @@ export async function generateMetadata({
   return {
     title,
     description,
-    keywords: Array.isArray(student.seoKeywords) ? student.seoKeywords : undefined,
+    keywords: Array.isArray(student.seoKeywords)
+      ? student.seoKeywords
+      : undefined,
     alternates: { canonical },
-    robots: { index: student?.slug ? true : false, follow: student?.slug ? true : false },
+    robots: {
+      index: student?.slug ? true : false,
+      follow: student?.slug ? true : false,
+    },
     openGraph: {
       title,
       description,
@@ -283,7 +291,12 @@ export async function generateMetadata({
       siteName: "Ooshas Prep",
       type: "article",
       images: student.image
-        ? [{ url: student.image, alt: student.imageAlt || student.name || "Student case study" }]
+        ? [
+            {
+              url: student.image,
+              alt: student.imageAlt || student.name || "Student case study",
+            },
+          ]
         : undefined,
     },
   };
@@ -311,20 +324,13 @@ export default async function CaseStudyDetailPage({
     .filter((item: AnyRecord) => item?._id !== student._id)
     .slice(0, 8);
 
-
-    console.log(student,"jk")
+  console.log(student, "jk");
 
   // Shared CMS sections — same section names as the main /case-study page.
-  const storiesData = getSectionData(
-    sharedPage,
-    "case-study-stories-section",
-  );
+  const storiesData = getSectionData(sharedPage, "case-study-stories-section");
   const faqData = getSectionData(sharedPage, "case-study-faq-section");
   const blogsData = getSectionData(sharedPage, "case-study-blogs-section");
-  const ctaData = getSectionData(
-    sharedPage,
-    "case-study-final-cta-section",
-  );
+  const ctaData = getSectionData(sharedPage, "case-study-final-cta-section");
 
   const stories = {
     eyebrow: getText(storiesData.eyebrow, DEFAULTS.stories.eyebrow),
@@ -386,13 +392,20 @@ export default async function CaseStudyDetailPage({
     student.title,
     `${student.name || "Student"}’s journey`,
   );
+  const [heroTitleName, heroTitleAchievement] = heroTitle.split(
+    /\s*[–—-]\s*/,
+    2,
+  );
   const heroDescription = getText(
     student.subtitle,
     "A personal path shaped by a clear goal, committed preparation, and steady progress.",
   );
   const heroStudentName = student.name || "Student";
   const heroStudentImage = getText(student.heroImage, student.image || "");
-  const heroStudentImageAlt = getText(student.heroImageAlt, student.imageAlt || `${heroStudentName} student success story`);
+  const heroStudentImageAlt = getText(
+    student.heroImageAlt,
+    student.imageAlt || `${heroStudentName} student success story`,
+  );
   const heroAchievement = student.score || "A proud milestone";
   const heroCourse = student.course || "";
   const heroUniversity = student.university || "";
@@ -412,7 +425,10 @@ export default async function CaseStudyDetailPage({
   const messageContent = cleanEditorHtml(student.message);
   const testimonialName = student.name || "Student";
   const testimonialImage = student.universityLogo || "";
-  const testimonialImageAlt = getText(student.universityLogoAlt, `${heroStudentName} university logo`);
+  const testimonialImageAlt = getText(
+    student.universityLogoAlt,
+    `${heroStudentName} university logo`,
+  );
   const studentRating = student.rating ? String(student.rating) : "";
   const highlightsHeading = "The highlights";
   const differenceHeading = "What made the difference?";
@@ -454,7 +470,8 @@ export default async function CaseStudyDetailPage({
         .case-study-html--inverse p, .case-study-html--inverse li, .case-study-html--inverse h2, .case-study-html--inverse h3, .case-study-html--inverse h4 { color: #fff !important; }
         @media (max-width: 640px) { .case-study-html table { min-width: 450px !important; font-size: 14px !important; } .case-study-html th, .case-study-html td { padding: 10px !important; } }
       `}</style>
-      {/* Static student-specific hero */}
+      {/* Previous hero design reserved for later reuse.
+      Static student-specific hero
       <section className="relative isolate font-medium overflow-hidden bg-[#FDF4EF]">
         <div className="absolute right-0 top-0 h-full w-[35%] bg-[#FFF0BE]" />
         <div className="absolute -right-32 -top-36 h-[430px] w-[430px] rounded-full bg-[#FFB09D]/65" />
@@ -540,12 +557,118 @@ export default async function CaseStudyDetailPage({
           </div>
         </div>
       </section>
+      */}
+
+      {/* Student success story hero */}
+      <section className="relative overflow-hidden bg-[#FDF4EF] px-4 pt-4 pb-6 sm:py-2 sm:pt-2">
+        <div className="mx-auto max-w-7xl bg-[#e8e8e8] sm:p-12 lg:py-10 lg:px-24">
+          <div className="relative  bg-[#F36D45] shadow-sm">
+            <span className="absolute -left-4 bg-[#252525] px-6 py-3 -top-3 z-10 rotate-[-6deg] text-xs font-bold text-white sm:text-base">
+              Student success story
+            </span>
+            <div className="grid grid-cols-1 lg:grid-cols-[2.3fr_1fr]">
+              <div className="relative flex min-w-0 flex-col justify-start p-5 pt-12 text-white sm:p-10 sm:pt-20 lg:pt-12 lg:p-12 lg:pb-4">
+                <div>
+                  <h1 className="text-2xl font-extrabold leading-[1.12] sm:text-4xl">
+                    <span className="block">
+                      {heroTitleName || heroStudentName}
+                    </span>
+                    <span className="relative block max-w-xl mt-1 w-fit">
+                      {heroTitleAchievement ||
+                        `${heroCourse} ${heroAchievement}`}
+
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 1418 125"
+                        className="max-w-sm"
+                      >
+                        <path
+                          d="M1412.29 72.17c-11.04-5.78-20.07-14.33-85.46-25.24-22.37-3.63-44.69-7.56-67.07-11.04-167.11-22.06-181.65-21.24-304.94-30.56C888.78 1.39 822.57 1.1 756.44 0c-46.63-.11-93.27 1.56-139.89 2.5C365.5 13.55 452.86 7.68 277.94 23.15 202.57 33.32 127.38 45.01 52.07 55.69c-11.23 2.41-22.63 4.17-33.71 7.22C6.1 66.33 5.64 66.19 3.89 67.79c-7.99 5.78-2.98 20.14 8.72 17.5 33.99-9.47 32.28-8.57 178.06-29.66 4.26 4.48 7.29 3.38 18.42 3.11 13.19-.32 26.38-.53 39.56-1.12 53.51-3.81 106.88-9.62 160.36-13.95 18.41-1.3 36.8-3.12 55.21-4.7 23.21-1.16 46.43-2.29 69.65-3.4 120.28-2.16 85.46-3.13 234.65-1.52 23.42.99 1.57-.18 125.72 6.9 96.61 8.88 200.92 27.94 295.42 46.12 40.87 7.91 116.67 23.2 156.31 36.78 3.81 1.05 8.28-.27 10.51-3.58 3.17-3.72 2.66-9.7-.78-13.13-3.25-3.12-8.14-3.44-12.18-5.08-17.89-5.85-44.19-12.09-63.67-16.56l26.16 3.28c23.02 3.13 46.28 3.92 69.34 6.75 10.8.96 25.43 1.81 34.34-4.39 2.26-1.54 4.86-2.75 6.21-5.27 2.76-4.59 1.13-11.06-3.59-13.68ZM925.4 23.77c37.64 1.4 153.99 10.85 196.64 14.94 45.95 5.51 91.89 11.03 137.76 17.19 24.25 4.77 74.13 11.21 101.72 18.14-11.87-1.15-23.77-1.97-35.65-3.06-133.46-15.9-266.8-33.02-400.47-47.21Z"
+                          fill="#68ea04"
+                        ></path>
+                      </svg>
+                    </span>
+                  </h1>
+                  <p className="mt-3 max-w-xl text-sm font-medium leading-6 text-white/95 sm:text-base sm:leading-7">
+                    {heroDescription}
+                  </p>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-sm font-semibold sm:text-base">
+                  {heroCourse && (
+                    <span className="bg-white px-3 py-1 font-extrabold text-black fonto-italic shadow-sm text-lg">
+                      {heroCourse}
+                    </span>
+                  )}
+                  {heroUniversity && <span>{heroUniversity}</span>}
+                </div>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 500 500"
+                  className="pointer-events-none absolute bottom-2 right-4 hidden h-28 w-28 rotate-[-160deg] text-black sm:block lg:bottom-2 lg:right-6 lg:h-32 lg:w-32"
+                >
+                  <path
+                    fill="currentColor"
+                    d="m385.54 271.64-.8.45.8-.45ZM447.89 211.06c-18.76-27.31-44.82-59.56-66.31-83.65a9.18 9.18 0 0 0-5.38-3.7c-10.65-2.09-14.53 7.22-6.33 14.04 18.97 23.31 37.56 47.09 54.62 71.86-27.69-9-80.46-12.81-89.57-14-78.54-5.99-162.26 9.22-223.16 62.1-32.32 27.27-66.02 69.31-65.22 113.55-.02 7.28 17.74 8.59 19.2-5.66 7.56-72.25 95.56-133.37 162.44-146.43 55.03-12.22 112.14-8.65 167.2 1.5 23.18 4.25 22.56 5.37 29.51 7.79-17.27 11.16-35.79 20.45-53.52 30.85-6.49 5.38-28.25 9.44-21.03 20.84 10.16 11.23 24.87-4.35 35.21-8.51a2123.25 2123.25 0 0 0 33.44-19.16c10.18-7.17 31.93-15.13 34.5-27.99.37-5.08-2.96-9.39-5.57-13.44Z"
+                  />
+                </svg>
+              </div>
+              <div className="relative min-h-[250px] bg-[#242424] sm:min-h-[260px]">
+                <div className="overflow-hidden  relative h-full w-full">
+                  <div className="pointer-events-none absolute inset-0 opacity-25">
+                    <div className="absolute -left-1/4 top-1/3 h-20 w-[150%] rotate-[-35deg] bg-[#777]" />
+                    <div className="absolute -left-1/4 top-2/3 h-16 w-[150%] rotate-[-35deg] bg-[#555]" />
+                  </div>
+                  {heroStudentImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={heroStudentImage}
+                      alt={heroStudentImageAlt}
+                      className="relative z-10 h-[105%] w-full object-cover object-top transition duration-700 "
+                    />
+                  ) : (
+                    <div className="relative z-10 flex h-full items-center justify-center text-8xl font-black text-white/70">
+                      {heroStudentName.charAt(0)}
+                    </div>
+                  )}
+                </div>
+
+                {/* Decorative paper clip from the existing site asset. */}
+                <img
+                  src="/test-prep/case-study-paper-clip.webp"
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute right-2 -top-6 z-20 h-28 w-12 object-contain opacity-90"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="max-w-7xl mx-auto flex flex-wrap gap-3 px-0 pt-6 sm:pt-7">
+          <a
+            href={heroSecondaryButtonUrl}
+            className="rounded-md bg-[#F36D45] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#D95C39]"
+          >
+            Get Your Free Counselling Session{" "}
+            <ArrowRight size={16} className="ml-1 inline" />
+          </a>
+          <a
+            href={heroButtonUrl}
+            className="rounded-md border-2 border-[#F36D45] bg-white px-5 py-3 text-sm font-bold text-[#30251F] transition hover:bg-[#FFF0BE]"
+          >
+            {heroButtonText}
+          </a>
+        </div>
+      </section>
 
       {/* Static student-specific "Behind the milestone" section */}
       <section className="mx-auto grid max-w-7xl items-start gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16 xl:px-1 lg:py-20">
         <div id="the-story" className="min-w-0 scroll-mt-24">
-          <p className="text-sm font-bold uppercase tracking-[.18em] text-[#F36D45]">{storyEyebrow}</p>
-          <h2 className="mt-3 text-2xl font-extrabold leading-tight tracking-[-.03em] text-[#17243A] sm:text-4xl">{storyHeading}</h2>
+          <p className="text-sm font-bold uppercase tracking-[.18em] text-[#F36D45]">
+            {storyEyebrow}
+          </p>
+          <h2 className="mt-3 text-2xl font-extrabold leading-tight tracking-[-.03em] text-[#17243A] sm:text-4xl">
+            {storyHeading}
+          </h2>
 
           {storyContent ? (
             <div
@@ -554,32 +677,55 @@ export default async function CaseStudyDetailPage({
             />
           ) : (
             <p className="mt-6 max-w-3xl text-sm font-semibold leading-7 text-[#3E3733] sm:mt-7 sm:text-base sm:leading-8">
-              {student.name} worked toward {student.course || "a personal learning goal"} with focus and consistency. Every student journey is different, and this milestone reflects the commitment it takes to keep learning, practising, and moving forward.
+              {student.name} worked toward{" "}
+              {student.course || "a personal learning goal"} with focus and
+              consistency. Every student journey is different, and this
+              milestone reflects the commitment it takes to keep learning,
+              practising, and moving forward.
             </p>
           )}
 
           {outcomeContent && (
             <div className="mt-10 rounded-[1.75rem] border border-[#F0D8CC] bg-[#FDF4EF] p-6 shadow-[0_12px_32px_rgba(41,37,34,.06)] sm:p-8">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0BE] text-[#A4553A]"><Trophy size={21} /></span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0BE] text-[#A4553A]">
+                  <Trophy size={21} />
+                </span>
                 <h3 className="text-xl font-bold">{outcomeHeading}</h3>
               </div>
-              <div className="case-study-html mt-4 w-full min-w-0" dangerouslySetInnerHTML={{ __html: outcomeContent }} />
+              <div
+                className="case-study-html mt-4 w-full min-w-0"
+                dangerouslySetInnerHTML={{ __html: outcomeContent }}
+              />
             </div>
           )}
 
           {messageContent && (
             <blockquote className="relative mt-10 overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#F36D45] to-[#D95C39] p-6 text-white shadow-[0_18px_45px_rgba(243,109,69,.2)] sm:p-9">
-              <Quote size={42} className="absolute right-6 top-6 !text-white/20" />
-              <div className="case-study-html case-study-html--inverse !text-white relative w-full min-w-0" dangerouslySetInnerHTML={{ __html: messageContent }} />
+              <Quote
+                size={42}
+                className="absolute right-6 top-6 !text-white/20"
+              />
+              <div
+                className="case-study-html case-study-html--inverse !text-white relative w-full min-w-0"
+                dangerouslySetInnerHTML={{ __html: messageContent }}
+              />
               <footer className="relative mt-5 flex items-center gap-3 border-t border-white/25 pt-5">
                 {testimonialImage && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={testimonialImage} alt={testimonialImageAlt} className="h-10 w-10 rounded-full bg-white object-contain p-1" />
+                  <img
+                    src={testimonialImage}
+                    alt={testimonialImageAlt}
+                    className="h-10 w-10 rounded-full bg-white object-contain p-1"
+                  />
                 )}
                 <div>
                   <p className="font-bold">{testimonialName}</p>
-                  {studentRating && <p className="text-sm text-white/80">Student rating: {studentRating}</p>}
+                  {studentRating && (
+                    <p className="text-sm text-white/80">
+                      Student rating: {studentRating}
+                    </p>
+                  )}
                 </div>
               </footer>
             </blockquote>
@@ -588,12 +734,44 @@ export default async function CaseStudyDetailPage({
 
         <aside className="min-w-0 space-y-5 lg:sticky lg:top-24 lg:self-start lg:pt-8">
           <div className="rounded-[1.75rem] bg-[#FFF0BE] p-6 shadow-[0_12px_32px_rgba(41,37,34,.08)] sm:p-7">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#D76843]"><Award size={23} /></div>
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#D76843]">
+              <Award size={23} />
+            </div>
             <h3 className="mt-5 text-xl font-bold">{highlightsHeading}</h3>
             <dl className="mt-5 divide-y divide-[#E6D49F]">
-              {heroCourse && <div className="py-3"><dt className="text-xs font-semibold uppercase tracking-wider text-[#8C7652]">Course</dt><dd className="mt-1 font-semibold text-[#463C2E]">{heroCourse}</dd></div>}
-              {heroAchievement && <div className="py-3"><dt className="text-xs font-semibold uppercase tracking-wider text-[#8C7652]">Achievement</dt><dd className="mt-1 text-2xl font-bold" style={{ color: accent }}>{heroAchievement}</dd></div>}
-              {heroUniversity && <div className="py-3"><dt className="text-xs font-semibold uppercase tracking-wider text-[#8C7652]">Next chapter</dt><dd className="mt-1 font-semibold text-[#463C2E]">{heroUniversity}</dd></div>}
+              {heroCourse && (
+                <div className="py-3">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-[#8C7652]">
+                    Course
+                  </dt>
+                  <dd className="mt-1 font-semibold text-[#463C2E]">
+                    {heroCourse}
+                  </dd>
+                </div>
+              )}
+              {heroAchievement && (
+                <div className="py-3">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-[#8C7652]">
+                    Achievement
+                  </dt>
+                  <dd
+                    className="mt-1 text-2xl font-bold"
+                    style={{ color: accent }}
+                  >
+                    {heroAchievement}
+                  </dd>
+                </div>
+              )}
+              {heroUniversity && (
+                <div className="py-3">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-[#8C7652]">
+                    Next chapter
+                  </dt>
+                  <dd className="mt-1 font-semibold text-[#463C2E]">
+                    {heroUniversity}
+                  </dd>
+                </div>
+              )}
             </dl>
           </div>
 
@@ -602,12 +780,18 @@ export default async function CaseStudyDetailPage({
             <ul className="mt-4 space-y-3 text-sm leading-6 text-[#655D59]">
               {differencePoints.map((point, index) => (
                 <li key={`${point}-${index}`} className="flex gap-2.5">
-                  <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#F36D45]" />
+                  <CheckCircle2
+                    size={18}
+                    className="mt-0.5 shrink-0 text-[#F36D45]"
+                  />
                   {point}
                 </li>
               ))}
             </ul>
-            <Link href="/contact" className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#F36D45] bg-white px-4 py-3 text-sm font-bold text-[#D95C39] transition hover:bg-[#F36D45] hover:text-white">
+            <Link
+              href="/contact"
+              className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#F36D45] bg-white px-4 py-3 text-sm font-bold text-[#D95C39] transition hover:bg-[#F36D45] hover:text-white"
+            >
               Discuss your goals <ArrowRight size={16} />
             </Link>
           </div>
@@ -618,8 +802,12 @@ export default async function CaseStudyDetailPage({
       <section className="bg-[#FDF4EF]">
         <div className="mx-auto grid max-w-7xl gap-9 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[.7fr_1.3fr] lg:gap-16 xl:px-1">
           <div>
-            <p className="text-sm font-bold uppercase tracking-[.18em] text-[#F36D45]">{faq.eyebrow}</p>
-            <h2 className="mt-3 text-2xl font-bold leading-tight sm:text-3xl">{faq.title}</h2>
+            <p className="text-sm font-bold uppercase tracking-[.18em] text-[#F36D45]">
+              {faq.eyebrow}
+            </p>
+            <h2 className="mt-3 text-2xl font-bold leading-tight sm:text-3xl">
+              {faq.title}
+            </h2>
             <p className="mt-4 leading-7 text-[#726965]">{faq.subtitle}</p>
           </div>
           <CaseStudyFaqs items={displayedFaqs} />
@@ -627,17 +815,15 @@ export default async function CaseStudyDetailPage({
       </section>
 
       {/* Related student stories: shared CMS headings + slug page's related students */}
-    
-        <ExploreStoriesSlider students={moreStories} stories={stories} />
+
+      <ExploreStoriesSlider students={moreStories} stories={stories} />
 
       {/* Blog content itself stays in RecentBlogsSlider; its heading comes from the shared CMS page. */}
-   
-          <RecentBlogsSlider blog={blogs} />
 
+      <RecentBlogsSlider blog={blogs} />
 
       {/* CTA/form headings use the shared CMS response. The form component is unchanged. */}
-        <SuccessStoryForm cta={cta} />
-   
+      <SuccessStoryForm cta={cta} />
     </main>
   );
 }

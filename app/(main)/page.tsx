@@ -214,7 +214,7 @@ export default async function Home() {
       <TestPrepGrid data={sections["Home-Courses"]} NavData={NavData} />
       {/* <Baners img="/home/000002.png" /> */}
       <WorkingProcess data={sections["Home-Working-Process"]} />
-      <HomeStudent data={studentsData} />
+      <HomeStudent data={studentsData} section={sections["Home-Student"] || sections["Home-Students"] || sections["Home-Student-Section"]} />
       <Banerhome img="/home/000002.png" data={sections["Home-Tech-platform"]} />
       {/* <Mission data={sections["Home-page-mission"]} /> */}
       <VideoTestimonialCard

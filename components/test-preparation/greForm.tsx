@@ -45,7 +45,7 @@ const FORM_CONFIG: any = {
   fields: [
     {
       name: "name",
-      label: "",
+      label: "Name",
       type: "text",
       required: true,
       placeholder: "Name *",
@@ -55,7 +55,7 @@ const FORM_CONFIG: any = {
     },
     {
       name: "mobile",
-      label: "",
+      label: "Mobile number",
       type: "tel",
       required: true,
       placeholder: "Mobile Number *",
@@ -66,7 +66,7 @@ const FORM_CONFIG: any = {
     },
     {
       name: "email",
-      label: "",
+      label: "Email address",
       type: "email",
       required: true,
       placeholder: "Email Id *",
@@ -76,7 +76,7 @@ const FORM_CONFIG: any = {
     },
     {
       name: "city",
-      label: "",
+      label: "City",
       type: "text",
       required: true,
       placeholder: "Enter your city ",
@@ -86,7 +86,7 @@ const FORM_CONFIG: any = {
     },
     {
       name: "message",
-      label: "",
+      label: "Message",
       type: "textarea",
       required: true,
       placeholder: "Enter Message *",
@@ -256,7 +256,7 @@ const GreForm: React.FC<GreFormProps> = ({ studentsData,formSection }) => {
                   Speak to an Expert
                 </h2>
 
-                <FormSection FORM_CONFIG={FORM_CONFIG} />
+                <FormSection FORM_CONFIG={FORM_CONFIG} floatingInputs />
               </div>
             </div>
           </div>

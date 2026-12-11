@@ -140,6 +140,26 @@ export const pageData: any = {
         ],
       },
       {
+        name: "Home-Student",
+        label: "Home Student Success",
+        fields: [
+          {
+            name: "title",
+            label: "Section title",
+            type: "text",
+            required: false,
+            placeholder: "Which TOP B-School / University do you see yourself in?",
+          },
+          {
+            name: "description",
+            label: "Section description",
+            type: "textarea",
+            required: false,
+            placeholder: "Describe your student success results.",
+          },
+        ],
+      },
+      {
         name: "Home-Standard",
         label: "Standard section",
         fields: [

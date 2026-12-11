@@ -4,6 +4,7 @@
 import { useKeenSlider } from "keen-slider/react";
 import "keen-slider/keen-slider.min.css";
 import { ChevronLeft, ChevronRight, Stars } from "lucide-react";
+import StudentResultsSlider from "./student-results-slider";
 
 export function AboutSection({data}:{data : any}) {
   const [sliderRef, slider] = useKeenSlider(
@@ -82,38 +83,31 @@ export function AboutSection({data}:{data : any}) {
   // // console.log(data.fields ,"qweqeqweqwqwqwqw ")
 
   return (
-    <div className="relative py-8 sm:py-10 lg:py-12  ">
+    <div className="relative px-4 py-8 sm:py-10 lg:py-12  ">
          {/* Heading */}
-      <div className="text-center px-2 sm:px-4 max-w-7xl mx-auto">
+      <div className="text-center max-w-7xl mx-auto">
         <h2 className=" text-2xl md:text-3xl lg:text-4xl text-gray-800 font-semibold flex items-center justify-center gap-3">
-          {data.fields?.title || "Meet our stars"}{" "}
+          {data?.fields?.title || "Meet our stars"}{" "}
         </h2>
         <p className=" mt-3 text-base md:text-lg text-gray-800 font-medium text-left sm:text-justify mx-auto px-1.5 sm:px-4">
-          {data.fields?.subtitle || "Our students who made us proud"}
+          {data?.fields?.subtitle || "Our students who made us proud"}
         </p>
       </div>
 
-      <section
-        ref={sliderRef}
-        className="keen-slider max-w-5xl mx-auto bg-white"
-      >
-        {data.fields?.items.map((student: any, idx: number) => (
-          <div
-            key={idx}
-            className="keen-slider__slide flex flex-col lg:flex-row gap-10 sm:gap-16 lg:gap-20"
-          >
-            <div className="lg:w-full flex flex-col items-center p-2">
-            
+      <div className="mx-auto mt-6 grid max-w-7xl items-stretch gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(0,1.78fr)] lg:gap-6">
+        <section ref={sliderRef} className="keen-slider min-w-0 bg-white" aria-label="Meet our stars">
+          {data?.fields?.items?.map((student: any, idx: number) => (
+            <div key={idx} className="keen-slider__slide flex items-start justify-center">
               <img
                 src={student.image}
-                alt={student.imageAlt || student.title || data.fields?.title || "Meet our stars"}
-                className="sm:h-full w-auto mt-6 "
+                alt={student.imageAlt || student.title || data?.fields?.title || "Meet our stars"}
+                className="h-auto w-full max-w-full object-contain"
               />
             </div>
-
-          </div>
-        ))}
-      </section>
+          ))}
+        </section>
+        <StudentResultsSlider />
+      </div>
 
       {/* Buttons */}
       <button

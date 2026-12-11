@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, useEffect, useRef } from "react";
+import React, { useMemo, useState, useEffect, useRef, useId } from "react";
 import {
   ChevronDown,
   CircleHelp,
@@ -25,6 +25,7 @@ import {
 import FormSection from "./formSection";
 import EditorContent from "./editorContent";
 import PopupModal from "./popupModel";
+import floatingInputs from "./homepage-inputs.module.css";
 import axiosInstance from "@/app/lib/axios";
 
 import { motion, AnimatePresence } from "framer-motion";
@@ -349,7 +350,7 @@ const ExamDetails = ({ pagedata, Data, slug, Blogdata }: any) => {
                       </div>
                     ))}
 
-                    <QuestionsSection page={"examdetails"} css={" py-6 my-6"} />
+                    <QuestionsSection page={"examdetails"} css={" py-6 my-6"} floatingInputs />
                   </div>
 
                   {/* Sidebar */}
@@ -1003,6 +1004,7 @@ const StatisticsCard = ({ data }: { data: any[] }) => {
 
 // Main Component
 function QuizCard({ section, pagedata }: any) {
+  const quizId = useId();
   const [answer, setAnswer] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -1138,7 +1140,7 @@ function QuizCard({ section, pagedata }: any) {
           isPopupOpen={isPopupOpen}
           setIsPopupOpen={setIsPopupOpen}
           onClose={handlePopupClose}
-          login={true}
+          floatingInputs
         />
 
         <div className="flex items-center gap-2 mb-6">
@@ -1202,19 +1204,23 @@ function QuizCard({ section, pagedata }: any) {
               );
             }
 
+            const inputId = `${quizId}-${i}`;
             return (
-              <input
-                key={i}
-                className="w-full border-2 border-gray-200 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-[#F26E46] focus:border-transparent transition-all duration-200"
-                placeholder={option.label}
-                onChange={(e) => {
-                  setAnswer(e.target.value);
-                  setSubmitted(false);
-                  setApiResponse(null);
-                  setShowResults(false);
-                }}
-                disabled={submitted || isLoading}
-              />
+              <div key={i} className={floatingInputs.field}>
+                <label htmlFor={inputId} className={floatingInputs.label}>{option.label}</label>
+                <input
+                  id={inputId}
+                  className={`w-full ${floatingInputs.input}`}
+                  placeholder={option.label}
+                  onChange={(e) => {
+                    setAnswer(e.target.value);
+                    setSubmitted(false);
+                    setApiResponse(null);
+                    setShowResults(false);
+                  }}
+                  disabled={submitted || isLoading}
+                />
+              </div>
             );
           })}
         </div>
@@ -1510,7 +1516,7 @@ const LeadForm = ({ exam }: { exam: string | null }) => (
       </p>
     </div>
     <div className="exam-lead-form px-5 pb-5 pt-4">
-      <FormSection FORM_CONFIG={FORM_CONFIG} shadowless />
+      <FormSection FORM_CONFIG={FORM_CONFIG} floatingInputs shadowless />
       <p className="mt-4 border-t border-[#F2E8E2] pt-3 text-center text-xs leading-5 text-[#766C66]">
         We’ll use your details only to follow up on your enquiry.
       </p>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { connectDB } from "@/app/lib/db";
 import Student from "@/app/Model/Student";
 import { StudentValidationSchema } from "@/app/type/student"; // Use the schema, not just the type
@@ -58,6 +59,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
 
     await Student.create({ ...result.data, slug: normalizedSlug });
+    revalidateTag("public-students", { expire: 0 });
 
     return NextResponse.json(
       { message: "Student created successfully." },
@@ -79,10 +81,11 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
     const { searchParams } = new URL(req.url);
     const query = searchParams.get("query") || "";
+    const visibility = searchParams.get("publicOnly") === "1" ? { isNew: { $ne: true } } : {};
 
     const slug = searchParams.get("slug")?.trim().toLowerCase();
     if (slug) {
-      const student = await Student.findOne({ slug }).lean();
+      const student = await Student.findOne({ slug, ...visibility }).lean();
       return student
         ? NextResponse.json({ data: student }, { status: 200 })
         : NextResponse.json({ error: "Student case study not found" }, { status: 404 });
@@ -103,13 +106,12 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       const data = await Student.find({
         isNew: true,
         type: "image",
-        message: { $exists: true, $ne: "" },
       }).sort({ createdAt: -1 }).lean();
       return NextResponse.json({ data });
     }
 
     if (query === "all") {
-      const data = await Student.find();
+      const data = await Student.find(visibility);
       return NextResponse.json({
         data: data.map((student: any) => ({
           ...student.toObject(),
@@ -125,7 +127,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     const sortByCreatedAt = sort === "createdAtDesc" || sort === "createdAtAsc";
     const skip = (page - 1) * limit;
 
-    const filter: Record<string, any> = {};
+    const filter: Record<string, any> = { ...visibility };
     if (query) {
       const safeQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       filter.$or = [
@@ -228,7 +230,7 @@ export async function DELETE(req: NextRequest): Promise<NextResponse> {
       );
     }
 
-    // 4. Added missing comma here
+    revalidateTag("public-students", { expire: 0 });
     return NextResponse.json(
       { message: "Data deleted successfully" },
       { status: 200 },
@@ -283,6 +285,7 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
     if (!updatedStudent) {
       return NextResponse.json({ error: "Student not found" }, { status: 404 });
     }
+    revalidateTag("public-students", { expire: 0 });
 
     return NextResponse.json(
       {

@@ -30,8 +30,12 @@ export default function CursorDot() {
         const background = getComputedStyle(element).backgroundColor;
         const match = background.match(/rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/);
         if (match && (match[4] === undefined || Number(match[4]) > 0.5)) {
-          const brightness = (Number(match[1]) * 299 + Number(match[2]) * 587 + Number(match[3]) * 114) / 1000;
-          const color = brightness < 125 ? "#fff" : "#F36D45";
+          const red = Number(match[1]);
+          const green = Number(match[2]);
+          const blue = Number(match[3]);
+          const brightness = (red * 299 + green * 587 + blue * 114) / 1000;
+          const isBrandOrange = red > 180 && green < 170 && blue < 150;
+          const color = brightness < 125 || isBrandOrange ? "#fff" : "#F36D45";
           dot.style.backgroundColor = color;
           dot.style.boxShadow = color === "#fff" ? "0 0 15px 5px rgba(255,255,255,.5)" : "0 0 15px 5px rgba(243,109,69,.5)";
           if (ringRef.current) ringRef.current.style.borderColor = color;

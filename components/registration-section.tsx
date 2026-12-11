@@ -72,7 +72,7 @@ type FieldConfig = {
   placeholder?: string;
   options?: Array<{ value: string; label: string; icon?: any; desc?: string }>;
   step: number;
-  grid?: "full" | "half" | "third";
+  grid?: "full" | "half" | "third" | "inline";
   icon?: any;
 };
 
@@ -113,6 +113,7 @@ const FORM_CONFIG: FormConfigType = {
         "email",
         "phone",
         "city",
+        "country",
         "age",
         "profile",
         "source",
@@ -158,7 +159,7 @@ const FORM_CONFIG: FormConfigType = {
       required: false,
       placeholder: "Jaipur",
       step: 1,
-      grid: "half",
+      grid: "inline",
       icon: MapPin,
     },
     {
@@ -168,7 +169,7 @@ const FORM_CONFIG: FormConfigType = {
       required: false,
       placeholder: "India",
       step: 1,
-      grid: "half",
+      grid: "inline",
       icon: MapPin,
     },
     // {

@@ -17,7 +17,7 @@ export const getStudent = async (
     page = 1,
     limit = 10,
     sort: "createdAtDesc" | "createdAtAsc" | "" = "",
-    filters: { course?: string; type?: string; createdFrom?: string; createdTo?: string } = {},
+    filters: { course?: string; type?: string; createdFrom?: string; createdTo?: string; publicOnly?: boolean } = {},
 ) => {
     const params = new URLSearchParams({ query, page: String(page), limit: String(limit) });
     if (sort) params.set("sort", sort);
@@ -25,11 +25,15 @@ export const getStudent = async (
     if (filters.type) params.set("type", filters.type);
     if (filters.createdFrom) params.set("createdFrom", filters.createdFrom);
     if (filters.createdTo) params.set("createdTo", filters.createdTo);
+    if (filters.publicOnly) params.set("publicOnly", "1");
     const res = await axiosInstance.get(
         `/admin/student?${params.toString()}`
     );
     return res.data;
 };
+
+export const getPublicStudents = (query = "", page = 1, limit = 10) =>
+    getStudent(query, page, limit, "", { publicOnly: true });
 
 export const getStudentFilterOptions = async () => {
     const res = await axiosInstance.get("/admin/student?filterOptions=1");

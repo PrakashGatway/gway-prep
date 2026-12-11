@@ -3,11 +3,10 @@ import { connectDB } from "@/app/lib/db";
 import FormDetails from "@/app/Model/Form";
 import axios from "axios";
 import { Tokenchecker } from "@/app/lib/auth";
+import { parsePhoneNumberFromString } from "libphonenumber-js/min";
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
-    await connectDB();
-
     const body = await req.json();
     const { path, data } = body;
 
@@ -19,21 +18,28 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       data || {};
 
     const contactNumber = phone || mobile;
+    let countryCode: string | undefined;
 
     if (contactNumber !== undefined && contactNumber !== null) {
-      const digitsOnly = String(contactNumber).replace(/\D/g, "");
-
-      if (digitsOnly.length !== 10) {
+      const number = String(contactNumber).trim();
+      const isInternational = number.startsWith("+");
+      const parsed = isInternational ? parsePhoneNumberFromString(number, { extract: false }) : undefined;
+      const valid = isInternational
+        ? parsed?.isValid()
+        : number.replace(/\D/g, "").length === 10;
+      if (!valid) {
         return NextResponse.json(
-          { message: "Phone or mobile number must be exactly 10 digits" },
+          { message: "Enter a valid phone or mobile number, including the country code for international numbers" },
           { status: 400 },
         );
       }
+      if (parsed) countryCode = `+${parsed.countryCallingCode}`;
     }
 
+    await connectDB();
     const newForm = await FormDetails.create({
       path,
-      data: data || {},
+      data: { ...data, ...(countryCode && { countryCode }) },
     });
 
     const leadPayload = {
@@ -46,6 +52,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       website: "ooshasPrep",
       extraDetails: {
         ...remainingData,
+        ...(countryCode && { countryCode }),
       },
     };
 

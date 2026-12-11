@@ -218,7 +218,7 @@ function ConnectSection({ data }: { data?: any }) {
           <h3 className="mb-5 text-2xl font-bold text-[#17243A] sm:mb-8 sm:text-3xl">
             {data?.sections?.["message-section"]?.fields?.title || "Send Us a Message"}
           </h3>
-          <FormSection FORM_CONFIG={FORM_CONFIG} shadowless />
+          <FormSection FORM_CONFIG={FORM_CONFIG} floatingInputs shadowless />
         </div>
       </div>
     </section>
