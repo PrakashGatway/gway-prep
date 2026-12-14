@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="shell" cx="54%" cy="28%" r="76%">
+      <stop stop-color="white"/><stop offset=".61" stop-color="#fffaf3"/><stop offset=".88" stop-color="#eddcca"/><stop offset="1" stop-color="#c4a490"/>
+    </radialGradient>
+    <radialGradient id="glass" cx="84%" cy="24%" r="76%">
+      <stop stop-color="#514943"/><stop offset=".35" stop-color="#231b17"/><stop offset="1" stop-color="#100c09"/>
+    </radialGradient>
+    <linearGradient id="orange"><stop stop-color="#ec5700"/><stop offset=".55" stop-color="#ffa526"/><stop offset="1" stop-color="#fc6000"/></linearGradient>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+  <style>
+    #robot { transform-origin: 100px 185px; animation: bounce 1.8s ease-in-out infinite }
+    #arm { transform-origin: 54px 115px; animation: wave 3.96s ease-in-out infinite }
+    #otherArm { transform-origin: 146px 115px; animation: sway 1.98s ease-in-out infinite }
+    #face { transform-origin: 100px 96px; animation: tilt 3.96s ease-in-out infinite }
+    #eyes { transform-origin: 100px 61px; animation: blink 3.96s ease-in-out infinite }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) scale(1, .94) }
+      12% { transform: translateY(-8px) scale(.94, 1.05) }
+      40% { transform: translateY(-28px) scale(1, 1.04) }
+      70% { transform: translateY(-10px) scale(1.04, .97) }
+    }
+    @keyframes wave {
+      0%, 55%, 100% { transform: rotate(0deg) }
+      14%, 36% { transform: rotate(94deg) scale(.88) }
+      25%, 44% { transform: rotate(65deg) scale(.9) }
+    }
+    @keyframes sway { 50% { transform: rotate(-12deg) } }
+    @keyframes tilt { 0%, 55%, 100% { transform: rotate(0deg) } 20%, 36% { transform: rotate(9deg) } }
+    @keyframes blink {
+      0%, 19%, 27%, 74%, 83%, 100% { transform: scaleY(1) }
+      23%, 78%, 79% { transform: scaleY(.12) }
+    }
+    @media (prefers-reduced-motion: reduce) { #robot, #arm, #otherArm, #face, #eyes { animation: none } }
+  </style>
+  <g id="robot">
+  <g id="arm">
+    <path fill="url(#shell)" d="M57 105C44 101 25 139 27 157C28 170 42 172 47 158Q55 141 57 105"/>
+    <path fill="#de590c" d="M57 106Q52 120 55 134L60 113Z"/>
+  </g>
+  <g id="otherArm">
+    <path fill="url(#shell)" d="M143 105C156 101 175 139 173 157C172 170 158 172 153 158Q145 141 143 105"/>
+  </g>
+  <g id="body">
+    <path fill="url(#shell)" d="M58 109C64 93 136 93 142 109C150 146 129 191 100 191S50 146 58 109"/>
+    <ellipse cx="100" cy="99" rx="32" ry="6" fill="#57301c" opacity=".45" filter="url(#glow)"/>
+    <path d="M59 108Q56 122 58 134M141 108Q144 122 142 134M60 149L77 155L79 160Q100 165 121 160L123 155L140 149" stroke="#ea732f" fill="none"/>
+    <path fill="#ff6700" d="M77 124L98 112L121 114L111 121L100 118L86 126Z"/>
+    <circle cx="103" cy="137" r="16" fill="#fff" stroke="#ff7f31"/>
+    <path fill="#152e49" d="M94 128L103 134V149L94 143Z"/>
+    <path fill="#ff700b" d="M112 128L103 134V149L112 143Z"/>
+    <path fill="#ff8011" d="M97 127L103 123L110 127L103 131Z"/>
+  </g>
+  <g id="face">
+  <g id="head">
+    <rect x="39" y="43" width="122" height="34" rx="16" fill="url(#orange)"/>
+    <ellipse cx="100" cy="19" rx="17" ry="6" fill="url(#orange)"/>
+    <path fill="url(#shell)" d="M46 59C46 26 68 17 100 17S154 26 154 59S132 100 100 100S46 92 46 59"/>
+    <path fill="url(#glass)" stroke="#fff" stroke-width="2" d="M54 59C54 38 67 32 100 32S146 38 146 59S133 88 100 88S54 80 54 59"/>
+    <path d="M96 71Q100 76 104 71" fill="none" stroke="#ffa41b" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g id="eyes">
+    <path d="M79 56V66M121 56V66" stroke="#ff7900" stroke-width="15" stroke-linecap="round" filter="url(#glow)"/>
+    <path d="M79 56V66M121 56V66" stroke="#ffbd38" stroke-width="11" stroke-linecap="round"/>
+  </g>
+  </g>
+  </g>
+</svg>

@@ -441,7 +441,7 @@ export function TextTestimonials({ heading, data }: any) {
   if (validTestimonials.length === 0) return null;
 
   return (
-    <section className="mt-10 ">
+    <section className="py-10 ">
       <div className="mx-auto max-w-7xl px-2">
         <div className="mb-6 text-start sm:mb-8">
           <h2 className="text-2xl font-semibold text-[#30251F] md:text-3xl lg:text-4xl">

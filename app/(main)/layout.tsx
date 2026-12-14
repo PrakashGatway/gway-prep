@@ -58,7 +58,7 @@ export default async function RootLayout({
   
 
   return (
-    <html lang="en" className={`${plusJakarta.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${plusJakarta.variable} ${inter.variable} website-scrollbar-hidden`} suppressHydrationWarning>
       <head>
         <Script
           async

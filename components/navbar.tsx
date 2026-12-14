@@ -48,6 +48,12 @@ export function Navbar({ Data }: NavbarProps) {
   const [activeDropdown, setActiveDropdown] = React.useState<string | null>(
     null,
   );
+  const dropdownHoverTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelDropdownHover = () => {
+    if (dropdownHoverTimer.current) clearTimeout(dropdownHoverTimer.current);
+    dropdownHoverTimer.current = null;
+  };
+  React.useEffect(() => cancelDropdownHover, []);
 
   const [activeSubDropdown, setActiveSubDropdown] = React.useState<
     string | null
@@ -416,6 +422,7 @@ export function Navbar({ Data }: NavbarProps) {
   };
 
   const closeDesktopDropdown = () => {
+    cancelDropdownHover();
     setActiveDropdown(null);
     setActiveSubDropdown(null);
   };
@@ -643,13 +650,18 @@ export function Navbar({ Data }: NavbarProps) {
                   key={item.name}
                   className="contents"
                   onMouseEnter={() => {
+                    cancelDropdownHover();
                     if (item.hasDropdown) {
-                      setActiveDropdown(item.name);
-                      setActiveSubDropdown(activeGroupSlug(item));
+                      dropdownHoverTimer.current = setTimeout(() => {
+                        setActiveDropdown(item.name);
+                        setActiveSubDropdown(activeGroupSlug(item));
+                        dropdownHoverTimer.current = null;
+                      }, 400);
                     } else {
                       closeDesktopDropdown();
                     }
                   }}
+                  onMouseLeave={cancelDropdownHover}
                 >
                   {/* Main nav item */}
 
@@ -657,6 +669,7 @@ export function Navbar({ Data }: NavbarProps) {
                     <button
                       type="button"
                       onClick={() => {
+                        cancelDropdownHover();
                         setActiveDropdown(
                           activeDropdown === item.name ? null : item.name,
                         );

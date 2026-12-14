@@ -50,6 +50,7 @@ import {
   CircleDotDashedIcon,
 } from "lucide-react";
 import FormSection from "./formSection";
+import { RegistrationRobot } from "./registration-robot";
 
 type FormData = {
   [key: string]: string | string[];
@@ -263,49 +264,53 @@ const FORM_CONFIG: FormConfigType = {
 };
 
 export function RegistrationSection({ data }: any) {
-  const primaryColor = "#f26e46";
 
   return (
-    <section className="py-12">
-      <div className="max-w-7xl bg-gray-200 p-2 sm:p-4 rounded-3xl mx-auto flex flex-col lg:flex-row items-center gap-6">
+    <section className="relative mb-8 isolate bg-[#F47650]">
+      <div className="max-w-7xl rounded-3xl mx-auto flex flex-col lg:flex-row items-center gap-6">
         {/* Left Side - Image/Illustration */}
         <motion.div
           initial={{ opacity: 0, x: -50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6 }}
-          className="hidden lg:block lg:w-1/2 "
+          className="hidden lg:block lg:w-6/10"
         >
-          <div className="relative">
+          <div className="relative flex min-h-[460px]">
             <img
               src={data?.fields?.Formsection ?? "/home/1.png"}
               alt={data?.fields?.FormsectionAlt || "Registation"}
-              className="relative w-full h-[60%]"
+              className="absolute left-0 top-0 z-10 w-full max-h-[540px] rotate-6 scale-105 object-contain object-left"
             />
+            <motion.div
+              className="absolute right-[14%] top-[1%] z-20 w-52 rounded-xl bg-white p-3 shadow-lg"
+            >
+              <p className="mb-2 text-center text-sm font-semibold text-gray-700">Test performance</p>
+              <div className="flex items-center gap-3 pb-2">
+                <motion.div initial={{ rotate: -90, scale: 0.6 }} whileInView={{ rotate: 0, scale: 1 }} viewport={{ once: true }} transition={{ duration: 1, ease: "easeOut" }} className="h-[82px] w-[82px] shrink-0 rounded-full bg-[conic-gradient(#ffc65a_0_58%,#f36d45_58%_94%,#d1d5db_94%_100%)] p-4"><div className="h-full w-full rounded-full bg-white" /></motion.div>
+                <div className="flex min-w-0 flex-col gap-1.5 text-[10px] font-medium text-gray-600">
+                  <span className="whitespace-nowrap"><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#ffc65a]" />Correct 58%</span>
+                  <span className="whitespace-nowrap"><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#f36d45]" />Incorrect 36%</span>
+                  <span className="whitespace-nowrap"><i className="mr-1 inline-block h-2 w-2 rounded-full bg-gray-300" />Skipped 6%</span>
+                </div>
+              </div>
+            </motion.div>
+            <RegistrationRobot />
           </div>
         </motion.div>
 
         {/* Right Side - Form */}
-        <div className="w-full lg:w-1/2 overflow-auto">
+        <div className="w-full lg:w-4/10 p-3 overflow-auto">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+          className="bg-white"
           >
-            <div className="bg-white relative rounded-3xl p-4 sm:p-6">
+            <div className="relative p-4 sm:p-6">
               {/* Optional: Add a header above the form */}
               <div className="mb-3 text-left  ">
                 <div className="xl:w-90">
                   <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-px">
                     Start Your Preparation
                   </h2>
-                  <p className="text-gray-600 text-sm">
-                    Share your details and take the first step toward your
-                    target score.
-                  </p>
-                </div>
-
-                <div className="absolute xl:block hidden top-0 right-10">
-                  <img src="/plane2.webp" alt="" className="w-36 h-full" />
+               
                 </div>
               </div>
               <FormSection FORM_CONFIG={FORM_CONFIG} />

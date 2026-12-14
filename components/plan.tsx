@@ -47,20 +47,7 @@ export default function PricingSection({ plans, slug }: { plans: any; slug?: str
 
     router.push("/auth?redirect=" + encodeURIComponent(destination));
   };
-  const handlePlanButtonClick = (plan: any) => {
-    if (plan.buttonAction === "Popup") {
-      setIsPopupOpen(true);
-      return;
-    }
-
-    if (plan.buttonAction === "Custom URL") {
-      const url = String(plan.buttonUrl ?? "").trim();
-      if (url) window.location.assign(url);
-      return;
-    }
-
-    void navigateToMockTest(plan.buttonUrl);
-  };
+  const handlePlanButtonClick = () => setIsPopupOpen(true);
   const planItems = Array.isArray(plans) ? plans : pricing_plans;
   const features = [...content_features, ...access_features]
     .map((item: any) => (typeof item === "string" ? item : item.feature || ""))
@@ -177,7 +164,7 @@ export default function PricingSection({ plans, slug }: { plans: any; slug?: str
 
                     {/* Button */}
                     <button
-                      onClick={() => handlePlanButtonClick(plan)}
+                      onClick={handlePlanButtonClick}
                       className={`mt-4 w-full rounded-3xl py-3 cursor-pointer font-semibold transition
               ${
                 isHighlighted

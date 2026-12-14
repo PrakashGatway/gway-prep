@@ -13,7 +13,7 @@ export function Banerhome({ data, img }: any) {
             </h2>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-8 md:gap-10 lg:gap-12 items-start">
           
-          <div className="pl-0 lg:pl-6 xl:pl-10 bg-white order-2 lg:order-none">
+          <div className="pl-2 bg-white order-2 lg:order-none">
             {/* <div className="text-left text-2xl md:text-3xl lg:text-5xl font-bold" dangerouslySetInnerHTML={{ __html: data.fields?.title }} /> */}
            
 

@@ -78,10 +78,10 @@ export const HomeCountUp: React.FC<HomeCountUpProps> = ({
    */
 
   const defaultStats = [
-    { key: "experience" },
-    { key: "Happystudent" },
-    { key: "Rating" },
-    { key: "Lectured" },
+    { key: "experience", icon: "/home-stats/notebook.png" },
+    { key: "Happystudent", icon: "/home-stats/students.png" },
+    { key: "Rating", icon: "/home-stats/rating.png" },
+    { key: "Lectured", icon: "/home-stats/job.png" },
   ];
 
   /*
@@ -196,49 +196,36 @@ export const HomeCountUp: React.FC<HomeCountUpProps> = ({
                 md:min-w-[18rem]
               "
             >
-              <div className="relative text-center">
-                {/* Number */}
-                <p
-                  className="
-                    mb-1
-                    text-2xl
-                    font-semibold
-                    text-[#F36C45]
-                    sm:text-3xl
-                    md:mb-2
-                    md:text-4xl
-                  "
-                >
-                  {isVisible ? (
-                    <CountUp
-                      key={`${item.key}-${counterKey}`}
-                      end={value}
-                      duration={1.5}
-                      startOnMount={true}
-                      delay={0.1 * idx}
-                      preserveValue={false}
-                      separator=","
-                    />
-                  ) : (
-                    <span>0</span>
-                  )}
-
-                  {suffix}
-                </p>
-
-                {/* Label */}
-                <p
-                  className="
-                    text-sm
-                    font-medium
-                    capitalize
-                    text-gray-800
-                    sm:text-base
-                    md:text-lg
-                  "
-                >
-                  {label}
-                </p>
+              <div className="relative flex items-center justify-center gap-3 text-left">
+                {/* <img
+                  src={(item as any).icon || "/home-stats/notebook.png"}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-9 w-9 shrink-0 object-contain sm:h-auto sm:w-14"
+                /> */}
+                <div className=" gap-2 whitespace-nowrap">
+                  {/* Number */}
+                  <p className="text-2xl font-semibold text-[#F36C45] sm:text-3xl md:text-4xl">
+                    {isVisible ? (
+                      <CountUp
+                        key={`${item.key}-${counterKey}`}
+                        end={value}
+                        duration={1.5}
+                        startOnMount={true}
+                        delay={0.1 * idx}
+                        preserveValue={false}
+                        separator="," 
+                      />
+                    ) : (
+                      <span>0</span>
+                    )}
+                    {suffix}
+                  </p>
+                  {/* Label */}
+                  <p className="text-sm font-medium capitalize text-gray-800 sm:text-base md:text-lg">
+                    {label}
+                  </p>
+                </div>
               </div>
             </div>
           );

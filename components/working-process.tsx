@@ -46,7 +46,7 @@ export function WorkingProcess({ data }: { data: any }) {
     <section className="py-1 ">
       <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-0">
         {/* Header Section */}
-        <div className="text-center mb-8">
+        <div className="text-center max-w-6xl mx-auto mb-8">
           {/* <div 
             className="text-3xl sm:text-4xl md:text-5xl lg:text-5xl font-bold text-center"
             dangerouslySetInnerHTML={{ __html: data.fields.title }} 
@@ -55,7 +55,7 @@ export function WorkingProcess({ data }: { data: any }) {
             {data.fields.title.split("||")[0]}
             <span className="text-primary">{data.fields.title.split("||")[1]}</span>
           </h2>
-          <p className=" text-base sm:text-lg md:text-lg mt-3 max-w-7xl mx-auto text-justify px-2 sm:px-4">
+          <p className=" text-base text-gray-800 sm:text-lg md:text-lg mt-3 mx-auto text-center px-2 sm:px-4">
             {data.fields.subtitle}
           </p>
         </div>
@@ -100,7 +100,7 @@ export function WorkingProcess({ data }: { data: any }) {
                     <p className="text-xl sm:text-xl font-bold text-[#f26e46] mb-1 hidden sm:block">
                       {step.title}
                     </p>
-                    <p className="text-gray-800 font-medium text-justify sm:text-base">
+                    <p className="text-gray-800 text-justify sm:text-base">
                       {step.subtitle}
                     </p>
                   </div>

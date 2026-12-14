@@ -511,13 +511,13 @@ function FreeResources({ resourcesData }: { resourcesData: any }) {
 
   return (
     <>
-    <section className="py-8 md:py-2 bg-white">
-      <div className="max-w-7xl mx-auto px-2">
-        <div className="text-center mb-6 sm:mb-10 md:mb-12">
-          <h2 className="text-center text-2xl md:text-3xl lg:text-[2.5rem] font-bold">
-            {resourcesData?.title.split("||")[0]}
+    <section className="bg-[#FFF9F5] py-12 sm:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="text-center mb-8 sm:mb-10">
+          <h2 className="text-center text-2xl font-semibold tracking-tight text-[#17243C] md:text-3xl lg:text-[2.5rem]">
+            {resourcesData?.title?.split("||")[0] || "Free Prep "}
             <span className="text-primary">
-              {resourcesData?.title.split("||")[1]}
+              {resourcesData?.title?.split("||")[1] || "Resources"}
             </span>
           </h2>
           {/* <div
@@ -530,25 +530,26 @@ function FreeResources({ resourcesData }: { resourcesData: any }) {
           /> */}
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {resources.map((item, index) => (
             <div
               key={index}
-              className="group rounded-2xl md:rounded-3xl border border-gray-200 bg-white p-4 sm:p-5 md:p-6 transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+              className="group flex h-full flex-col rounded-2xl border border-[#F4DDD2] bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#F36D45] sm:p-6"
             >
-              <h3 className="text-base sm:text-lg md:text-xl font-bold text-[#1E1E1E] mb-2">
+              <span className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF0E9] text-sm font-bold text-[#E85D36]">0{index + 1}</span>
+              <h3 className="mb-2 text-lg font-semibold leading-snug text-[#17243C] sm:text-xl">
                 {item.title}
               </h3>
-              <p className="text-gray-600 text-sm sm:text-base leading-6 min-h-[50px] sm:min-h-[60px]">
+              <p className="text-sm leading-6 text-[#465064] sm:text-base">
                 {item.description}
               </p>
-              <div className="mt-3 sm:mt-4 flex items-center gap-2 sm:gap-3 md:gap-4">
+              <div className="mt-auto flex items-center gap-3 pt-6">
                 <button
                   onClick={() => handleResourceAction(item)}
-                  className={`cursor-pointer flex-1  py-2.5 px-3 sm:px-4 md:px-6 text-xs sm:text-sm font-semibold transition ${
+                  className={`min-h-11 flex-1 cursor-pointer rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
                     item.filled
-                      ? "bg-gradient-to-r from-[#FF6B00] to-[#F54B00] text-white hover:shadow-lg"
-                      : "border-2 border-[#FFB184] text-[#F5632A] hover:bg-orange-50"
+                      ? "bg-[#F36D45] text-white hover:bg-[#E85D36]"
+                      : "border border-[#F36D45] text-[#D95330] hover:bg-[#FFF0E9]"
                   }`}
                 >
                   {item.button}
@@ -556,7 +557,7 @@ function FreeResources({ resourcesData }: { resourcesData: any }) {
                 <button
                   onClick={() => handleResourceAction(item)}
                   aria-label={`Open ${item.title}`}
-                  className="cursor-pointer w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-[#FFC29C] flex items-center justify-center text-[#F5632A] transition hover:bg-[#F5632A] hover:text-white flex-shrink-0"
+                  className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#F4DDD2] text-[#D95330] transition hover:border-[#F36D45] hover:bg-[#FFF0E9]"
                 >
                   <ArrowRight size={16} className="sm:w-[20px] sm:h-[20px]" />
                 </button>
@@ -984,7 +985,7 @@ export default function Gre({ pageInfo, slug }: { pageInfo: any; slug: any }) {
       {/* Score Guarantee Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#fdf0eb] to-white py-8 px-2 sm:px-4">
         <div className=" max-w-7xl px-2 mx-auto">
-          <h2 className="text-xl mb-2 flex gap-2  sm:text-2xl md:text-3xl lg:text-[2.5rem] font-bold">
+          <h2 className="text-xl mb-2 flex gap-2  sm:text-2xl md:text-3xl lg:text-4xl font-bold">
             {scoreGuaranteeSection?.title?.split("||")[0] || "What is"}{" "}
             <p className="text-[#f06437]">
               {scoreGuaranteeSection?.title?.split("||")[1] || "GRE?"}

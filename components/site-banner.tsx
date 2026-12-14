@@ -197,9 +197,9 @@ export default function SiteBanner({ floatingInputPaths = [] }: { floatingInputP
           className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-2"
           aria-label="Centered page banner"
         >
-          <div className="relative max-h-[92vh] w-fit max-w-[min(1000px,94vw)] rounded-2xl p-1">
+          <div className="relative max-h-[82vh] w-fit max-w-[min(1000px,94vw)] rounded-2xl p-1">
             {renderImageContent(
-              "block max-h-[88vh] max-w-full rounded-xl object-contain",
+              "block max-h-[82vh] max-w-full rounded-xl object-contain",
               "center",
             )}
             {renderCloseButton("center")}

@@ -217,14 +217,15 @@ export default async function Home() {
       <HomeStudent data={studentsData} section={sections["Home-Student"] || sections["Home-Students"] || sections["Home-Student-Section"]} />
       <Banerhome img="/home/000002.png" data={sections["Home-Tech-platform"]} />
       {/* <Mission data={sections["Home-page-mission"]} /> */}
+            <TextTestimonials
+        heading={sections["Home-Text-Testimonial"]}
+        data={homeAchievers}
+      />
       <VideoTestimonialCard
         heading={sections["Home-Video-Testimonial"]}
         data={videoTestimonials}
       />
-      <TextTestimonials
-        heading={sections["Home-Text-Testimonial"]}
-        data={homeAchievers}
-      />
+
       <PartnerSection />
       <Consultants data={sections["Home-f&q"]} />
     </main>

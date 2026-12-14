@@ -85,11 +85,11 @@ export function AboutSection({data}:{data : any}) {
   return (
     <div className="relative px-4 py-8 sm:py-10 lg:py-12  ">
          {/* Heading */}
-      <div className="text-center max-w-7xl mx-auto">
+      <div className="text-center max-w-6xl mx-auto">
         <h2 className=" text-2xl md:text-3xl lg:text-4xl text-gray-800 font-semibold flex items-center justify-center gap-3">
           {data?.fields?.title || "Meet our stars"}{" "}
         </h2>
-        <p className=" mt-3 text-base md:text-lg text-gray-800 font-medium text-left sm:text-justify mx-auto px-1.5 sm:px-4">
+        <p className=" mt-3 text-base md:text-lg text-gray-800 text-left sm:text-center mx-auto px-1.5 sm:px-4">
           {data?.fields?.subtitle || "Our students who made us proud"}
         </p>
       </div>

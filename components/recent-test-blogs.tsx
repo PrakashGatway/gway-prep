@@ -42,7 +42,7 @@ function BlogCarousel({ blogs }: { blogs: Blog[] }) {
         {blogs.map((blog) => (
           <div key={blog._id || blog.slug} className="keen-slider__slide !h-auto py-4">
             <Link href={`/blog/${blog.slug}`} className="group flex h-full min-h-[340px] flex-col overflow-hidden rounded-2xl border border-[#F1DED5] bg-white transition hover:-translate-y-1 ">
-              <div className="relative h-44 overflow-hidden bg-[#FFF0E9]">
+              <div className="relative h-52 overflow-hidden bg-[#FFF0E9]">
                 {blog.image ? (
                   <img src={blog.image} alt={blog.imageAlt?.trim() || blog.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-102" />
                 ) : (

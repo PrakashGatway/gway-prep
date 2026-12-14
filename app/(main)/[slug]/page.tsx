@@ -599,6 +599,34 @@ export default async function PreparationPage({ params }: PageProps) {
 
   const Data = await getPages(300);
   const isPreparation = template === "preparation";
+  const mainExamSlugs = ["duolingo", "toefl", "ielts", "gmat", "gre", "pte", "sat"];
+  const explicitParent = String(pageData?.seoMeta?.duplicateOf || "")
+    .trim()
+    .replace(/^\/+|\/+$/g, "")
+    .toLowerCase();
+  const parentExamSlug = isPreparation
+    ? (mainExamSlugs.includes(explicitParent)
+        ? explicitParent
+        : mainExamSlugs.find((exam) => rowtext.startsWith(`${exam}-`)) || "")
+    : "";
+  const parentPage = parentExamSlug && parentExamSlug !== rowtext
+    ? await getPageInfo(parentExamSlug)
+    : null;
+  const parentSections = parentPage?.sections;
+  const preparationPageData = parentSections
+    ? {
+        ...pageData,
+        sections: {
+          ...pageData.sections,
+          ...(parentSections["ai-study-section"]?.fields
+            ? { "ai-study-section": parentSections["ai-study-section"] }
+            : {}),
+          ...(parentSections["official-questions-section"]?.fields
+            ? { "official-questions-section": parentSections["official-questions-section"] }
+            : {}),
+        },
+      }
+    : pageData;
   const isCalculator = template === "calculator";
   const isExamDetails = template === "examdetails";
 
@@ -876,7 +904,7 @@ export default async function PreparationPage({ params }: PageProps) {
         }}
       />
       {isPreparation ? (
-        <Gre pageInfo={pageData} slug={rowtext} />
+        <Gre pageInfo={preparationPageData} slug={rowtext} />
       ) : isCalculator ? (
         <ScoreCalculatorPage pageInfo={pageData} slug={rowtext} />
       ) : (
