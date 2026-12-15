@@ -101,7 +101,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${inter.className} font-normal bg-white text-gray-900 max-w-[1640px] mx-auto`}
+        className={`${inter.className} font-normal bg-white text-gray-900 max-w-[1920px] mx-auto`}
         suppressHydrationWarning
       >
 

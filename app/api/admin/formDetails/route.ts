@@ -14,8 +14,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ error: "Path is required" }, { status: 400 });
     }
 
-    const { fullName, email, phone, mobile, interest, city, ...remainingData } =
+    const { fullName, name, email, phone, mobile, interest, city, ...remainingData } =
       data || {};
+    const receivedAt = new Date();
 
     const contactNumber = phone || mobile;
     let countryCode: string | undefined;
@@ -40,10 +41,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const newForm = await FormDetails.create({
       path,
       data: { ...data, ...(countryCode && { countryCode }) },
+      createdAt: receivedAt,
     });
 
     const leadPayload = {
-      fullName,
+      fullName: fullName || name,
       email,
       phone: contactNumber,
       coursePreference: interest,
@@ -52,6 +54,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       website: "ooshasPrep",
       extraDetails: {
         ...remainingData,
+        referenceUrl: path,
+        receivedAt: receivedAt.toISOString(),
         ...(countryCode && { countryCode }),
       },
     };
