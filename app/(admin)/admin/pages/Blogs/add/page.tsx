@@ -898,7 +898,7 @@ const BlogFormContent = () => {
           const val = e.target.value;
           updateRootField(field.name, val);
           // Auto-generate slug if title changes and not editing
-          if (editSlug) {
+          if (field.name === "title" && !editSlug) {
             updateRootField("slug", slugify(val));
           }
         }}
