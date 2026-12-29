@@ -84,7 +84,7 @@ export function HomeStudent({ data, section }: { data: any; section?: any }) {
   );
 }
 
-function TestimonialCard({ student, onReadMore }: { student: any; onReadMore?: () => void }) {
+export function TestimonialCard({ student, onReadMore, showReadMore = false }: { student: any; onReadMore?: () => void; showReadMore?: boolean }) {
   const ratingValue = Number(student?.rating);
   const hasRating =
     student?.rating !== undefined &&
@@ -105,11 +105,11 @@ function TestimonialCard({ student, onReadMore }: { student: any; onReadMore?: (
     .join(" · ");
 
   const portrait = student?.image ? (
-    <div className="h-70 relative w-full overflow-hidden bg-[#e7e7e7] sm:h-70 ">
+    <div className="relative h-70 w-full shrink-0 overflow-hidden bg-[#e7e7e7]">
       <img
         src={student.image}
         alt={student?.imageAlt || student?.name || ""}
-        className="h-full w-full object-cover object-top-center"
+        className="absolute inset-0 h-full w-full object-cover object-top"
       />
       <div className="absolute bottom-0 left-0 right-0 h-10 flex items-center justify-center bg-black" >
 
@@ -132,7 +132,7 @@ function TestimonialCard({ student, onReadMore }: { student: any; onReadMore?: (
             dangerouslySetInnerHTML={{ __html: quote }}
           />
         )}
-          {student?.slug && onReadMore && (
+          {(student?.slug || showReadMore) && onReadMore && (
             <button type="button" onClick={onReadMore} className="mt-auto pt-3 text-left text-sm font-semibold underline underline-offset-4 hover:text-[#17243C]">
               Read more
             </button>

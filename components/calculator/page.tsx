@@ -36,6 +36,7 @@ import {
   getGMATPercentiles,
 } from "./gmat-score";
 import { calculateSATScore } from "./sat-score";
+import { calculateIeltsOverall } from "./ielts-score";
 import RecentTestBlogs from "@/components/recent-test-blogs";
 
 const ORANGE = "#ff7a2a";
@@ -305,9 +306,7 @@ function calculateIELTSScore(scores: IELTSScores): {
   total: number;
   percentages: Record<string, number>;
 } {
-  const total =
-    (scores.listening + scores.reading + scores.writing + scores.speaking) / 4;
-  const roundedTotal = Math.round(total * 2) / 2; // IELTS rounds .25 and .75 up.
+  const roundedTotal = calculateIeltsOverall([scores.listening, scores.reading, scores.writing, scores.speaking]);
   const percentages = {
     listening: Math.round((scores.listening / 9) * 100),
     reading: Math.round((scores.reading / 9) * 100),

@@ -370,7 +370,6 @@ export default function Allcourses() {
     reference: "",
     isPublished: true,
     publishedAt: "",
-    faqs: [{ question: "", answer: "" }],
   });
 
   const handleChange = (e) => {
@@ -384,29 +383,6 @@ export default function Allcourses() {
           : type === "file"
             ? files?.[0] || null
             : value,
-    }));
-  };
-
-  const handleFaqChange = (index, field, value) => {
-    setFormData((prev) => ({
-      ...prev,
-      faqs: prev.faqs.map((faq, i) =>
-        i === index ? { ...faq, [field]: value } : faq
-      ),
-    }));
-  };
-
-  const addFaq = () => {
-    setFormData((prev) => ({
-      ...prev,
-      faqs: [...prev.faqs, { question: "", answer: "" }],
-    }));
-  };
-
-  const removeFaq = (index) => {
-    setFormData((prev) => ({
-      ...prev,
-      faqs: prev.faqs.filter((_, i) => i !== index),
     }));
   };
 
@@ -433,7 +409,7 @@ export default function Allcourses() {
           SEO Settings
         </h2>
         <p className="mt-1 text-sm text-slate-500">
-          Manage page metadata, social previews and FAQs.
+          Manage page metadata and social previews.
         </p>
       </div>
 
@@ -619,93 +595,11 @@ export default function Allcourses() {
           </div>
         </section>
 
-        {/* FAQ Management */}
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-            <div>
-              <h3 className="text-sm font-semibold text-slate-900">
-                Frequently Asked Questions
-              </h3>
-              <p className="mt-1 text-xs text-slate-500">
-                Add questions and answers related to this page.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={addFaq}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#f36d45]/30 bg-orange-50 px-3.5 py-2 text-sm font-semibold text-[#e65d36] transition hover:bg-orange-100"
-            >
-              <span className="text-base">+</span>
-              Add FAQ
-            </button>
-          </div>
-
-          <div className="space-y-3">
-            {formData.faqs.map((faq, index) => (
-              <div
-                key={index}
-                className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5"
-              >
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-100 text-xs font-semibold text-[#e65d36]">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <h4 className="text-sm font-semibold text-slate-800">
-                      FAQ {index + 1}
-                    </h4>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => removeFaq(index)}
-                    disabled={formData.faqs.length === 1}
-                    aria-label={`Remove FAQ ${index + 1}`}
-                    className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30"
-                  >
-                    <X size={17} />
-                  </button>
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className={labelClass}>Question</label>
-                    <input
-                      value={faq.question}
-                      onChange={(e) =>
-                        handleFaqChange(index, "question", e.target.value)
-                      }
-                      className={inputClass}
-                      placeholder="Enter frequently asked question"
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>Answer</label>
-                    <textarea
-                      value={faq.answer}
-                      onChange={(e) =>
-                        handleFaqChange(index, "answer", e.target.value)
-                      }
-                      rows={3}
-                      className={inputClass}
-                      placeholder="Write a clear and helpful answer"
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
       </div>
 
       {/* Sticky Footer */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white px-5 py-4 sm:px-7">
-        <p className="text-xs text-slate-500">
-          {formData.faqs.length} FAQ
-          {formData.faqs.length === 1 ? "" : "s"} added
-        </p>
+        <span />
 
         <div className="flex items-center gap-3">
           <button

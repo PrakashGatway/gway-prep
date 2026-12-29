@@ -14,10 +14,13 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import { pageData } from "@/app/lib/pageData";
+import { legacyPteTimetableHtml, legacyPteScoresHtml } from "@/app/lib/pte-timetable";
+import { legacyGmatRequirementsHtml, legacyGmatVisaHtml } from "@/app/lib/gmat-table";
 import { getPageInfo, getStudent } from "@/app/services/api";
 import { slugify } from "@/app/lib/slug";
 import axiosInstance from "@/app/lib/axios";
 import { useRouter } from "next/navigation";
+import AdminCountryFlagSelect from "@/components/admin-country-flag-select";
 
 const CKEditorComponent = dynamic(() => import("./ckEditor"), {
   ssr: false,
@@ -184,6 +187,26 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
           Object.keys(res.sections).forEach((key) => {
             sectionValues[key] = res.sections[key].fields || {};
           });
+          const timetable = sectionValues["pte-timetable"];
+          if (timetable && !timetable.tableContent && Array.isArray(timetable.items)) {
+            sectionValues["pte-timetable"] = { ...timetable, tableContent: legacyPteTimetableHtml(timetable.items) };
+          }
+          const scores = sectionValues["pte-scores"];
+          if (scores && !scores.tableContent && Array.isArray(scores.items)) {
+            sectionValues["pte-scores"] = { ...scores, tableContent: legacyPteScoresHtml(scores.items) };
+          }
+          const requirements = sectionValues["gmat-requirements"];
+          if (requirements && !requirements.tableContent) {
+            sectionValues["gmat-requirements"] = { ...requirements, tableContent: legacyGmatRequirementsHtml(requirements) };
+          }
+          const format = sectionValues["gmat-format"];
+          if (format && !format.tableContent) {
+            sectionValues["gmat-format"] = { ...format, tableContent: legacyGmatRequirementsHtml(format) };
+          }
+          const visa = sectionValues["gmat-visa"];
+          if (visa && !visa.tableContent && Array.isArray(visa.items)) {
+            sectionValues["gmat-visa"] = { ...visa, tableContent: legacyGmatVisaHtml(visa.items) };
+          }
           setValues(sectionValues);
 
           if (Object.keys(res.sections).length > 0) {
@@ -540,6 +563,10 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
     const baseInputClasses =
       "w-full p-3 border rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all";
 
+    if (sectionName === "country-info" && field.name === "flag") {
+      return <AdminCountryFlagSelect value={String(value)} options={field.option || []} onChange={next => handleInputChange(sectionName, field.name, next)} />;
+    }
+
     switch (field.type) {
       case "text":
       case "number":
@@ -783,6 +810,7 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
       case "editor":
         return (
           <CKEditorComponent
+            containerClassName={["pte-timetable", "pte-scores", "gmat-requirements", "gmat-format", "gmat-visa", "gre-format"].includes(sectionName) ? "w-full max-w-none [&_.editor-container__editor]:w-full [&_.ck-editor]:w-full [&_.ck-editor__editable]:w-full" : undefined}
             value={value}
             onChange={(data: string) => {
               if (index !== undefined && parent) {
@@ -1275,10 +1303,18 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
 
     const isDynamicTemplate = Boolean(formData?.is_dynamic && formData?.slug_field);
     const isExamDetailsTemplate = formData?.name?.toLowerCase() === "examdetails";
+    const isCountryTemplate = formData?.name?.toLowerCase() === "country";
+    const countryInfo = values["country-info"] || {};
+    const countryExamSlug = slugify(countryInfo.exam === "Spoken English" ? "spoken-english" : countryInfo.exam || "");
+    const countrySlug = slugify(countryInfo.countrySlug || "");
+    if (isCountryTemplate && (!countryExamSlug || !countrySlug)) {
+      setError("Select an exam and enter a country URL slug.");
+      return;
+    }
     const parentExamSlug = isExamDetailsTemplate
       ? slugify(generalInfo.duplicateOf || "")
       : "";
-    const enteredSlug = slugify(generalInfo.slug || generalInfo.canonicalUrl || "");
+    const enteredSlug = isCountryTemplate ? `${countryExamSlug}-${countrySlug}` : slugify(generalInfo.slug || generalInfo.canonicalUrl || "");
     if (isDynamicTemplate && !enteredSlug) {
       setError("Please enter a page slug.");
       return;
@@ -1295,7 +1331,7 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
     const savedSlug = parentExamSlug
       ? `${parentExamSlug}-${childSlug}`
       : enteredSlug;
-    const canonicalPath = parentExamSlug
+    const canonicalPath = isCountryTemplate ? `${countryExamSlug}/${countrySlug}` : parentExamSlug
       ? `${parentExamSlug}/${childSlug}`
       : savedSlug;
 
@@ -1614,7 +1650,16 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
                   />
                 </div>
 
-                {slug === "new" || formData?.name?.toLowerCase() === "examdetails" ? (
+                {formData?.name?.toLowerCase() === "country" && (
+                  <div className="rounded-xl border border-orange-200 bg-orange-50 p-4">
+                    <p className="text-sm font-semibold text-slate-800">Country page URL</p>
+                    <p className="mt-1 break-all font-mono text-sm text-orange-700">
+                      /{slugify(values["country-info"]?.exam || "") || "course"}/{slugify(values["country-info"]?.countrySlug || "") || "country"}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-600">Select the course and enter the country URL slug in Country and Exam.</p>
+                  </div>
+                )}
+                {formData?.name?.toLowerCase() !== "country" && (slug === "new" || formData?.name?.toLowerCase() === "examdetails") ? (
                   <div>
                     <label className="block text-sm font-medium mb-2">
                       Page Slug
@@ -1871,12 +1916,37 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
             </div>
           ) : (
             <div className="space-y-3">
-              {formData?.sections?.map((section: any, idx: number) => {
+              {[...(formData?.sections || [])].sort((a: any, b: any) => {
+                if (formData?.name !== "Country") return 0;
+                const course = String(values["country-info"]?.exam || "").toUpperCase();
+                const order = course === "GRE"
+                  ? ["country-info","hero","highlights","gre-essentials","gre-paths","gre-benefits","gre-format","student-stories","gre-results","fee-enquiry","gre-plans","country-faq","gre-settings"]
+                  : course === "TOEFL"
+                  ? ["country-info","hero","toefl-metrics","toefl-requirements","toefl-skills","toefl-roadmap","toefl-dates","toefl-resources","student-stories","toefl-courses","toefl-reviews","toefl-countries","toefl-booking","country-faq"]
+                  : course === "GMAT"
+                  ? ["country-info","hero","gmat-metrics","gmat-requirements","gmat-mba","gmat-target","gmat-format","gmat-skills","gmat-visa","gmat-scholarships","gmat-timeline","student-stories","gmat-reviews","gmat-plans","country-faq","gmat-settings"]
+                  : course === "PTE"
+                  ? ["country-info", "hero", "highlights", "pte-settings", "pte-goals", "pte-scores", "pte-benefits", "pte-plans", "pte-timetable", "pte-steps", "student-stories", "pte-testimonials", "pte-compare", "pte-booking", "country-faq"]
+                  : course === "IELTS"
+                  ? ["country-info", "hero", "highlights", "ielts-why", "ielts-routes", "ielts-clb", "student-stories", "ielts-scorecards", "fee-enquiry", "country-faq"]
+                  : ["country-info", "hero", "highlights", "sat-intro", "study-plan", "diagnostic-cards", "student-results", "plans-preview", "parent-insights", "sat-country-links", "sat-free-materials", "student-stories", "sat-testimonials", "fee-enquiry", "country-faq"];
+                const position = (name: string) => order.includes(name) ? order.indexOf(name) : order.length;
+                return position(a.name) - position(b.name);
+              }).map((section: any, idx: number) => {
+                const course = String(values["country-info"]?.exam || "").toUpperCase();
+                if (formData?.name === "Country" && course === "TOEFL" && !["country-info","hero","toefl-metrics","toefl-requirements","toefl-skills","toefl-roadmap","toefl-dates","toefl-resources","student-stories","toefl-courses","toefl-reviews","toefl-countries","toefl-booking","country-faq"].includes(section.name)) return null;
+                if (formData?.name === "Country" && course === "GRE" && !["country-info","hero","highlights","gre-essentials","gre-paths","gre-benefits","gre-format","student-stories","gre-results","gre-plans","fee-enquiry","country-faq","gre-settings"].includes(section.name)) return null;
+                if (formData?.name === "Country" && course !== "GRE" && section.name.startsWith("gre-")) return null;
+                if (formData?.name === "Country" && course === "GMAT" && !["country-info","hero","gmat-metrics","gmat-requirements","gmat-mba","gmat-target","gmat-format","gmat-skills","gmat-visa","gmat-scholarships","gmat-timeline","student-stories","gmat-reviews","gmat-plans","country-faq","gmat-settings"].includes(section.name)) return null;
+                if (formData?.name === "Country" && course === "PTE" && !["country-info", "hero", "highlights", "pte-settings", "pte-goals", "pte-scores", "pte-benefits", "pte-plans", "pte-timetable", "pte-steps", "student-stories", "pte-testimonials", "pte-compare", "pte-booking", "country-faq"].includes(section.name)) return null;
+                if (formData?.name === "Country" &&
+                  ((section.courseOnly && !section.courseOnly.includes(course)) ||
+                   section.hideForCourses?.includes(course))) return null;
                 const fields = processSectionFields(section);
 
                 return (
                   <div
-                    key={idx}
+                    key={section.name}
                     className="rounded-xl border border-[#e0e4e9] bg-white"
                   >
                     <div
@@ -1920,6 +1990,9 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
                       <div className="border-t border-[#e7e9ed] p-4">
                         <div className="space-y-4">
                           {fields.map((field: any) => {
+                            if (formData?.name === "Country" && field.hideForCourses?.includes(course)) {
+                              return null;
+                            }
                             if (
                               field.showWhen &&
                               values[section.name]?.[field.showWhen.field] !==

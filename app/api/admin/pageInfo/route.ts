@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/app/lib/db";
 import PageData from "@/app/Model/PageData";
@@ -108,6 +109,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       sections,
       extraDetails,
     });
+    revalidateTag("public-pages", { expire: 0 });
 
     return NextResponse.json(
       { message: "Page created.", data: page },
@@ -123,3 +125,4 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     );
   }
 }
+

@@ -1,6 +1,7 @@
 // VideoTestimonialCard.tsx
 "use client";
 import Image from "next/image";
+import { StudentStoryCard, StoryPlayer } from "./country-student-stories";
 import {
   ChevronLeft,
   ChevronRight,
@@ -263,7 +264,7 @@ function VideoThumbnail({
 }
 
 export function VideoTestimonialCard({ heading, data }: any) {
-  const [activeVideo, setActiveVideo] = useState<string | null>(null);
+  const [activeStory, setActiveStory] = useState<any>(null);
 
   const videoItems =
     data?.data
@@ -276,18 +277,18 @@ export function VideoTestimonialCard({ heading, data }: any) {
       })) || [];
 
   const [sliderRef, slider] = useKeenSlider({
-    loop: true,
-    slides: { perView: 1, spacing: 16 },
+    loop: videoItems.length > 4,
+    slides: { perView: 1.3, spacing: 16 },
     breakpoints: {
-      "(min-width: 640px)": { slides: { perView: 2, spacing: 20 } },
-      "(min-width: 1024px)": { slides: { perView: 5, spacing: 20 } },
+      "(min-width: 640px)": { slides: { perView: 2.3, spacing: 20 } },
+      "(min-width: 1024px)": { slides: { perView: 4.8, spacing: 24 } },
     },
   });
 
   const currentSlide = slider?.current?.track?.details?.rel || 0;
 
   return (
-    <div className="max-w-7xl mb-6 mx-auto px-4 sm:px-6 lg:px-0">
+    <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 sm:pb-12 lg:px-0 lg:pb-16">
       {/* Heading - Updated to 5xl with responsive sizes */}
       <div className="relative mb-8 flex items-start justify-between gap-4 px-0 sm:mb-10 md:mb-12">
         <h2 className="text-left text-2xl md:text-3xl lg:text-4xl font-semibold">
@@ -327,73 +328,17 @@ export function VideoTestimonialCard({ heading, data }: any) {
       {/* Slider */}
       <div className="relative">
         <div ref={sliderRef} className="keen-slider">
-          {videoItems.map((item: any) => {
-            const isPlaying = activeVideo === item.video;
-
-            return (
-              <div
-                key={item._id}
-                className="keen-slider__slide flex justify-center"
-              >
-                <div className="w-full">
-                  {/* Video Area */}
-                  <div
-                    className={`relative mx-auto max-h-100 overflow-hidden rounded-3xl ${
-                      item.isShort ? "aspect-[9/16]" : "aspect-video"
-                    }`}
-                  >
-                    {isPlaying ? (
-                      item.isYoutube ? (
-                        <div className="relative w-full h-full">
-                          <YoutubeIframe
-                            videoId={item.youtubeId}
-                            isShort={item.isShort}
-                          />
-                          <button
-                            onClick={() => setActiveVideo(null)}
-                            className="absolute top-1.5 right-1.5 z-20 w-8 h-8 bg-black/20 hover:bg-black/90 text-white rounded-full flex items-center justify-center transition-colors"
-                            aria-label="Close video"
-                          >
-                            <X size={14} />
-                          </button>
-                        </div>
-                      ) : (
-                        <DirectVideoPlayer
-                          src={item.video}
-                          onClose={() => setActiveVideo(null)}
-                        />
-                      )
-                    ) : item.isYoutube ? (
-                      <YoutubeThumbnail
-                        videoId={item.youtubeId}
-                        onClick={() => setActiveVideo(item.video)}
-                        isShort={item.isShort}
-                      />
-                    ) : (
-                      <VideoThumbnail
-                        src={item.video}
-                        onClick={() => setActiveVideo(item.video)}
-                      />
-                    )}
-                  </div>
-
-                  {/* Info bar */}
-                  <div className="mt-1 flex items-center justify-center gap-2 px-3 py-2 sm:gap-3">
-                    <div className="min-w-0 ">
-                      <p className="text-sm font-extrabold text-gray-900 sm:text-lg">
-                        {item.name}{" "}
-                        <span className="rounded-md bg-[#FF6B35] px-2 py-0.5 text-sm font-bold text-white">
-                          {item.score}
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
+          {videoItems.map((item: any, index: number) => {
+            const story = {
+              name: item.name,
+              details: [item.course, item.score, item.university].filter(Boolean).join(" | "),
+              videoUrl: item.video,
+            };
+            return <StudentStoryCard key={item._id || index} story={story} onPlay={setActiveStory} hideDetails tall />;
           })}
         </div>
       </div>
+      {activeStory && <StoryPlayer story={activeStory} onClose={() => setActiveStory(null)} />}
     </div>
   );
 }

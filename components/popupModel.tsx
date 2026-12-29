@@ -23,6 +23,7 @@ interface PopupModalProps {
   setIsPopupOpen: (value: boolean) => void;
   onClose?: () => void;
   floatingInputs?: boolean;
+  courseTitle?: string;
 }
 
 export default function PopupModal({
@@ -30,6 +31,7 @@ export default function PopupModal({
   setIsPopupOpen,
   onClose,
   floatingInputs = true,
+  courseTitle,
 }: PopupModalProps) {
   const [formData, setFormData] = useState({
     fullName: "",
@@ -239,7 +241,9 @@ export default function PopupModal({
                   </div>
 
                   <FormSection
+                    key={courseTitle || "consultation"}
                     FORM_CONFIG={FORM_CONFIG}
+                    initialData={courseTitle ? { interest: courseTitle } : undefined}
                     onSubmitted={handleClose}
                     floatingInputs={floatingInputs}
                   />

@@ -474,7 +474,7 @@ export function Navbar({ Data }: NavbarProps) {
   return (
     <>
       <div className="relative z-[501] hidden bg-gradient-to-r from-[#D95734] via-[#F36D45] to-[#DD5935] text-white sm:block">
-        <div className="mx-auto flex min-h-9 max-w-7xl items-center justify-between gap-3 px-4 py-0.5 sm:px-6 xl:px-0">
+        <div className="mx-auto flex min-h-9 max-w-7xl items-center justify-between gap-3 px-4 py-0.5">
           <p className="min-w-0 text-sm font-medium">
             Prepare Smart. Achieve More.
           </p>
@@ -558,7 +558,7 @@ export function Navbar({ Data }: NavbarProps) {
         `}
       >
         <div
-          className={`mx-auto w-full max-w-7xl px-3 transition-all duration-300 md:px-0 ${scrolled ? "py-1.5" : "py-3"}`}
+          className={`mx-auto w-full max-w-7xl px-4 transition-all duration-300 ${scrolled ? "py-1.5" : "py-3"}`}
         >
           <div
             className="

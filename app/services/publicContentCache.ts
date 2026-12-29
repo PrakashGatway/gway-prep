@@ -16,8 +16,8 @@ const cachedPageInfo = unstable_cache(
     }).lean();
     return page ? JSON.parse(JSON.stringify(page)) : [];
   },
-  ["public-page-info-v1"],
-  { revalidate: 900 },
+  ["public-page-info-v10"],
+  { revalidate: 900, tags: ["public-pages"] },
 );
 
 const cachedPages = unstable_cache(
@@ -31,7 +31,7 @@ const cachedPages = unstable_cache(
     return JSON.parse(JSON.stringify(pages));
   },
   ["public-page-list-v1"],
-  { revalidate: 900 },
+  { revalidate: 900, tags: ["public-pages"] },
 );
 
 // Cache only public GET responses. Arguments form part of the cache key, so
@@ -55,7 +55,15 @@ export const cachedPortalApiResponse = unstable_cache(
 export async function getPageInfo(id: string) {
   if (!id || id === "undefined") return [];
   try {
-    return await cachedPageInfo(id);
+    const cached = await cachedPageInfo(id);
+    if (!Array.isArray(cached)) return cached;
+    // A page created after a cached miss must be available immediately.
+    await connectDB();
+    const page = await PageData.findOne({
+      "seoMeta.isPublished": true,
+      $or: [{ name: id.toLowerCase() }, { slug: id.toLowerCase() }],
+    }).lean();
+    return page ? JSON.parse(JSON.stringify(page)) : [];
   } catch (error) {
     console.error("Public page content fetch failed:", error);
     return [];
@@ -65,6 +73,35 @@ export async function getPageInfo(id: string) {
 export async function getPages(limit: string | number) {
   return cachedPages(Math.max(Number(limit) || 10, 1));
 }
+
+export const getSatCountryLinks = unstable_cache(async () => {
+  await connectDB();
+  const pages = await PageData.find({
+    "seoMeta.isPublished": true,
+    "sections.country-info.fields.exam": /^sat$/i,
+  }).select("sections.country-info.fields").lean();
+  return pages.map((page: any) => {
+    const info = page.sections?.["country-info"]?.fields || {};
+    return { country: String(info.country || ""), slug: String(info.countrySlug || ""), flag: String(info.flag || "") };
+  }).filter(item => item.country && /^[a-z0-9-]+$/i.test(item.slug))
+    .sort((a, b) => a.country.localeCompare(b.country));
+}, ["sat-country-links-v1"], { revalidate: 900, tags: ["public-pages"] });
+
+export const getToeflCountryLinks = unstable_cache(async () => {
+  await connectDB();
+  const pages = await PageData.find({
+    "seoMeta.isPublished": true,
+    "sections.country-info.fields.exam": /^toefl$/i,
+  }).select("sections.country-info.fields").lean();
+  const seen = new Set<string>();
+  return pages.flatMap((page: any) => {
+    const info = page.sections?.["country-info"]?.fields || {};
+    const slug = String(info.countrySlug || "").trim().toLowerCase();
+    if (!info.country || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || seen.has(slug)) return [];
+    seen.add(slug);
+    return [{ name: String(info.country), slug }];
+  }).sort((a, b) => a.name.localeCompare(b.name));
+}, ["toefl-country-links-v1"], { revalidate: 900, tags: ["public-pages"] });
 
 export async function getBlogCategory() {
   const response = await cachedSiteApiResponse("/admin/bloginfo");
@@ -127,6 +164,21 @@ export async function getHomeAchievers() {
   }
 }
 
+export async function getCourseAchievers(course: string) {
+  try {
+    await connectDB();
+    const escaped = course.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const students = await Student.find({
+      type: "image",
+      course: { $regex: "^\\s*" + escaped + "(?:\\s|$)", $options: "i" },
+    }).sort({ createdAt: -1 }).lean();
+    return { data: JSON.parse(JSON.stringify(students)) };
+  } catch (error) {
+    console.error("Course achievers fetch failed:", error);
+    return { data: [] };
+  }
+}
+
 export async function getVideoTestimonials() {
   try {
     await connectDB();
@@ -149,5 +201,30 @@ export const getStudentBySlug = unstable_cache(
     return student ? JSON.parse(JSON.stringify(student)) : null;
   },
   ["public-student-by-slug-v1"],
+  { revalidate: 900, tags: ["public-students"] },
+);
+
+
+
+// Country pages can use published student records even when they are not
+// featured in the homepage ticker. Keep the homepage selection unchanged.
+export const getCountryStudents = unstable_cache(
+  async (exam: string) => {
+    const key = String(exam || "").trim().toUpperCase();
+    if (!/^[A-Z0-9]+$/.test(key)) return { data: [] };
+    try {
+      await connectDB();
+      const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const students = await Student.find({
+      course: { $regex: "^\\s*" + escaped + "(?:\\s|$)", $options: "i" },
+        $or: [{ isNew: { $ne: true } }, { isNew: true, type: "image" }],
+      }).sort({ createdAt: -1 }).select("name course score university image imageAlt video type isNew message slug").lean();
+      return { data: JSON.parse(JSON.stringify(students)) };
+    } catch (error) {
+      console.error("Country student records could not be loaded:", error);
+      return { data: [] };
+    }
+  },
+  ["country-students-v1"],
   { revalidate: 900, tags: ["public-students"] },
 );

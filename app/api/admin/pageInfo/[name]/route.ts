@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/app/lib/db";
 import PageData from "@/app/Model/PageData";
@@ -149,6 +150,7 @@ export async function POST(
         duplicateOf: duplicateOf || sourcePage.slug,
       },
     });
+    revalidateTag("public-pages", { expire: 0 });
 
     return NextResponse.json(
       {
@@ -228,6 +230,7 @@ export async function PUT(
         runValidators: true,
       },
     ).lean();
+    revalidateTag("public-pages", { expire: 0 });
 
     return NextResponse.json(
       {
@@ -271,6 +274,7 @@ export async function DELETE(
     }
 
     await PageData.findByIdAndDelete(page._id);
+    revalidateTag("public-pages", { expire: 0 });
 
     return NextResponse.json(
       {
@@ -554,3 +558,4 @@ export async function DELETE(
 //     );
 //   }
 // }
+

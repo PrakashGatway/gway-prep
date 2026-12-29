@@ -31,6 +31,7 @@ import { useGlobal } from "@/hooks/AppStateContext";
 import Image from "next/image";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { useSearchParams } from "next/navigation";
+import { getPostLoginRedirect } from "@/app/lib/post-login-redirect";
 import type { CountryCode } from "libphonenumber-js/min";
 import CountryCodeSelect from "@/components/country-code-select";
 import { formatPhoneInput, parsePhoneForCountry } from "@/app/lib/phone";
@@ -101,20 +102,8 @@ function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
   const searchParams = useSearchParams();
   const ReferalFromUrl = searchParams.get("ref");
   const redirectUrl = searchParams.get("redirect");
-  const getPostLoginDestination = () => {
-    if (!redirectUrl) return "https://dashboard.ooshasprep.com/";
-
-    try {
-      const destination = new URL(redirectUrl);
-      if (destination.origin === "https://dashboard.ooshasprep.com") {
-        return destination.href;
-      }
-    } catch {
-      // Ignore invalid redirect URLs and use the dashboard home page.
-    }
-
-    return "https://dashboard.ooshasprep.com/";
-  };
+  const getPostLoginDestination = () =>
+    getPostLoginRedirect(redirectUrl, window.location.origin);
 
   const startGoogleSignIn = () => {
     const apiBase = (
@@ -881,21 +870,10 @@ export default function LoginPage() {
   useEffect(() => {
     if (!authChecked || !user || oauthProfileRequired) return;
 
-    let destination = "https://dashboard.ooshasprep.com/";
     const requestedRedirect = new URLSearchParams(window.location.search).get(
       "redirect",
     );
-    if (requestedRedirect) {
-      try {
-        const parsed = new URL(requestedRedirect);
-        if (parsed.origin === "https://dashboard.ooshasprep.com") {
-          destination = parsed.href;
-        }
-      } catch {
-        // Keep the default dashboard destination for malformed redirects.
-      }
-    }
-    window.location.replace(destination);
+    window.location.replace(getPostLoginRedirect(requestedRedirect, window.location.origin));
   }, [authChecked, user, oauthProfileRequired]);
 
   useEffect(() => {

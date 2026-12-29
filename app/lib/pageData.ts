@@ -1,4 +1,238 @@
+import { getCountries } from "libphonenumber-js/min";
+
+const countryFlagOptions = getCountries().map(code => {
+  const name = new Intl.DisplayNames(["en"], { type: "region" }).of(code) || code;
+  const flag = String.fromCodePoint(...code.split("").map(char => 127397 + char.charCodeAt(0)));
+  return { name, label: `${flag} ${name}` };
+}).sort((a, b) => a.name.localeCompare(b.name, "en")).map(item => item.label);
+
+const pteText = (name: string, label: string) => ({ name, label, type: "text" });
+const pteArea = (name: string, label: string) => ({ name, label, type: "textarea" });
+const pteList = (label: string, fields: object[]) => ({ name: "items", label, type: "repeater", fields });
+const pteSection = (name: string, label: string, fields: object[]) => ({ name, label, courseOnly: ["PTE"], fields });
+const toeflSection = (name: string, label: string, fields: object[]) => ({ name: "toefl-" + name, label, courseOnly: ["TOEFL"], fields });
+const toeflHeading = [pteText("title", "Heading"), pteArea("description", "Description")];
+const toeflSections = [
+  toeflSection("metrics", "TOEFL Key Metrics", [pteList("Metrics", [pteText("value", "Value"), pteText("title", "Label")])]),
+  toeflSection("requirements", "TOEFL University Requirements", [...toeflHeading, { name: "tableContent", label: "Requirements Table", type: "editor" }]),
+  toeflSection("skills", "TOEFL Academic Skills", [...toeflHeading, pteList("Skills", [pteText("title", "Skill"), pteArea("description", "Description"), pteText("label", "Badge")])]),
+  toeflSection("roadmap", "TOEFL Preparation Roadmap", [pteText("title", "Heading"), pteList("Steps", [pteText("title", "Title"), pteArea("description", "Description")])]),
+  toeflSection("dates", "TOEFL Dates and Timings", [...toeflHeading, { name: "tableContent", label: "Test Scheduling Table", type: "editor" }]),
+  toeflSection("resources", "TOEFL Free Guides", toeflHeading),
+  toeflSection("countries", "TOEFL Other Countries", toeflHeading),
+  toeflSection("reviews", "TOEFL Written Testimonials", [pteText("title", "Heading")]),
+  toeflSection("courses", "TOEFL Coaching Paths", toeflHeading),
+  toeflSection("booking", "TOEFL Enquiry", [...toeflHeading, pteText("buttonText", "Submit Button Text")]),
+];
+const pteSections = [
+  pteSection("pte-settings", "PTE Settings", [pteText("mockUrl", "Free Mock Test URL"), pteText("formTitle", "Enquiry Form Heading"), pteArea("formDescription", "Enquiry Form Description"), pteText("whatsappUrl", "WhatsApp URL"), pteText("email", "Contact Email")]),
+  pteSection("pte-goals", "PTE Visa Goals", [pteText("accentTitle", "Highlighted Heading"), pteText("title", "Heading"), pteArea("description", "Description"), pteList("Visa Goal Cards", [pteText("title", "Title"), pteArea("description", "Description")]), pteText("noteTitle", "Note Heading"), pteArea("note", "Note")]),
+  pteSection("pte-scores", "PTE Australian Score Table", [pteText("accentTitle", "Highlighted Heading"), pteText("title", "Heading"), pteArea("description", "Description"), { name: "tableContent", label: "Score Requirements Table", type: "editor" }, pteText("noteTitle", "Preparation Note Heading"), pteArea("note", "Preparation Note"), pteArea("disclaimer", "Disclaimer"), pteText("sourceUrl", "Official Source URL")]),
+  pteSection("pte-benefits", "PTE Coaching Benefits", [pteText("title", "Heading"), pteList("Benefits", [pteText("title", "Title"), pteArea("description", "Description")])]),
+  pteSection("pte-plans", "PTE Course Slider", [pteText("title", "Heading"), pteText("accentTitle", "Highlighted Heading Text"), pteArea("description", "Description")]),
+  pteSection("pte-timetable", "PTE Class Time Zones", [pteText("title", "Heading"), { name: "description", label: "Section Content", type: "editor" }, { name: "tableContent", label: "Class Schedule Table", type: "editor" }]),
+  pteSection("pte-steps", "PTE Preparation Steps", [pteText("title", "Heading"), pteList("Steps", [pteText("title", "Title"), pteArea("description", "Description")])]),
+  pteSection("pte-testimonials", "PTE Student Quotes", [pteText("title", "Heading"), pteList("Quotes", [pteText("name", "Student Name"), pteText("score", "PTE Score"), pteArea("quote", "Quote")])]),
+  pteSection("pte-compare", "PTE and IELTS Comparison", [pteText("eyebrow", "Section Label"), pteText("title", "Heading"), pteArea("description", "Description"), pteList("Comparison Cards", [pteText("title", "Title"), pteArea("points", "Points (one per line)")])]),
+  pteSection("pte-booking", "PTE Booking Form", [pteText("title", "Heading"), pteArea("description", "Description"), pteArea("points", "Benefits (one per line)")]),
+];
+
+const gmatSection = (name: string, label: string, fields: object[]) => ({ name: "gmat-" + name, label, courseOnly: ["GMAT"], fields });
+const gmatTable = (name: string, label: string) => gmatSection(name, label, [
+  pteText("title", "Heading"), pteArea("description", "Description"),
+  pteText("columns", "Column headings (separate with |)"),
+  pteList("Table rows", [pteText("a", "Column 1"), pteText("b", "Column 2"), pteText("c", "Column 3"), pteText("d", "Column 4"), pteText("e", "Column 5")])
+]);
+const gmatCards = (name: string, label: string) => gmatSection(name, label, [
+  pteText("title", "Heading"), pteArea("description", "Description"),
+  pteList("Cards", [pteText("title", "Title"), pteText("value", "Value or label"), pteText("label", "Badge"), pteArea("description", "Description"), pteText("url", "Link"), pteText("image", "Image URL")])
+]);
+const gmatSections = [
+  gmatCards("metrics", "GMAT Key Metrics"),
+  gmatSection("requirements", "Entry Requirements", [pteText("title", "Heading"), pteArea("description", "Description"), { name: "tableContent", label: "Entry Requirements Table", type: "editor" }]),
+  gmatSection("mba", "MBA Scores and Tuition Charts", [pteText("title", "Heading"), ...["scores", "tuition"].map(key => ({ name: key, label: key + " chart", type: "repeater", fields: [pteText("label", "School"), pteText("value", "Numeric value")] }))]),
+  gmatSection("target", "Percentile and Target Chart", [pteText("title", "Heading"), pteArea("description", "Description"), pteList("Score points", [pteText("score", "Score"), pteText("percentile", "Percentile")]), { name: "bands", label: "Target bands", type: "repeater", fields: [pteText("title", "Score"), pteText("label", "Level"), pteArea("description", "Description")] }]),
+  gmatSection("format", "Exam Format", [pteText("title", "Heading"), pteArea("description", "Description"), { name: "tableContent", label: "Exam Format Table", type: "editor" }]),
+  gmatCards("skills", "Exam Skills"),
+  gmatSection("visa", "Visa Costs", [pteText("title", "Heading"), pteArea("description", "Description"), { name: "tableContent", label: "Visa Costs Editor", type: "editor" }]),
+  gmatTable("scholarships", "Scholarships"),
+  gmatCards("timeline", "Offer Timeline"),
+  gmatSection("reviews", "Student Reviews", [
+    pteList("Review Cards", [pteText("title", "Student Name"), pteText("value", "Student Role"), pteText("image", "Avatar Image URL"), pteText("rating", "Rating (1-5, default 5)"), pteArea("description", "Review Quote")])
+  ]),
+  gmatCards("plans", "Coaching Plans"),
+  gmatSection("settings", "GMAT Settings", [pteText("mockUrl", "Mock test URL"), pteText("storyButtonUrl", "Story button URL")]),
+];
+
+const greSection = (name: string, label: string, fields: object[]) => ({ name: "gre-" + name, label, courseOnly: ["GRE"], fields });
+const greCards = (name: string, label: string) => greSection(name, label, [
+  pteText("title", "Heading"), pteArea("description", "Description"),
+  pteList("Cards", [pteText("title", "Title"), pteText("value", "Value or label"), pteArea("description", "Description"), pteText("url", "Link")])
+]);
+const greSections = [
+  greSection("essentials", "GRE Essentials", [
+    pteText("title", "Heading"), pteArea("description", "Description"),
+    pteList("Cards", [pteText("title", "Title"), pteText("value", "Value or label"), pteArea("description", "Description"), pteText("url", "Link")]),
+    pteText("primaryButtonText", "Primary Button Text"),
+    { name: "primaryButtonAction", label: "Primary Button Action", type: "select", option: ["Popup", "Custom URL"] },
+    { name: "primaryButtonUrl", label: "Primary Button URL", type: "text", showWhen: { field: "primaryButtonAction", equals: "Custom URL" } },
+    pteText("secondaryButtonText", "Secondary Button Text"),
+    { name: "secondaryButtonAction", label: "Secondary Button Action", type: "select", option: ["Popup", "Custom URL"] },
+    { name: "secondaryButtonUrl", label: "Secondary Button URL", type: "text", showWhen: { field: "secondaryButtonAction", equals: "Custom URL" } },
+  ]), greCards("paths", "Graduate Pathways"),
+  greCards("benefits", "Coaching Benefits"), greCards("planner", "Score Planner"),
+  greSection("format", "Exam Format", [pteText("title", "Heading"), pteArea("description", "Description"), { name: "tableContent", label: "Exam Format Table", type: "editor" }, pteText("noteTitle", "Preparation Note Heading"), pteArea("prepNote", "Preparation Note"), pteText("feeText", "Registration and fees"), pteText("sourceUrl", "Official ETS URL")]),
+  greSection("results", "Result Wall", [pteText("title", "Heading"), pteArea("description", "Description")]),
+  greSection("plans", "Coaching Plans", [pteText("title", "Heading"), pteArea("description", "Description")]),
+  greSection("settings", "GRE Settings", [pteText("storyButtonUrl", "Story button URL")])
+];
+
 export const pageData: any = {
+  country: {
+    name: "Country",
+    description: "Create a course coaching page for a country.",
+    require: true,
+    is_dynamic: true,
+    slug_field: "slug",
+    sections: [
+      { name: "country-info", label: "Country and Exam", fields: [
+        { name: "exam", label: "Course / Exam", type: "select", required: true, option: ["PTE", "IELTS", "SAT", "GMAT", "GRE", "Spoken English", "TOEFL", "Duolingo"] },
+        { name: "country", label: "Country Name", type: "text", required: true, placeholder: "United Arab Emirates" },
+        { name: "countrySlug", label: "Country URL Slug", type: "text", required: true, placeholder: "uae" },
+        { name: "flag", label: "Country Flag", type: "select", option: countryFlagOptions },
+      ] },
+      { name: "hero", label: "Hero Section", fields: [
+        { name: "title", label: "Hero Title", type: "text" },
+        { name: "subtitle", label: "Hero Subtitle", type: "text", hideForCourses: ["GRE", "TOEFL"] },
+        { name: "description", label: "Description", type: "textarea" },
+        { name: "buttonText", label: "First Button Text", type: "text" },
+        { name: "buttonAction", label: "First Button Action", type: "select", option: ["Popup", "Custom URL"] },
+        { name: "buttonUrl", label: "First Button URL", type: "text", placeholder: "https://example.com or /your-page", showWhen: { field: "buttonAction", equals: "Custom URL" } },
+        { name: "mockButtonText", label: "Third Button Text", type: "text", hideForCourses: ["PTE", "SAT", "GMAT", "SPOKEN ENGLISH", "DUOLINGO"] },
+        { name: "mockButtonAction", label: "Third Button Action", type: "select", option: ["Popup", "Custom URL"], hideForCourses: ["PTE", "SAT", "GMAT", "SPOKEN ENGLISH", "DUOLINGO"] },
+        { name: "mockButtonUrl", label: "Third Button URL", type: "text", placeholder: "/your-page or https://example.com", showWhen: { field: "mockButtonAction", equals: "Custom URL" }, hideForCourses: ["PTE", "SAT", "GMAT", "SPOKEN ENGLISH", "DUOLINGO"] },
+      ] },
+      { name: "highlights", label: "Hero Highlights Strip", fields: [
+        { name: "items", label: "Highlights", type: "repeater", fields: [
+          { name: "title", label: "Title", type: "text" },
+          { name: "description", label: "Description", type: "textarea" },
+        ] },
+      ] },
+      { name: "sat-testimonials", label: "SAT Written Testimonials", courseOnly: ["SAT"], fields: [
+        pteText("title", "Section Heading"),
+      ] },
+      { name: "sat-intro", label: "Why SAT Coaching", courseOnly: ["SAT"], fields: [
+        pteText("title", "Heading"), pteArea("description", "Description (separate paragraphs with a blank line)"),
+        pteText("audienceTitle", "Audience Heading"),
+        pteList("Who this course is for", [pteText("text", "Audience Item")]),
+      ] },
+      { name: "sat-country-links", label: "SAT Classes in Other Countries", courseOnly: ["SAT"], fields: [
+        pteText("accentTitle", "Highlighted Heading"),
+        pteText("title", "Heading"),
+        pteArea("description", "Description"),
+        pteArea("summary", "Country Summary"),
+        { name: "links", label: "Country Links (leave empty to use published SAT pages)", type: "repeater", fields: [
+          pteText("country", "Country Name"), pteText("slug", "Country URL Slug"), pteText("flag", "Flag (emoji or flag and country name)"),
+        ] },
+      ] },
+      { name: "sat-free-materials", label: "SAT Free Practice Materials", courseOnly: ["SAT"], fields: [
+        pteText("title", "Heading"), pteText("accentTitle", "Highlighted Heading"),
+        { name: "cards", label: "Material Cards (leave empty for defaults)", type: "repeater", fields: [
+          { name: "type", label: "Book Type", type: "select", option: ["practice", "syllabus"] },
+          pteText("label", "Button Text"), pteText("url", "Material URL"),
+        ] },
+      ] },
+      { name: "study-plan", label: "Study Plan Section", hideForCourses: ["IELTS"], fields: [
+        { name: "accentTitle", label: "Orange Heading Text", type: "text" },
+        { name: "title", label: "Heading", type: "text" },
+        { name: "description", label: "Description", type: "textarea" },
+        { name: "points", label: "Benefits", type: "repeater", fields: [{ name: "text", label: "Benefit", type: "text" }] },
+        { name: "buttonText", label: "Primary Button Text", type: "text" },
+        { name: "linkText", label: "Plans Button Text", type: "text" },
+        { name: "linkUrl", label: "Plans URL", type: "text" },
+      ] },
+      { name: "diagnostic-cards", label: "Diagnostic Benefits Grid", hideForCourses: ["IELTS"], fields: [
+        { name: "items", label: "Cards", type: "repeater", fields: [
+          { name: "title", label: "Card Title", type: "text" },
+          { name: "description", label: "Card Description", type: "textarea" },
+        ] },
+      ] },
+      { name: "student-results", label: "Student Results Slider", hideForCourses: ["IELTS"], fields: [
+        { name: "title", label: "Heading", type: "text" },
+        { name: "accentTitle", label: "Highlighted Heading Text", type: "text" },
+        { name: "description", label: "Description", type: "textarea" },
+      ] },
+      { name: "plans-preview", label: "Plans Preview Section", hideForCourses: ["IELTS"], fields: [
+        { name: "title", label: "Heading", type: "text" },
+        { name: "accentTitle", label: "Highlighted Heading Text", type: "text" },
+        { name: "description", label: "Description", type: "textarea" },
+      ] },
+      { name: "parent-insights", label: "Parent Insights Section", hideForCourses: ["IELTS"], fields: [
+        { name: "title", label: "Heading", type: "text" },
+        { name: "accentTitle", label: "Highlighted Heading Text", type: "text" },
+        { name: "description", label: "Description", type: "textarea" },
+        { name: "image", label: "Report Image", type: "file", accept: "image/*" },
+        { name: "backgroundColor", label: "Section Background", type: "color" },
+        { name: "cards", label: "Information Cards", type: "repeater", fields: [
+          { name: "title", label: "Card Title", type: "text" },
+          { name: "description", label: "Card Description", type: "textarea" },
+        ] },
+        { name: "primaryText", label: "Primary Button Text", type: "text" },
+        { name: "primaryUrl", label: "Primary Button URL", type: "text" },
+        { name: "secondaryText", label: "Secondary Button Text", type: "text" },
+        { name: "secondaryUrl", label: "Secondary Button URL", type: "text" },
+      ] },
+      { name: "student-stories", label: "Student Stories Slider", fields: [
+        { name: "title", label: "Section Heading", type: "text" },
+        { name: "accentTitle", label: "Highlighted Heading Text", type: "text" },
+        { name: "storyTitle", label: "Side Heading", type: "text" },
+        { name: "storyDescription", label: "Side Description", type: "textarea" },
+      ] },
+      { name: "fee-enquiry", label: "Fee Enquiry Section", fields: [
+        { name: "title", label: "Heading", type: "text" },
+        { name: "description", label: "Description", type: "textarea" },
+        { name: "buttonText", label: "Submit Button Text", type: "text" },
+      ] },
+      { name: "country-faq", label: "FAQ Section", fields: [
+        { name: "title", label: "Heading", type: "text" },
+        { name: "accentTitle", label: "Highlighted Heading Text", type: "text" },
+        { name: "items", label: "FAQs", type: "repeater", fields: [
+          { name: "question", label: "Question", type: "text" },
+          { name: "answer", label: "Answer", type: "textarea" },
+        ] },
+      ] },
+      { name: "ielts-why", label: "IELTS Coaching Benefits", courseOnly: ["IELTS"], fields: [
+        { name: "title", label: "Heading", type: "text" },
+        { name: "accentTitle", label: "Highlighted Heading Text", type: "text" },
+        { name: "titleAfter", label: "Heading Text After Highlight", type: "text" },
+        { name: "description", label: "Description", type: "textarea" },
+        { name: "items", label: "Benefit Cards", type: "repeater", fields: [
+          { name: "title", label: "Title", type: "text" },
+          { name: "description", label: "Description", type: "textarea" },
+        ] },
+      ] },
+      { name: "ielts-routes", label: "IELTS Pathways", courseOnly: ["IELTS"], fields: [
+        { name: "title", label: "Heading", type: "text" },
+        { name: "description", label: "Description", type: "textarea" },
+        { name: "note", label: "Note Below Cards", type: "textarea" },
+        { name: "items", label: "Pathway Cards", type: "repeater", fields: [
+          { name: "title", label: "Title", type: "text" },
+          { name: "label", label: "Level Label", type: "text" },
+          { name: "description", label: "Description", type: "textarea" },
+        ] },
+      ] },
+      { name: "ielts-clb", label: "IELTS Mock Test Link", courseOnly: ["IELTS"], fields: [
+        { name: "mockUrl", label: "Mock Test URL", type: "text" },
+      ] },
+      { name: "ielts-scorecards", label: "IELTS Score Cards", courseOnly: ["IELTS"], fields: [
+        { name: "title", label: "Heading", type: "text" },
+      ] },
+      ...pteSections,
+      ...toeflSections,
+      ...gmatSections,
+      ...greSections,
+    ],
+  },
   home: {
     name: "Home",
     require: true,

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" fill="none">
+  <rect x="10" y="25" width="440" height="275" rx="15" fill="#fff4eb"/>
+  <rect x="19" y="34" width="422" height="257" rx="9" fill="#fafafa"/>
+  <g font-family="Arial,sans-serif" fill="#20334e">
+    <text x="29" y="55" font-size="13" font-weight="bold">Test Result</text>
+    <text x="29" y="68" font-size="7">Review your performance and detailed answers</text>
+    <rect x="323" y="43" width="65" height="17" rx="5" fill="#f36b43"/>
+    <text x="331" y="54" font-size="7" fill="white">Take Another Test</text>
+    <rect x="28" y="80" width="267" height="113" rx="7" fill="white" stroke="#f5e4d9"/>
+    <text x="39" y="97" font-size="11" font-weight="bold">Skills Breakdown</text>
+    <g font-size="7">
+      <text x="39" y="115">Listening</text><text x="39" y="132">Reading</text>
+      <text x="39" y="149">Speaking</text><text x="39" y="166">Writing</text>
+    </g>
+    <rect x="83" y="108" width="160" height="8" rx="3" fill="#f36b43"/>
+    <rect x="83" y="125" width="140" height="8" rx="3" fill="#f8bf82"/>
+    <rect x="83" y="142" width="173" height="8" rx="3" fill="#f48c75"/>
+    <rect x="83" y="159" width="149" height="8" rx="3" fill="#efb3a4"/>
+    <rect x="305" y="80" width="126" height="113" rx="7" fill="white" stroke="#f5e4d9"/>
+    <text x="313" y="96" font-size="9" font-weight="bold">Contribution to Overall</text>
+    <path d="M367 140 367 109 A31 31 0 0 1 397 150Z" fill="#f36b43"/>
+    <path d="M367 140 397 150 A31 31 0 0 1 345 163Z" fill="#f8ad95"/>
+    <path d="M367 140 345 163 A31 31 0 0 1 367 109Z" fill="#f8c88f"/>
+    <rect x="28" y="202" width="166" height="80" rx="7" fill="white"/>
+    <text x="39" y="219" font-size="10" font-weight="bold">Performance Summary</text>
+    <circle cx="148" cy="250" r="20" stroke="#f3d8cc" stroke-width="5"/>
+    <path d="M148 230a20 20 0 1 1-19 27" stroke="#f36b43" stroke-width="5"/>
+    <text x="139" y="254" font-size="12" fill="#f36b43" font-weight="bold">65</text>
+    <rect x="205" y="184" width="345" height="183" rx="14" fill="#fff4eb"/>
+    <rect x="214" y="193" width="327" height="165" rx="9" fill="#fafafa"/>
+    <rect x="222" y="201" width="174" height="53" rx="8" fill="#f36b43"/>
+    <text x="231" y="220" font-size="12" font-weight="bold" fill="white">SAT Test Result Analysis</text>
+    <text x="231" y="236" font-size="7" fill="white">Review your performance and detailed answers</text>
+    <text x="407" y="216" font-size="9" font-weight="bold">Attempt Analysis</text>
+    <circle cx="472" cy="236" r="15" fill="#f36b43"/>
+    <path d="m472 236 14-7a15 15 0 0 1-20 20z" fill="#cb4035"/>
+    <rect x="222" y="263" width="311" height="86" rx="7" fill="#fff0e8"/>
+    <text x="233" y="280" font-size="8">SAT RESULT</text>
+    <text x="233" y="295" font-size="12" font-weight="bold">Total SAT Score</text>
+    <text x="233" y="319" font-size="20" font-weight="bold" fill="#f36b43">890</text>
+    <text x="233" y="338" font-size="8">Reading &amp; Writing</text>
+    <path d="M233 343h115" stroke="#f36b43" stroke-width="3"/>
+    <circle cx="504" cy="309" r="17" stroke="#f36b43" stroke-width="4"/>
+    <text x="495" y="313" font-size="10" font-weight="bold">56%</text>
+  </g>
+</svg>

@@ -3,7 +3,6 @@ import { connectDB } from "@/app/lib/db";
 import { getSession } from "@/app/lib/auth";
 import Event from "@/app/Model/Event";
 import { slugify } from "@/app/lib/slug";
-import { ensureStarterEvents } from "@/app/lib/event-seeds";
 
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -12,7 +11,6 @@ export async function GET(req: NextRequest) {
     const params = req.nextUrl.searchParams;
     const includeDrafts = params.get("includeDrafts") === "1";
     if (includeDrafts && !(await getSession())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    await ensureStarterEvents();
     const page = Math.max(1, Number(params.get("page")) || 1);
     const limit = Math.min(50, Math.max(1, Number(params.get("limit")) || 9));
     const search = (params.get("search") || "").trim();

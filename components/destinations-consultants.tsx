@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useGlobal } from "@/hooks/AppStateContext";
 
-export function Consultants({ data, finalCtaSection }: any) {
+export function Consultants({ data, finalCtaSection, countryLayout = false }: any) {
  
   
   if (!data || !data.fields) {
@@ -15,15 +15,15 @@ export function Consultants({ data, finalCtaSection }: any) {
 
   return (
     <section className="bg-gray-100">
-    <div className=" max-w-7xl mx-auto rounded-xl py-8 mb-8">
+    <div className={countryLayout ? "mx-auto mb-8 max-w-7xl rounded-xl px-4 lg:px-2 py-8" : "max-w-7xl mx-auto rounded-xl py-8 mb-8"}>
       <h2 className="text-center text-2xl md:text-3xl lg:text-4xl font-semibold mb-8">
-        {data.fields.title?.split("||")[0]}
+        {data.fields.title?.split("||")[0]?.trim()}{data.fields.title?.split("||")[1]?.trim() ? " " : ""}
         <span className="text-primary">
-          {data.fields.title?.split("||")[1]}
+          {data.fields.title?.split("||")[1]?.trim()}
         </span>
       </h2>
 
-     <div className="space-y-2 px-3 xl:px-0">
+     <div className={countryLayout ? "space-y-2" : "space-y-2 px-3 xl:px-0"}>
   {data.fields.items?.map((item: any, index: number) => (
     <details
       key={item.id || index}

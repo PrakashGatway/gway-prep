@@ -1,59 +1,65 @@
-import SATCourses from "@/components/sat-courses/courses";
+import CourseCatalog, { type CatalogCategory, type CatalogCourse } from "@/components/course-catalog";
 import { cachedPortalApiResponse } from "@/app/services/publicContentCache";
+import { redirect } from "next/navigation";
 
-export default async function CoursesPage({ searchParams }) {
-  let Courses = [];
-  let Category = [];
-  let AllCourses = [];
-  let isSat = null;
+type Query = Record<string, string | string[] | undefined>;
 
-  // Next.js 15/16: searchParams can be a Promise
-  const params = await searchParams;
-
-  const search = params?.search || "";
-  const sort = params?.sort || "";
-
+export default async function CoursesPage({ searchParams }: { searchParams: Promise<Query> }) {
+  const raw = await searchParams;
+  const keys = ["category", "search", "level", "mode", "language", "featured", "sort", "page"];
+  const filters: Record<string, string> = {};
+  for (const key of keys) {
+    const value = raw[key];
+    if (typeof value === "string" && value.trim()) filters[key] = value.trim();
+  }
+  const page = Math.max(1, Math.min(100000, parseInt(filters.page || "1", 10) || 1));
+  const limit = 12;
+  let categories: CatalogCategory[] = [];
+  let courses: CatalogCourse[] = [];
+  let total = 0;
+  let error = false;
   try {
-    // 1. Get categories
-    const [categoryRes, allCourseRes] = await Promise.all([
-      cachedPortalApiResponse("/categories"),
-      cachedPortalApiResponse("/courses", { limit: 20 }),
-    ]);
-    Category = categoryRes.data?.data || [];
-
-    // 2. Get all courses
-    AllCourses = allCourseRes.data?.data || [];
-
-    // 3. Find SAT category
-    isSat = Category.find(
-      (cat) => cat.name?.toLowerCase() === "sat"
-    );
-
-    console.log("SAT Category:", isSat);
-
-    // 4. Get SAT courses
-    if (isSat?._id) {
-      const courseRes = await cachedPortalApiResponse("/courses", {
-        category: isSat._id,
-        search,
-        sort,
-        limit: 20,
-      });
-
-      Courses = courseRes.data?.data || [];
+    // The category endpoint is paginated; load all pages for the filter.
+    const first = await cachedPortalApiResponse("/categories", { limit: 100, page: 1, isActive: "true" });
+    categories = first.data?.data || [];
+    const count = Number(first.data?.total || categories.length);
+    if (count > 100) {
+      const rest = await Promise.all(Array.from({ length: Math.ceil(count / 100) - 1 }, (_, i) =>
+        cachedPortalApiResponse("/categories", { limit: 100, page: i + 2, isActive: "true" })
+      ));
+      categories = categories.concat(rest.flatMap((result) => result.data?.data || []));
     }
   } catch (err) {
-    console.error("CoursesPage err:", err);
+    console.error("Course categories could not be loaded:", err);
+    error = true;
   }
 
-  console.log("Courses:", Courses);
-  console.log("All Courses:", AllCourses);
-
-  return (
-    <SATCourses
-      courses={Courses}
-      categories={isSat}
-      allCourses={AllCourses}
-    />
+  const resolveCategory = (value: string) => categories.find((cat) =>
+    cat._id === value || cat.slug?.toLowerCase() === value.toLowerCase()
   );
+  const firstCategory = categories.find(cat => !cat.parent);
+  if (!filters.category && firstCategory) {
+    const query = new URLSearchParams(filters);
+    query.set("category", firstCategory.slug || firstCategory._id);
+    redirect(`/courses?${query}`);
+  }
+  const category = filters.category ? resolveCategory(filters.category) : undefined;
+  const invalidCategory = Boolean(filters.category && !category);
+  if (!invalidCategory) {
+    const apiFilters: Record<string, string | number> = { page, limit };
+    for (const key of ["search", "level", "mode", "language", "featured", "sort"]) {
+      if (filters[key]) apiFilters[key] = filters[key];
+    }
+    if (category) apiFilters.category = category._id;
+    try {
+      const result = await cachedPortalApiResponse("/courses", apiFilters);
+      courses = result.data?.data || [];
+      total = Number(result.data?.total || 0);
+    } catch (err) {
+      console.error("Course catalog could not be loaded:", err);
+      error = true;
+    }
+  }
+  return <CourseCatalog key={JSON.stringify(filters)} categories={categories} courses={courses}
+    filters={filters} total={total} page={page} limit={limit} error={error} />;
 }

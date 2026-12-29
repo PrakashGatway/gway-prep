@@ -1,10 +1,11 @@
 "use client";
+import DOMPurify from "isomorphic-dompurify";
 
 import { useEffect, useState } from "react";
 import {
   Home,
   ChevronRight,
-  CalendarDays,
+  Radio,
   Clock3,
   Globe,
   BookOpen,
@@ -33,41 +34,69 @@ import axiosInstance, { ImageBaseUrl } from "@/services/axiosInstance";
 import { useGlobal } from "@/hooks/AppStateContext";
 import CurriculumLoginPopup from "./authCurriculam";
 import { useRouter } from "next/navigation";
+import PopupModal from "../popupModel";
+import Link from "next/link";
+import RelatedCourseSlider from "../related-course-slider";
+import type { CatalogCourse } from "../course-catalog";
 
 const faqs = [
-  [
-    "What does this course include?",
-    "The course includes live interactive classes, complete study materials, practice questions, full-length mock tests, doubt-clearing sessions and chat support.",
-  ],
-  [
-    "Is this course suitable for beginners?",
-    "Yes. The course starts with SAT fundamentals and gradually builds your skills and test-taking confidence.",
-  ],
-  [
-    "Is the course available online or offline?",
-    "The course is delivered online, so you can join classes and access learning resources from wherever you are.",
-  ],
-  [
-    "How long does it take to complete the course?",
-    "The course access period is 6 months, with a structured learning plan to help you stay on track.",
-  ],
-  [
-    "Do you provide study materials and practice tests?",
-    "Yes. You receive comprehensive study material, topic-wise practice and full-length mock tests.",
-  ],
-  [
-    "Will I get mock tests as part of the course?",
-    "Yes. Five full-length mock tests are included to help you practise under exam-like conditions.",
-  ],
-  [
-    "Do I get guidance from experienced instructors?",
-    "Yes. You get expert guidance during live classes and dedicated doubt-clearing sessions.",
-  ],
-  [
-    "How can I enroll in this course?",
-    "Use the Enroll Now button or contact our study-abroad experts for help choosing the right course.",
-  ],
-];
+                      {
+                        question: "What does this course include?",
+                        answer:
+                          "This course consists of lessons, guidance from experts, practice materials, test papers, and many more to help you prepare and gain confidence in this course.",
+                      },
+                      {
+                        question: "Is this course suitable for beginners?",
+                        answer:
+                          "Yes. This course is appropriate for both beginner level learners as well as those learners who wish to improve on their current knowledge base.",
+                      },
+                      {
+                        question: "Is the course available online or offline?",
+                        answer:
+                          "Depending on the program, courses can be found in online or offline modes. Ooshas Prep provides you with a variety of ways to prepare you for your desired academic field.",
+                      },
+                      {
+                        question:
+                          "How long does it take to complete the course?",
+                        answer:
+                          "It depends on the course, mode of learning, and the student preparedness. Check out the course to know more details about the duration.",
+                      },
+                      {
+                        question:
+                          "Do you provide study materials and practice tests?",
+                        answer:
+                          "Yes, course members are provided with study materials and practice sets that can help them prepare regularly to gain in-depth knowledge.",
+                      },
+                      {
+                        question:
+                          "Will I get mock tests as part of the course?",
+                        answer:
+                          "Depending on the course, mock tests may be available to students. This is to ensure that the students are prepared in accordance with the true examination pattern.",
+                      },
+                      {
+                        question:
+                          "Do I get guidance from experienced instructors?",
+                        answer:
+                          "Yes. Students will be provided with expert guidance and support throughout the course for concepts, preparation, practice, and other relevant content.",
+                      },
+                      {
+                        question:
+                          "Can this course help me improve my test score?",
+                        answer:
+                          "The course is intended to strengthen your concepts, test techniques, and provide you with regular practice. However, your marks also depend on your own preparation and practice.",
+                      },
+                      {
+                        question:
+                          "Can I get help if I have questions during the course?",
+                        answer:
+                          "Yes, you will get the necessary support and guidance if any queries arise regarding the course within the guidance time provided for your chosen package.",
+                      },
+                      {
+                        question: "How can I enroll in a course?",
+                        answer:
+                          "You can choose your favorite course and explore the complete detail about it. Then, you can go to the enrollment button to get started. You can also contact us before registration to know more about the course.",
+                      },
+                    ].map(({ question, answer }) => [question, answer]);
 
 const toneClass = [
   "bg-[#fff3ce] text-[#f36d45]",
@@ -76,7 +105,8 @@ const toneClass = [
   "bg-[#ffd9cc] text-[#ed5938]",
 ];
 
-export default function SATMasterclassPage({ CourseDetail }) {
+export default function SATMasterclassPage({ CourseDetail, relatedCourses = [] }: { CourseDetail: any; relatedCourses?: CatalogCourse[] }) {
+  const [enquiryOpen, setEnquiryOpen] = useState(false);
   const { user, userInfo } = useGlobal();
   const [openModule, setOpenModule] = useState(-1);
   const [openFaq, setOpenFaq] = useState(-1);
@@ -149,165 +179,61 @@ export default function SATMasterclassPage({ CourseDetail }) {
             </span>
           </nav>
 
-          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_350px] xl:grid-cols-[minmax(0,1.35fr)_350px]">
-            {/* Left Section */}
-            <section className="min-w-0">
-              <h1 className="mt-1 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-                {CourseDetail.title}
-              </h1>
-
-              <p className="mt-1 text-base leading-5 text-slate-600 line-clamp-4">
-                {CourseDetail.shortDescription}
-              </p>
-
-              <div className="grid grid-cols-[1fr_1fr] gap-4 bg-gray-200/50 rounded-2xl mt-6 p-4">
-                {/* Hero Image */}
-                <div className=" flex  w-full items-center justify-center overflow-hidden rounded-xl bg-white">
-                  <img
-                    src={`${ImageBaseUrl}/${CourseDetail.thumbnail.url}`}
-                    alt="SAT Masterclass course banner"
-                    className="h-full w-full object-cover object-contain"
-                  />
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="min-w-0">
+            <section className="space-y-4">
+              <div className="flex min-w-0 flex-col gap-4 md:flex-row md:items-center">
+                <div className="aspect-video w-full shrink-0 overflow-hidden rounded-2xl bg-[#fff0e8] md:w-[280px] xl:w-[320px]">
+                  <img src={CourseDetail.thumbnail?.url ? (CourseDetail.thumbnail.url.startsWith("http") ? CourseDetail.thumbnail.url : `${ImageBaseUrl}/${CourseDetail.thumbnail.url}`) : "/image/logo.png"}
+                    onError={e => { if (!e.currentTarget.src.endsWith("/image/logo.png")) e.currentTarget.src = "/image/logo.png"; }}
+                    alt={CourseDetail.title} className="h-full w-full object-contain" />
                 </div>
-
-                {/* Course Details */}
-                <div className="my-4 grid grid-cols-2 gap-x-3 gap-y-3 p-5">
-                  {/* Start Date */}
-                  <div className="flex min-w-0 items-center gap-2 rounded-2xl bg-white px-4">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#fff0e9] text-[#f36d45]">
-                      <CalendarDays size={20} />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-base font-bold">Start Date</p>
-                      <p className="text-xs leading-4 text-slate-500">
-                        {new Date(
-                          CourseDetail?.schedule?.startDate,
-                        ).toLocaleDateString("en-US", {
-                          day: "2-digit",
-                          month: "numeric",
-                          year: "numeric",
-                        })}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Duration */}
-                  <div className="flex min-w-0 items-center gap-2 rounded-2xl bg-white px-4">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#fff0e9] text-[#f36d45]">
-                      <Clock3 size={20} />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-base font-bold">Level</p>
-                      <p className="text-xs leading-4 text-slate-500">
-                        {CourseDetail?.level}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Language */}
-                  <div className="flex min-w-0 items-center gap-2 rounded-2xl bg-white px-4">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#fff0e9] text-[#f36d45]">
-                      <Globe size={20} />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-base font-bold">Language</p>
-                      <p className="text-xs leading-4 text-slate-500">
-                        {CourseDetail?.language}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Access */}
-                  <div className="flex min-w-0 items-center gap-2 rounded-2xl bg-white px-4">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#fff0e9] text-[#f36d45]">
-                      <BookOpen size={20} />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-base font-bold">Access</p>
-                      <p className="text-xs leading-4 text-slate-500">
-                        24 Months
-                      </p>
-                    </div>
+                <div className="min-w-0 space-y-2">
+                  {CourseDetail.categoryInfo?.name && <p className="text-sm font-semibold text-[#f36d45]">{CourseDetail.categoryInfo.name}</p>}
+                  <h1 className="break-words text-2xl font-bold leading-tight text-gray-800 sm:text-3xl">{CourseDetail.title}</h1>
+                  {CourseDetail.shortDescription && <p className="text-sm font-medium leading-relaxed text-gray-600 sm:text-base">{CourseDetail.shortDescription}</p>}
+                  <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                    <button type="button" onClick={() => setEnquiryOpen(true)}
+                      className="group relative flex cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-lg bg-[#F36C45] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300">
+                      <span className="absolute inset-0 bg-gradient-to-r from-[#e05a34] to-[#ff8a65] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                      <span className="relative flex items-center gap-1.5">
+                        Inquiry
+                      </span>
+                    </button>
+                    <Link href={`https://dashboard.ooshasprep.com/course/${encodeURIComponent(CourseDetail.slug)}`}
+                      className="group relative flex items-center justify-center gap-2.5 overflow-hidden rounded-lg bg-[#525252] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300">
+                      <span className="absolute inset-0 bg-gradient-to-r from-[#e05a34] to-[#ff8a65] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                      <span className="relative flex items-center gap-1.5">
+                        Enroll Now
+                      </span>
+                    </Link>
                   </div>
                 </div>
-
-                {/* Smaller Hero Image */}
               </div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {[
+                  { label: "Level", value: CourseDetail.level || "—" },
+                  { label: "Mode", value: CourseDetail.mode || "—" },
+                  { label: "Language", value: CourseDetail.language || "—" },
+                  { label: "Validity", value: CourseDetail.validityDays > 0 ? Math.round(CourseDetail.validityDays * 12 / 365 * 10) / 10 + " months" : "—" },
+                ].map(({ label, value }, index) => <div key={label} className={`rounded-xl border border-gray-200 p-3 text-center ${index % 2 ? "bg-[#fdf0ec]" : "bg-[#fff7dd]"}`}>
+                  <p className="text-sm font-semibold text-gray-800 sm:text-base">{label}</p>
+                  <p className="mt-1 break-words text-xs capitalize text-gray-600 sm:text-sm">{value}</p>
+                </div>)}
+              </div>
+
             </section>
 
-            {/* Right Enrollment Card */}
-            <aside className="flex h-full flex-col rounded-2xl bg-white p-3 shadow-[0_4px_22px_rgba(16,29,66,0.09)]">
-              {/* Course Preview */}
-
-              <div className="w-full overflow-hidden rounded-lg">
-                {embedUrl ? (
-                  <iframe
-                    src={embedUrl}
-                    title="SAT Masterclass course preview"
-                    className="block aspect-video w-full border-0"
-                    allow="autoplay; fullscreen; picture-in-picture"
-                    allowFullScreen
-                  />
-                ) : (
-                  <img
-                    src="/sat-assets/sat-preview.jpg"
-                    alt="SAT Masterclass course preview"
-                    className="block aspect-video w-full object-cover"
-                  />
-                )}
-              </div>
-
-              <div className="mt-4">
-                {/* Course Benefits */}
-                <ul className="mb-3 space-y-2 text-base text-slate-600">
-                  {[
-                    "59 Live Interactive Sessions",
-                    "Complete Study Material",
-                    "5 Full-Length Mock Tests",
-                  ].map((item) => (
-                    <li key={item} className="flex items-center gap-2">
-                      <span className="grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full bg-[#ff653b] text-white">
-                        <Check size={10} strokeWidth={3} />
-                      </span>
-
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Bottom Actions */}
-              <div className="mt-">
-                <button
-                  type="button"
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#ff6035] px-3 py-2.5 text-base font-bold text-white transition hover:bg-[#e94e28]"
-                >
-                  Enroll Now
-                  <ArrowRight size={15} />
-                </button>
-
-                <div className="mt-2 flex items-center justify-center gap-2 rounded-lg bg-[#fff1ca] px-2 py-2 text-[11px] font-medium text-[#f36d45]">
-                  <Clock3 size={15} />
-                  Limited Time Offer
-                </div>
-              </div>
-            </aside>
-          </div>
-
           {/* Overview */}
-          <section className="relative mt-5 overflow-hidden rounded-xl bg-[#fff0e8]">
-            <div className="relative z-10 max-w-[72%] p-5 sm:max-w-[70%] sm:p-6">
+          <section className="mt-5 rounded-xl bg-[#fff0e8] p-5 sm:p-6">
+            <div>
               <h2 className="text-lg font-extrabold">Course Overview</h2>
               <span className="mt-1 block h-[3px] w-9 bg-[#f36d45]" />
-              <p className="mt-3 text-base leading-[1.65] text-slate-700 sm:text-base line-clamp-4">
-                {CourseDetail.description}
-              </p>
+              <div
+                className="mt-3 break-words whitespace-pre-line text-base leading-[1.75] text-slate-700 [&_a]:text-[#c64d2c] [&_a]:underline [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-bold [&_h3]:mt-3 [&_h3]:font-bold [&_li]:ml-5 [&_li]:list-disc [&_ol]:my-3 [&_ol_li]:list-decimal [&_p]:my-2 [&_ul]:my-3"
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(CourseDetail.description || "") }}
+              />
             </div>
-            <img
-              src="/sat-assets/course-overview-illustration.png"
-              alt="Student learning illustration"
-              className="absolute bottom-0 right-0 h-full w- object-cover object-left"
-            />
           </section>
 
           {/* What you'll learn */}
@@ -341,31 +267,12 @@ export default function SATMasterclassPage({ CourseDetail }) {
           <section className="mt-4">
             <SectionHeading>Course Highlights</SectionHeading>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
-              {CourseDetail?.features?.map((item, i) => {
-                const Icon = objectiveIcons[i % objectiveIcons.length];
-
-                return (
-                  <article
-                    key={i}
-                    className="flex items-center gap-3 rounded-xl border border-[#f7e8df] bg-white p-3 transition-shadow duration-300 hover:shadow-md"
-                  >
-                    <span
-                      className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${
-                        toneClass[i % toneClass.length]
-                      }`}
-                    >
-                      <Icon size={25} fill="currentColor" fillOpacity={0.12} />
-                    </span>
-
-                    <div className="min-w-0">
-                      <h3 className="text-base font-extrabold text-slate-800">
-                        {item}
-                      </h3>
-                    </div>
-                  </article>
-                );
-              })}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {CourseDetail?.features?.map((item, i) => (
+                <article key={i} className="rounded-xl border border-[#f7e8df] bg-white px-4 py-3 transition-shadow duration-300 hover:shadow-md">
+                  <h3 className="text-base font-extrabold text-slate-800">{item}</h3>
+                </article>
+              ))}
             </div>
           </section>
 
@@ -375,7 +282,7 @@ export default function SATMasterclassPage({ CourseDetail }) {
               <SectionHeading>Requirements</SectionHeading>
               <div className="rounded-xl bg-[#fff7e4] p-4">
                 <ul className="space-y-2.5 text-base text-slate-600">
-                  {CourseDetail.requirements.map((t) => (
+                  {(CourseDetail.requirements || []).map((t) => (
                     <li key={t} className="flex items-center gap-3">
                       <CheckCircle />
                       {t}
@@ -388,7 +295,7 @@ export default function SATMasterclassPage({ CourseDetail }) {
               <SectionHeading>Who This Course Is For</SectionHeading>
               <div className="rounded-xl bg-[#fff0ef] p-4">
                 <ul className="space-y-2 text-base text-slate-600">
-                  {CourseDetail.targetAudience.map((t, i) => (
+                  {(CourseDetail.targetAudience || []).map((t, i) => (
                     <li key={t} className="flex items-start gap-3">
                       <UserRound
                         size={17}
@@ -419,14 +326,7 @@ export default function SATMasterclassPage({ CourseDetail }) {
                 {curriculam?.slice(0, 8).map((module, i) => (
                   <div key={module.title} className="relative">
                     <span
-                      className={`absolute -left-5 top-1/2 z-10 grid h-[30px] w-[30px] -translate-y-1/2 place-items-center rounded-full text-base font-bold ${
-                        [
-                          "bg-[#ff825d] text-white",
-                          "bg-[#ffedb9] text-[#4a351d]",
-                          "bg-[#ffd7c9] text-[#c23e24]",
-                          "bg-[#ffd8d6] text-[#512e2c]",
-                        ][i % 4]
-                      }`}
+                      className="absolute -left-5 top-1/2 z-10 grid h-[30px] w-[30px] -translate-y-1/2 place-items-center rounded-full bg-[#f36d45] text-base font-bold text-white"
                     >
                       {i + 1}
                     </span>
@@ -441,7 +341,6 @@ export default function SATMasterclassPage({ CourseDetail }) {
                       </span>
 
                       <span className="flex shrink-0 items-center gap-3 text-[10px] text-slate-500">
-                        <span>{module.items.length} Topics</span>
                         <ChevronRight
                           size={15}
                           className={`transition-transform `}
@@ -481,32 +380,27 @@ export default function SATMasterclassPage({ CourseDetail }) {
           </section>
 
           {/* Contact CTA */}
-          <section className="relative mt-5 flex min-h-[125px] items-center overflow-hidden rounded-xl bg-[#fff2d2] px-5 py-5 sm:px-7">
-            <img
-              src="/sat-assets/course-help-illustration.webp"
-              alt="Course advisor ready to help"
-              className="absolute bottom-0 left-0 hidden h-full w-[190px] object-cover object-top sm:block"
-            />
-            <div className="relative z-10 ml-0 sm:ml-[190px]">
-              <h2 className="text-lg font-extrabold sm:text-lg">
-                Need Help Choosing the Right Course?
-              </h2>
-              <p className="mt-1 max-w-2xl text-base leading-4 text-slate-600">
-                Our study abroad experts are here to help you select the best
-                course, explain fees, guide admissions, and answer any questions
-                before you enroll.
-              </p>
+          <section className="mt-8 overflow-hidden rounded-2xl border border-[#f3d6c5] bg-gradient-to-r from-[#fff0e8] to-[#fff8ed] p-5 sm:p-6">
+            <div className="flex flex-col items-start gap-5 md:flex-row md:items-center">
+              <img src="/sat-assets/course-help-illustration.webp" alt="" aria-hidden="true"
+                className="hidden h-24 w-28 shrink-0 rounded-xl object-cover md:block" />
+              <div className="min-w-0 flex-1">
+                <h2 className="text-xl font-bold leading-tight tracking-tight text-[#17243a] sm:text-2xl">
+                  Need Help Choosing the Right Course?
+                </h2>
+                <p className="mt-2 max-w-2xl text-base leading-[1.7] text-slate-600">
+                  Our study abroad experts are here to help you select the best course, explain fees,
+                  guide admissions, and answer any questions before you enroll.
+                </p>
+              </div>
+              <button type="button" onClick={() => setEnquiryOpen(true)}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#f36d45] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#df5933] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f36d45]">
+                Talk to Our Experts <ArrowRight size={16} />
+              </button>
             </div>
-            <button className="relative z-10 mt-4 flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#ff6035] px-4 py-3 text-base font-bold text-white hover:bg-[#e94e28] sm:ml-auto sm:mt-0">
-              Talk to Our Experts <ArrowRight size={14} />
-            </button>
           </section>
-        </div>
-
-        {/* FAQ */}
-      </main>
-
-      <section className="mt-5 bg-[#F3F4F6] py-4">
+          {/* Course FAQs */}
+      <section className="mt-5 rounded-2xl bg-[#F3F4F6] p-4">
         <div className="max-w-7xl mx-auto">
           <SectionHeading>Frequently Asked Questions</SectionHeading>
           <div className="space-y-1">
@@ -520,8 +414,8 @@ export default function SATMasterclassPage({ CourseDetail }) {
                   className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-base text-slate-600 hover:bg-[#fffaf7]"
                 >
                   <span>{q}</span>
-                  <span className="grid h-[28px] w-[22px] shrink-0 place-items-center rounded-full bg-[#fff0d0] text-[#f36d45]">
-                    {openFaq === i ? <Minus size={12} /> : <Plus size={12} />}
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#fff0d0] p-2 text-[#f36d45]">
+                    {openFaq === i ? <Minus size={16} /> : <Plus size={16} />}
                   </span>
                 </button>
                 {openFaq === i && (
@@ -534,13 +428,57 @@ export default function SATMasterclassPage({ CourseDetail }) {
           </div>
         </div>
       </section>
+          </div>
+          <aside className="min-w-0 self-start lg:sticky lg:top-24">
+            <div className="w-full overflow-hidden rounded-2xl bg-gradient-to-b from-[#686868]/0 via-[#686868]/60 to-[#686868] p-[1.3px] shadow-xl">
+              <div className="relative overflow-hidden rounded-2xl bg-white p-2">
+                <div aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-1/2 w-full bg-gradient-to-b from-[#adadac] to-[#adadac]/0" />
+                <div className="relative aspect-video overflow-hidden rounded-t-lg bg-[#fff0e8]">
+                  {embedUrl ? (
+                    <iframe src={embedUrl} title={`${CourseDetail.title} preview`}
+                      className="block h-full w-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />
+                  ) : (
+                    <img src={CourseDetail.thumbnail?.url
+                      ? (CourseDetail.thumbnail.url.startsWith("http") ? CourseDetail.thumbnail.url : `${ImageBaseUrl}/${CourseDetail.thumbnail.url}`)
+                      : "/image/logo.png"}
+                      onError={e => { if (!e.currentTarget.src.endsWith("/image/logo.png")) e.currentTarget.src = "/image/logo.png"; }}
+                      alt={CourseDetail.title} className="h-full w-full bg-white object-contain" />
+                  )}
+                </div>
+                <div className="relative min-w-0 space-y-2 px-2 py-2">
+                  <h2 className="text-lg font-semibold text-gray-800">
+                    <span className="text-[#f26738]">{CourseDetail.title.split(" ")[0]}</span>{" "}
+                    {CourseDetail.title.split(" ").slice(1).join(" ")}
+                  </h2>
+                  <div className="mt-2 space-y-2 text-sm text-gray-600">
+                    {CourseDetail.mode && <p className="flex items-center gap-3 capitalize"><Radio size={20} className="text-[#ff6736]" />{CourseDetail.mode}</p>}
+                    {CourseDetail.level && <p className="flex items-center gap-3 capitalize"><Target size={20} className="text-[#ff6736]" />{CourseDetail.level}</p>}
+                  </div>
+                  <div className="flex justify-end"><button type="button" onClick={() => setEnquiryOpen(true)}
+                    className="rounded-2xl border border-[#ff6736] px-5 py-2 text-sm font-medium text-[#ff6736] transition-colors hover:bg-[#ff6736] hover:text-white">
+                    Book Now
+                  </button></div>
+                  <div className="flex items-center gap-2 rounded-full bg-[#ffe8d5] p-2 text-xs font-medium text-[#4f4f4f]">
+                    <span className="rounded-full bg-[#ff7048] px-2 py-1 font-semibold text-white">Ooshas Prep</span>
+                    Course enquiry
+                  </div>
+                </div>
+              </div>
+            </div>
+          </aside>
+          </div>
+          <RelatedCourseSlider courses={relatedCourses} categoryName={CourseDetail.categoryInfo?.name} />
+        </div>
+      </main>
+      <PopupModal isPopupOpen={enquiryOpen} setIsPopupOpen={setEnquiryOpen} courseTitle={CourseDetail.title} />
+
     </>
   );
 }
 
 function SectionHeading({ children }) {
   return (
-    <h2 className="my-6 border-l-[3px] border-[#f36d45] pl-3 text-2xl font-extrabold leading-5">
+    <h2 className="my-6 text-2xl font-extrabold leading-tight">
       {children}
     </h2>
   );

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240">
+  <rect width="480" height="240" fill="#fff0f1"/>
+  <path d="M0 0h130Q80 45 0 62zM480 240H330q75-58 150-72z" fill="#f6cbd1"/>
+  <circle cx="420" cy="40" r="45" fill="#f8dce0"/>
+  <g font-family="Arial,sans-serif" text-anchor="middle">
+    <text x="205" y="103" font-size="74" font-weight="900" fill="#c80027">IELTS</text>
+    <text x="205" y="130" font-size="15" font-weight="bold" fill="#292934">International English Language</text>
+    <text x="205" y="151" font-size="16" font-weight="bold" fill="#c80027">Testing System</text>
+  </g>
+  <path d="M115 168q93 8 180-3" fill="none" stroke="#e65c65" stroke-width="3"/>
+</svg>

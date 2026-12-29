@@ -27,13 +27,16 @@ type BlogCard = {
   createdAt?: string;
 };
 
-export default function RecentBlogsSlider({ blog }) {
+export default function RecentBlogsSlider({ category, countryLayout = false, heading }: { category?: string; countryLayout?: boolean; heading?: string } = {}) {
   const [blogs, setBlogs] = useState<BlogCard[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/admin/blogs?page=1&limit=6", {
+    const params = new URLSearchParams({ page: "1", limit: "6" });
+    if (category?.trim()) params.set("category", category.trim());
+    setLoading(true);
+    fetch(`/api/admin/blogs?${params}`, {
       signal: controller.signal,
     })
       .then(async (response) => {
@@ -53,24 +56,24 @@ export default function RecentBlogsSlider({ blog }) {
       })
       .finally(() => setLoading(false));
     return () => controller.abort();
-  }, []);
+  }, [category]);
 
   return (
-    <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12 xl:px-1">
+    <section className={countryLayout ? "mx-auto max-w-7xl px-4 lg:px-2 py-10 sm:py-12" : "mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12 xl:px-1"}>
       <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
         <div>
           <p className="text-sm font-bold uppercase tracking-[.17em] text-[#F36D45]">
-            {blogs.title || "Fresh from the blog"}
+            Fresh from the blog
           </p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-            {blogs.subtitle || "Keep your preparation moving"}
+            {heading || "Keep your preparation moving"}
           </h2>
         </div>
         <Link
-          href={blogs.buttonUrl || "/blog"}
+          href="/blog"
           className="hidden items-center gap-2 text-sm font-bold text-[#D95C39] sm:inline-flex"
         >
-          {blogs.buttonText || "All articles"} <ArrowRight size={16} />
+          All articles <ArrowRight size={16} />
         </Link>
       </div>
       {loading ? (
@@ -129,7 +132,7 @@ export default function RecentBlogsSlider({ blog }) {
                         </div>
                       )}
                     </div>
-                    <span className="absolute left-4 top-4 max-w-[calc(100%-2rem)] rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#9B5137]">
+                    <span className="absolute right-0 top-0 max-w-[85%] rounded-bl-2xl bg-[#F36D45] px-4 py-2 text-xs font-bold text-white shadow-sm">
                       {categories.join(" · ") || "Study tips"}
                     </span>
                   </div>

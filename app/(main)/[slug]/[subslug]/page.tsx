@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ExamDetails from "@/components/examDetails";
 import { cachedSiteApiResponse } from "@/app/services/publicContentCache";
-import { getPageInfo, getPages } from "@/app/services/publicContentCache";
+import { getPageInfo, getPages, getCountryStudents } from "@/app/services/publicContentCache";
 import { slugify } from "@/app/lib/slug";
+import CourseCountryPage from "@/components/course-country-page";
 
 interface ExamSubpageProps {
   params: Promise<{ slug: string; subslug: string }>;
@@ -16,6 +17,11 @@ const getStorageSlug = (parentSlug: string, subSlug: string) =>
 
 const getNestedCanonical = (parentSlug: string, subSlug: string) =>
   `${SITE_URL}/${parentSlug}/${subSlug}`;
+
+async function getSavedCountryPage(parent: string, child: string) {
+  const page = await getPageInfo(getStorageSlug(parent, child)).catch(() => null);
+  return page && !Array.isArray(page) && String(page.seoMeta?.template || page.template || "").toLowerCase() === "country" ? page : null;
+}
 
 async function getExamSubpage(parentSlug: string, subSlug: string) {
   const parent = slugify(parentSlug);
@@ -62,7 +68,7 @@ export async function generateMetadata({
   const { slug, subslug } = await params;
   const parent = slugify(slug);
   const child = slugify(subslug);
-  const page = await getExamSubpage(parent, child);
+  const page = await getSavedCountryPage(parent, child) || await getExamSubpage(parent, child);
   const seo = page?.seoMeta || {};
   const title =
     seo.title?.trim() ||
@@ -94,6 +100,8 @@ export default async function ExamSubpage({ params }: ExamSubpageProps) {
   const { slug, subslug } = await params;
   const parent = slugify(slug);
   const child = slugify(subslug);
+  const countryData = await getSavedCountryPage(parent, child);
+  if (countryData) return <CourseCountryPage page={countryData} achievers={await getCountryStudents(String(countryData.sections?.["country-info"]?.fields?.exam || parent))} />;
   const pageData = await getExamSubpage(parent, child);
   if (!pageData) notFound();
 

@@ -74,20 +74,24 @@ interface FormConfig {
 
 interface RegistrationSectionProps {
   FORM_CONFIG: FormConfig;
+  initialData?: FormData;
   onSubmitted?: (response: any) => void;
   shadowless?: boolean;
   fullWidthButton?: boolean;
   mutedIcons?: boolean;
   floatingInputs?: boolean;
+  submitColor?: string;
 }
 
 export default function FormSection({
   FORM_CONFIG,
+  initialData,
   onSubmitted,
   shadowless = false,
   fullWidthButton = false,
   mutedIcons = false,
   floatingInputs = false,
+  submitColor,
 }: RegistrationSectionProps) {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
@@ -108,7 +112,7 @@ export default function FormSection({
     }
   });
 
-  const [formData, setFormData] = useState<FormData>(initialFormData);
+  const [formData, setFormData] = useState<FormData>({ ...initialFormData, ...initialData });
 
   const primaryColor = "#f26e46";
 
@@ -1244,7 +1248,7 @@ export default function FormSection({
             onClick={buttonConfig.action}
             className={`px-8 py-3 text-sm font-bold rounded-lg text-white transition-all ${shadowless ? "shadow-none hover:shadow-none" : "shadow-lg hover:shadow-xl"} flex items-center justify-center gap-2 cursor-pointer disabled:cursor-wait disabled:opacity-75 ${fullWidthButton ? "w-full" : ""}`}
             style={{
-              background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor})`,
+              background: `linear-gradient(135deg, ${submitColor || primaryColor}, ${submitColor || primaryColor})`,
             }}
           >
             {isLoading ? (

@@ -11,7 +11,6 @@ import {
   UsersRound,
 } from "lucide-react";
 import { connectDB } from "@/app/lib/db";
-import { ensureStarterEvents } from "@/app/lib/event-seeds";
 import Event from "@/app/Model/Event";
 import RecentBlogsSlider from "./recent-blogs-slider";
 import EventEnquiryForm from "./enquiry-form";
@@ -28,7 +27,6 @@ const PAGE_SIZE = 9;
 
 const loadEventListing = unstable_cache(
   async (filters: { search: string; category: string; mode: string; type: string; time: string }, requestedPage: number) => {
-    await ensureStarterEvents();
     const query: Record<string, any> = { isPublished: true };
     if (filters.category) query.category = filters.category;
     if (filters.mode) query.mode = filters.mode;

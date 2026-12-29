@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock3, MapPin, MonitorPlay, Sparkles, UsersRound } from "lucide-react";
 import { connectDB } from "@/app/lib/db";
 import Event from "@/app/Model/Event";
-import { ensureStarterEvents } from "@/app/lib/event-seeds";
 import { unstable_cache } from "next/cache";
 import EventEnquiryForm from "../enquiry-form";
 import EventFaqs from "../../case-study/faqs";
@@ -20,7 +19,7 @@ type EventDetailProps = { params: Promise<{ slug: string }> };
 
 const getCachedEvent = unstable_cache(
   async (slug: string) => {
-    await ensureStarterEvents();
+    await connectDB();
     const event = await Event.findOne({ slug, isPublished: true }).lean();
     return event ? JSON.parse(JSON.stringify(event)) : null;
   },
