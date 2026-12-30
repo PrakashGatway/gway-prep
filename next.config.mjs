@@ -1,6 +1,20 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   serverExternalPackages: ["geoip-lite"],
+  async redirects() {
+    return [
+      {
+        source: "/pte-coaching-in-australia",
+        destination: "/pte/australia",
+        permanent: true,
+      },
+      {
+        source: "/ielts-coaching-in-canada",
+        destination: "/ielts/canada",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
