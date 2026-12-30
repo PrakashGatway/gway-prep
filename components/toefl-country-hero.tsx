@@ -37,7 +37,11 @@ export default function ToeflCountryHero({ country, flag, content = {} }: {
       <div>
         <span className="mb-4 inline-flex rounded-full border border-[#cdd5df] bg-white/60 px-3 py-1.5 text-sm font-semibold text-[#49348a]">{country} study abroad</span>
         <h1 className="text-3xl font-extrabold leading-[1.15] tracking-[-0.035em] text-[#202e3b] sm:text-4xl lg:text-[44px] xl:text-[52px]">
-          {countryIndex >= 0 ? <>{title.slice(0, countryIndex)}
+          {title.includes("{flag}") ? <>
+            {title.slice(0, title.indexOf("{flag}"))}
+            {flagCode.length === 2 && <span className={`fi fi-${flagCode} inline-block text-[0.8em] align-middle`} role="img" aria-label={`${country} flag`}/>}
+            {title.slice(title.indexOf("{flag}") + "{flag}".length)}
+          </> : countryIndex >= 0 ? <>{title.slice(0, countryIndex)}
             {flagCode.length === 2 && <><span className={`fi fi-${flagCode} inline-block text-[0.8em]`} role="img" aria-label={`${country} flag`}/> <br/></>}
             <span className="text-[#6040a0]">{title.slice(countryIndex, countryIndex + country.length + (title.slice(countryIndex + country.length).startsWith(" University") ? 11 : 0))}</span>{title.slice(countryIndex + country.length + (title.slice(countryIndex + country.length).startsWith(" University") ? 11 : 0))}
           </> : <>{title} {flagCode.length === 2 && <span className={`fi fi-${flagCode} inline-block text-[0.8em]`} role="img" aria-label={`${country} flag`}/>}</>}
