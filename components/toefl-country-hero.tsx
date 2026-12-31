@@ -32,7 +32,7 @@ export default function ToeflCountryHero({ country, flag, content = {} }: {
     ],
     submit: { label: "Send Message", variant: "primary", size: "large", position: "bottom", onSuccess: { message: "Thank you! Our team will get back to you shortly.", redirect: "/thank-you" } },
   };
-  return <section className="bg-[linear-gradient(115deg,#e9e8ef,#e5def1)] py-10 sm:py-14 lg:py-20">
+  return <section className="bg-[linear-gradient(115deg,#e9e8ef,#e5def1)] py-6 sm:py-8">
     <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-4 lg:grid-cols-[1.6fr_0.9fr] lg:gap-12 lg:px-2">
       <div>
         <span className="mb-4 inline-flex rounded-full border border-[#cdd5df] bg-white/60 px-3 py-1.5 text-sm font-semibold text-[#49348a]">{country} study abroad</span>
@@ -55,7 +55,7 @@ export default function ToeflCountryHero({ country, flag, content = {} }: {
           <button type="button" onClick={() => action(content.mockButtonAction || "Custom URL", content.mockButtonUrl || "https://dashboard.ooshasprep.com/practice-tests")} className="rounded-lg border border-[#90a5b3] px-5 py-3 font-bold text-[#49348a]">{content.mockButtonText || "Try Free Practice"}</button>
         </div>
       </div>
-      <div id="course-inquiry" className="scroll-mt-24 border border-[#bdc8d1] bg-[#fafbfc] p-5 sm:p-6">
+      <div id="course-inquiry" className="scroll-mt-24 border border-[#bdc8d1] bg-white p-5 sm:p-6">
         <h2 className="text-xl font-bold text-[#202e3b] sm:text-2xl">Plan your next score milestone</h2>
         <p className="mt-1 text-sm leading-6 text-[#40546d]">Share your details to request a TOEFL demo and batch information.</p>
         <div className="mt-3"><FormSection FORM_CONFIG={config} shadowless fullWidthButton mutedIcons floatingInputs submitColor="#6040a0"/></div>

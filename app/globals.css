@@ -350,8 +350,8 @@ nav a {
 }
 
 /* Keep public-site actions consistent with the home hero's rounded-lg buttons. */
-html:not([data-user-authenticated="true"]) button:not([class*="rounded-full"][class*="h-"][class*="w-"]),
-html:not([data-user-authenticated="true"]) a[class*="rounded-"][class*="px-"]:not([class*="rounded-full"][class*="h-"][class*="w-"]),
+html:not([data-user-authenticated="true"]) button:not([data-card-surface]):not([data-dialog-control]):not([class*="rounded-full"][class*="h-"][class*="w-"]),
+html:not([data-user-authenticated="true"]) a[class*="rounded-"][class*="px-"]:not([data-dialog-control]):not([class*="rounded-full"][class*="h-"][class*="w-"]),
 html:not([data-user-authenticated="true"]) input[type="button"],
 html:not([data-user-authenticated="true"]) input[type="submit"] {
   border-radius: 0.5rem !important;
@@ -548,3 +548,6 @@ html.website-scrollbar-hidden body::-webkit-scrollbar {
   width: 0;
   height: 0;
 }
+
+/* Test card surfaces use the joined, square-top footer from the portal. */
+button[data-card-surface="action"] { font-weight: 600; }

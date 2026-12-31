@@ -74,6 +74,22 @@ export async function getPages(limit: string | number) {
   return cachedPages(Math.max(Number(limit) || 10, 1));
 }
 
+export const getNavbarCountryLinks = unstable_cache(async () => {
+  await connectDB();
+  const pages = await PageData.find({
+    "seoMeta.isPublished": true,
+    "sections.country-info.fields.exam": { $exists: true },
+  }).select("sections.country-info.fields seoMeta.canonicalUrl").lean();
+  return pages.flatMap((page: any) => {
+    const info = page.sections?.["country-info"]?.fields || {};
+    const exam = String(info.exam || "").trim().toLowerCase().replace(/\s+/g, "-");
+    const country = String(info.country || "").trim();
+    const slug = String(info.countrySlug || "").trim().toLowerCase();
+    if (!exam || !country || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return [];
+    return [{ exam, country, slug: `${exam}/${slug}`, flag: String(info.flag || "") }];
+  }).sort((a: any, b: any) => a.country.localeCompare(b.country));
+}, ["navbar-country-links-v1"], { revalidate: 900, tags: ["public-pages"] });
+
 export const getSatCountryLinks = unstable_cache(async () => {
   await connectDB();
   const pages = await PageData.find({

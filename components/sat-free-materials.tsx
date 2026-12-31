@@ -1,4 +1,4 @@
-const BOOK_CSS = `
+export const BOOK_CSS = `
 /* one timing for everything that moves */
 .satb-row { --t: 1.4s; --ease: cubic-bezier(.45,.05,.25,1); --bw: min(58vw, 220px); display: grid; grid-template-columns: 1fr; gap: 40px 24px; }
 @media (min-width: 640px) { .satb-row { --bw: min(21vw, 200px); grid-template-columns: 1fr 1fr; } }
@@ -149,15 +149,20 @@ function Page({ head, items }: { head: string; items: string[][] }) {
   );
 }
 
-function Book({ type }: { type: keyof typeof BOOKS }) {
-  const book = BOOKS[type];
+type BookContent = {
+  name: string; title: string[]; note: string;
+  left: { head: string; items: string[][] };
+  right: { head: string; items: string[][] };
+};
+
+export function ReferenceBook({ book, exam }: { book: BookContent; exam: string }) {
   return (
     <div className="satb-slot" tabIndex={0} role="group" aria-label={book.name}>
       <div className="satb-book">
         <div className="satb-back" />
         <div className="satb-fore" />
         <div className="satb-spine">
-          <span>SAT</span> {book.title.join(" ")}
+          <span>{exam}</span> {book.title.join(" ")}
         </div>
         <div className="satb-page">
           <Page {...book.right} />
@@ -165,7 +170,7 @@ function Book({ type }: { type: keyof typeof BOOKS }) {
         <div className="satb-cover">
           <div className="satb-front">
             <p className="satb-title">
-              <span>SAT</span>
+              <span>{exam}</span>
               <br />
               {book.title[0]}
               <br />
@@ -180,6 +185,10 @@ function Book({ type }: { type: keyof typeof BOOKS }) {
       </div>
     </div>
   );
+}
+
+function Book({ type }: { type: keyof typeof BOOKS }) {
+  return <ReferenceBook book={BOOKS[type]} exam="SAT" />;
 }
 
 export default function SatFreeMaterials({ content }: { content?: any }) {

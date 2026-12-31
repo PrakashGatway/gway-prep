@@ -29,6 +29,8 @@ import {
   TrendingUp,
   Award,
   LockKeyhole,
+  ChevronDown,
+  Layers3,
 } from "lucide-react";
 import axiosInstance, { ImageBaseUrl } from "@/services/axiosInstance";
 import { useGlobal } from "@/hooks/AppStateContext";
@@ -105,30 +107,48 @@ const toneClass = [
   "bg-[#ffd9cc] text-[#ed5938]",
 ];
 
+type CurriculumItem = { _id: string; title: string; type?: string; duration?: string; isLocked?: boolean };
+type CurriculumSection = { _id: string; title: string; items?: CurriculumItem[] };
+
 export default function SATMasterclassPage({ CourseDetail, relatedCourses = [] }: { CourseDetail: any; relatedCourses?: CatalogCourse[] }) {
   const [enquiryOpen, setEnquiryOpen] = useState(false);
-  const { user, userInfo } = useGlobal();
+  const { user, userInfo, authChecked } = useGlobal();
   const [openModule, setOpenModule] = useState(-1);
   const [openFaq, setOpenFaq] = useState(-1);
   const [showLogin, setShowLogin] = useState(false);
-  const [curriculam, setCurriculum] = useState([]);
+  const [curriculam, setCurriculum] = useState<CurriculumSection[]>([]);
+  const [curriculumStatus, setCurriculumStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [curriculumRetry, setCurriculumRetry] = useState(0);
 
   const videoUrl = CourseDetail?.preview?.url;
 
   useEffect(() => {
+    if (!user || !CourseDetail?._id) {
+      setCurriculum([]);
+      setCurriculumStatus("idle");
+      setOpenModule(-1);
+      return;
+    }
+    let active = true;
     const FetchCurriculam = async () => {
+      setCurriculumStatus("loading");
       try {
         const res = await axiosInstance.get(
           `/courses/curriculum/${CourseDetail._id}`,
         );
-        setCurriculum(res.data.curriculum || []);
+        if (!active) return;
+        setCurriculum(Array.isArray(res.data.curriculum) ? res.data.curriculum : []);
+        setCurriculumStatus("ready");
       } catch (err) {
+        if (!active) return;
         console.error("Failed to load curriculum:", err);
         setCurriculum([]);
+        setCurriculumStatus("error");
       }
     };
     FetchCurriculam();
-  }, []);
+    return () => { active = false; };
+  }, [user, CourseDetail?._id, curriculumRetry]);
 
   let embedUrl = "";
 
@@ -154,9 +174,6 @@ export default function SATMasterclassPage({ CourseDetail, relatedCourses = [] }
   const objectiveIcons = [Target, BookOpen, TrendingUp, Award];
 
   const route = useRouter();
-
-  console.log(CourseDetail);
-  console.log(curriculam);
 
   return (
     <>
@@ -311,72 +328,102 @@ export default function SATMasterclassPage({ CourseDetail, relatedCourses = [] }
           </section>
 
           {/* Curriculum */}
-          <section className="my-5">
-            <SectionHeading>Course Curriculum</SectionHeading>
+          <section className="my-7" aria-labelledby="course-curriculum-heading">
+            <h2 id="course-curriculum-heading" className="mb-2 text-2xl font-extrabold leading-tight text-[#17243a]">
+              Course Curriculum
+            </h2>
+            <p className="mb-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+              Explore the course sections and the lessons included in each one.
+            </p>
 
-            <div className="relative">
-              {/* Curriculum content */}
-              <div
-                className={`relative space-y-1.5 pl-5 before:absolute before:bottom-3 before:left-[15px] before:top-3 before:w-px before:bg-[#ffd7c8] ${
-                  !user
-                    ? "pointer-events-none select-none overflow-hidden blur-[5px]"
-                    : ""
-                }`}
-              >
-                {curriculam?.slice(0, 8).map((module, i) => (
-                  <div key={module.title} className="relative">
-                    <span
-                      className="absolute -left-5 top-1/2 z-10 grid h-[30px] w-[30px] -translate-y-1/2 place-items-center rounded-full bg-[#f36d45] text-base font-bold text-white"
-                    >
-                      {i + 1}
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={() => setOpenModule(openModule === i ? -1 : i)}
-                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-[#f8e8df] bg-white px-4 py-3 pl-6 text-left hover:bg-[#fffaf7]"
-                    >
-                      <span className="text-[11px] font-bold sm:text-base">
-                        {module.title}
-                      </span>
-
-                      <span className="flex shrink-0 items-center gap-3 text-[10px] text-slate-500">
-                        <ChevronRight
-                          size={15}
-                          className={`transition-transform `}
-                        />
-                      </span>
-                    </button>
-                  </div>
-                ))}
+            {!authChecked ? (
+              <div className="rounded-2xl border border-[#f1dfd4] bg-white p-5 text-sm text-slate-600" role="status">
+                Checking your access…
               </div>
-
-              {/* Login overlay */}
-              {!user && (
-                <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-white/40 p-4">
-                  <div className="w-full max-w-sm rounded-2xl  p-6 text-center ">
-                    <h3 className="text-xl font-extrabold text-slate-900">
-                      Unlock Full Curriculum
-                    </h3>
-
-                    <button
-                      type="button"
-                      onClick={() => setShowLogin(true)}
-                      className="mt-3 w-full rounded-xl bg-[#f36d45] px-5 py-3 text-base font-bold text-white transition hover:bg-[#e85d36]"
-                    >
-                      View Full Curriculum
-                    </button>
+            ) : !user ? (
+              <div className="relative overflow-hidden rounded-2xl border border-[#f2d5c4] bg-gradient-to-r from-[#fff1e7] to-[#fffaf5] p-5 sm:p-6">
+                <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-16 h-44 w-44 rounded-full border-[18px] border-[#f9e4d5]/60" />
+                <div className="relative flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#f36d45] text-white shadow-sm">
+                    <LockKeyhole size={23} strokeWidth={2} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-lg font-bold leading-tight text-[#17243a] sm:text-xl">Unlock Full Curriculum</h3>
+                    <p className="mt-1 max-w-xl text-sm leading-relaxed text-slate-600">
+                      Sign in to explore the course sections and lesson details.
+                    </p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowLogin(true)}
+                    className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#f36d45] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#df5933] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f36d45] sm:w-auto"
+                  >
+                    View Full Curriculum <ArrowRight size={16} />
+                  </button>
                 </div>
-              )}
-              {showLogin && (
-                <CurriculumLoginPopup
-                  onClose={() => setShowLogin(false)}
-                  onAuthenticated={userInfo}
-                  // onSuccess={() => setIsLoggedIn(true)}
-                />
-              )}
-            </div>
+              </div>
+            ) : curriculumStatus === "error" ? (
+              <div className="rounded-2xl border border-[#f1dfd4] bg-white p-5 text-sm text-slate-600" role="alert">
+                Could not load the curriculum.{" "}
+                <button type="button" onClick={() => setCurriculumRetry(n => n + 1)} className="font-semibold text-[#d95430] underline">
+                  Try again
+                </button>
+              </div>
+            ) : curriculumStatus !== "ready" ? (
+              <div className="rounded-2xl border border-[#f1dfd4] bg-white p-5 text-sm text-slate-600" role="status">
+                Loading curriculum…
+              </div>
+            ) : curriculam.length === 0 ? (
+              <div className="rounded-2xl border border-[#f1dfd4] bg-white p-5 text-sm text-slate-600">
+                Curriculum details will be available here when added.
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {curriculam.map((module, i) => {
+                  const expanded = openModule === i;
+                  const items = Array.isArray(module.items) ? module.items : [];
+                  return (
+                    <div key={module._id || i} className="overflow-hidden rounded-xl border border-[#f0dfd4] bg-white">
+                      <button
+                        type="button"
+                        aria-expanded={expanded}
+                        aria-controls={`curriculum-section-${i}`}
+                        onClick={() => setOpenModule(expanded ? -1 : i)}
+                        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[#fff8f3] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#f36d45] sm:px-5"
+                      >
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#fff0e7] text-[#dc5e38]">
+                          <Layers3 size={19} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-base font-semibold text-[#17243a]">{module.title}</span>
+                          <span className="mt-0.5 block text-xs font-medium text-slate-500">Section {i + 1}</span>
+                        </span>
+                        <ChevronDown size={19} className={`shrink-0 text-[#e46740] transition-transform ${expanded ? "rotate-180" : ""}`} />
+                      </button>
+                      {expanded && (
+                        <div id={`curriculum-section-${i}`} className="border-t border-[#f3e5dc] bg-[#fffbf8] px-4 py-2 sm:px-5">
+                          {items.length ? items.map((item, index) => (
+                            <div key={item._id || index} className="flex items-center gap-3 border-b border-[#f3e5dc] py-3 last:border-0">
+                              <FileText size={16} className="shrink-0 text-[#dc5e38]" />
+                              <span className="min-w-0 flex-1 text-sm font-medium text-slate-700">{item.title}</span>
+                              {item.duration && <span className="text-xs text-slate-500">{item.duration}</span>}
+                              {item.isLocked && <LockKeyhole size={15} aria-label="Locked" className="shrink-0 text-slate-400" />}
+                            </div>
+                          )) : <p className="py-3 text-sm text-slate-500">No lessons listed for this section yet.</p>}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {showLogin && (
+              <CurriculumLoginPopup
+                onClose={() => setShowLogin(false)}
+                onAuthenticated={userInfo}
+                onSuccess={() => setShowLogin(false)}
+              />
+            )}
           </section>
 
           {/* Contact CTA */}

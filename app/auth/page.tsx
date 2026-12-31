@@ -32,49 +32,24 @@ import Image from "next/image";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { useSearchParams } from "next/navigation";
 import { getPostLoginRedirect } from "@/app/lib/post-login-redirect";
+import { isTestDashboardDestination } from "@/app/lib/test-login-redirect";
 import type { CountryCode } from "libphonenumber-js/min";
 import CountryCodeSelect from "@/components/country-code-select";
+import InputField from "@/components/auth/auth-input-field";
 import { formatPhoneInput, parsePhoneForCountry } from "@/app/lib/phone";
 // import { useSearchParams } from "next/navigation";
 
-// Input Field Component
-const InputField = ({ icon: Icon, label, error, prefix, ...props }: any) => (
-  <div className="space-y-1.5">
-    <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
-      {Icon && <Icon className="w-4 h-4 text-gray-400" />}
-      <label htmlFor={props.id}>{label}</label>
-    </div>
-    <div className={prefix ? "relative" : undefined}>
-      {prefix && (
-        <div className="absolute inset-y-1 left-3 z-10 grid w-[5.5rem] border-r border-[#eae7e5] text-sm text-[#514945] focus-within:text-[#a73d20]">
-          {prefix}
-        </div>
-      )}
-      <input
-        {...props}
-        aria-invalid={Boolean(error) || undefined}
-        className={`w-full py-2.5 border-2 rounded-full bg-[#f3f3f3] transition-all duration-200 focus:bg-white focus:outline-none focus:ring-b-2 focus:ring-[#f26e46]/20 ${prefix ? "pl-[7rem] pr-4" : "px-4"} ${
-          error
-            ? "border-red-400 focus:border-red-500"
-            : "border-gray-200 focus:border-[#f26e46] hover:border-gray-300"
-        } ${props.className || ""}`}
-      />
-    </div>
-    {error && (
-      <p className="flex items-center gap-1.5 text-sm text-red-500 mt-1">
-        <AlertCircle className="w-3.5 h-3.5" />
-        {error}
-      </p>
-    )}
-  </div>
-);
-
 // Main Auth Component
 function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
-  const { userInfo } = useGlobal() as { userInfo: () => Promise<unknown> };
+  const { userInfo, user, authChecked } = useGlobal() as {
+    userInfo: () => Promise<unknown>; user: { phoneNumber?: string } | null; authChecked: boolean;
+  };
+  const existingTestLoginStarted = useRef(false);
+  const oauthAccessTokenRef = useRef("");
   const oauthRedemptionRef = useRef<{
     ticket: string;
     request: Promise<any>;
+    completionStarted?: boolean;
   } | null>(null);
 
   const [mode, setMode] = useState<any>("email");
@@ -104,6 +79,32 @@ function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
   const redirectUrl = searchParams.get("redirect");
   const getPostLoginDestination = () =>
     getPostLoginRedirect(redirectUrl, window.location.origin);
+
+  async function authenticatedPost(path: string, body: object, token: string) {
+    const base = (axiosInstance.defaults.baseURL || "https://api.ooshasprep.com/api/v1/").replace(/\/$/, "");
+    const response = await fetch(base + path, {
+      method: "POST", credentials: token ? "omit" : "include",
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+      body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.message || "Could not complete sign-in.");
+    return data;
+  }
+
+  async function finishLogin(token: string) {
+    const destination = getPostLoginDestination();
+    if (!isTestDashboardDestination(destination)) {
+      window.location.replace(destination);
+      return;
+    }
+    const sessionToken = token || localStorage.getItem("accessToken") || "";
+    const data = await authenticatedPost("/auth/test-login/ticket", {}, sessionToken);
+    if (!data.testLoginTicket) throw new Error("Could not continue to your test.");
+    const target = new URL(destination);
+    target.hash = new URLSearchParams({ testLoginTicket: data.testLoginTicket }).toString();
+    window.location.replace(target.toString());
+  }
 
   const startGoogleSignIn = () => {
     const apiBase = (
@@ -141,15 +142,18 @@ function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
     }
 
     setLoading(true);
-    redemption.request
+    const currentRedemption = redemption;
+    currentRedemption.request
       .then(async (data) => {
+        if (currentRedemption.completionStarted) return;
+        currentRedemption.completionStarted = true;
         // Once the backend has redeemed the ticket, complete the client flow
         // even if a React render/effect cleanup happened while the request was
         // in flight. Otherwise the valid login can remain stuck on loading.
         if (!data?.token) {
           throw new Error("Google login did not return an access token");
         }
-        // localStorage.setItem("accessToken", data.token);
+        oauthAccessTokenRef.current = data.token;
         const needsPhone = data.needsPhone === true || data.needsPhone === "true";
         if (needsPhone) {
           onOAuthProfileRequired(true);
@@ -161,7 +165,7 @@ function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
         // Do not wait for /me here. A slow or unavailable context refresh must
         // not leave the auth page stuck on "Checking Email...".
         setLoading(false);
-        window.location.replace(getPostLoginDestination());
+        await finishLogin(data.token);
       })
       .catch(() => {
         if (!active) return;
@@ -177,6 +181,22 @@ function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
       active = false;
     };
   }, [searchParams]);
+
+  // An existing session must use the same handoff as a fresh Google sign-in.
+  useEffect(() => {
+    if (!authChecked || !user || !isTestDashboardDestination(getPostLoginDestination()) ||
+        searchParams.get("oauth_ticket") || oauthRedemptionRef.current || existingTestLoginStarted.current) return;
+    existingTestLoginStarted.current = true;
+    if (!user.phoneNumber) {
+      onOAuthProfileRequired(true);
+      setMode("oauth-profile");
+      return;
+    }
+    setLoading(true);
+    finishLogin("").catch((error) => {
+      setErrors((previous: any) => ({ ...previous, general: error.message || "Could not continue to your test." }));
+    }).finally(() => setLoading(false));
+  }, [authChecked, user, searchParams]);
 
   const search = "";
   const referral = "";
@@ -352,6 +372,10 @@ function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
       const res = await axiosInstance.post("/auth/verify_otp", payload);
 
       if (res?.data?.success) {
+        if (isTestDashboardDestination(getPostLoginDestination())) {
+          await finishLogin(res.data.token);
+          return;
+        }
         userInfo();
         setMode("success");
 
@@ -386,7 +410,11 @@ function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
 
     setLoading(true);
     try {
-      await axiosInstance.post("/auth/profile", { phoneNumber });
+      if (oauthAccessTokenRef.current) {
+        await authenticatedPost("/auth/profile", { phoneNumber }, oauthAccessTokenRef.current);
+      } else {
+        await axiosInstance.post("/auth/profile", { phoneNumber });
+      }
       // The profile update is complete; do not block navigation on a separate
       // /me refresh request in production.
       void userInfo().catch((error) => {
@@ -394,12 +422,12 @@ function AuthContent({ toggleDrawer, onOAuthProfileRequired }: any) {
       });
       setErrors((previous: any) => ({ ...previous, oauthPhone: "" }));
       setLoading(false);
-      window.location.replace(getPostLoginDestination());
+      await finishLogin(oauthAccessTokenRef.current);
     } catch (error: any) {
       setErrors((previous: any) => ({
         ...previous,
         oauthPhone:
-          error.response?.data?.message ||
+          error.response?.data?.message || error.message ||
           "Could not save your mobile number. Please try again.",
       }));
     } finally {
@@ -862,10 +890,16 @@ export default function LoginPage() {
   const [isVisible, setIsVisible] = useState(true);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [oauthProfileRequired, setOauthProfileRequired] = useState(false);
+  const [testRedirect, setTestRedirect] = useState(false);
   const { user, authChecked } = useGlobal() as {
     user: unknown;
     authChecked: boolean;
   };
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("redirect");
+    setTestRedirect(Boolean(requested && isTestDashboardDestination(requested)));
+  }, []);
 
   useEffect(() => {
     if (!authChecked || !user || oauthProfileRequired) return;
@@ -873,6 +907,7 @@ export default function LoginPage() {
     const requestedRedirect = new URLSearchParams(window.location.search).get(
       "redirect",
     );
+    if (requestedRedirect && isTestDashboardDestination(requestedRedirect)) return;
     window.location.replace(getPostLoginRedirect(requestedRedirect, window.location.origin));
   }, [authChecked, user, oauthProfileRequired]);
 
@@ -883,7 +918,7 @@ export default function LoginPage() {
     return () => clearInterval(interval);
   }, []);
 
-  if (!authChecked || (user && !oauthProfileRequired)) {
+  if (!authChecked || (user && !oauthProfileRequired && !testRedirect)) {
     return (
       <main className="flex min-h-dvh w-full items-center justify-center bg-white">
         <Loader2

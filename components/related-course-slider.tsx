@@ -6,10 +6,11 @@ import CourseCard from "./course-card";
 import PopupModal from "./popupModel";
 import type { CatalogCourse } from "./course-catalog";
 
-export default function RelatedCourseSlider({ courses, categoryName, embedded = false }: {
+export default function RelatedCourseSlider({ courses, categoryName, embedded = false, kind = "courses" }: {
   courses: CatalogCourse[];
   categoryName?: string;
   embedded?: boolean;
+  kind?: "courses" | "test-series";
 }) {
   const track = useRef<HTMLDivElement>(null);
   const drag = useRef<{ pointerId: number; x: number; scrollLeft: number; moved: boolean; lastX: number; lastTime: number; velocity: number } | null>(null);
@@ -166,18 +167,18 @@ export default function RelatedCourseSlider({ courses, categoryName, embedded = 
 
   if (!courses.length) return null;
   return (
-    <section className={embedded ? "pb-2" : "mt-10 border-t border-slate-200 pt-6 pb-4"} aria-label="Course slider">
+    <section className={embedded ? "pb-2" : "mt-10 border-t border-slate-200 pt-6 pb-4"} aria-label={kind === "test-series" ? "Explore other test series" : "Course slider"}>
       {!embedded && (
       <div className={`mb-4 flex items-center gap-3 ${embedded ? "justify-end" : "justify-between"}`}>
         {!embedded && <h2 className="text-2xl font-bold text-[#101d42]">
-          {categoryName ? `More ${categoryName} Courses` : "Related Courses"}
+          {kind === "test-series" ? "Explore other test series" : categoryName ? `More ${categoryName} Courses` : "Related Courses"}
         </h2>}
         <div className="flex shrink-0 gap-2">
-          <button type="button" aria-label="Previous courses" disabled={edges.start} onClick={() => move(-1)}
+          <button type="button" aria-label={kind === "test-series" ? "Previous test series" : "Previous courses"} disabled={edges.start} onClick={() => move(-1)}
             className="grid h-10 w-10 place-items-center rounded-full border border-[#f36d45] text-[#d65331] transition hover:bg-[#fff0e8] disabled:cursor-not-allowed disabled:opacity-40">
             <ChevronLeft size={20} />
           </button>
-          <button type="button" aria-label="Next courses" disabled={edges.end} onClick={() => move(1)}
+          <button type="button" aria-label={kind === "test-series" ? "Next test series" : "Next courses"} disabled={edges.end} onClick={() => move(1)}
             className="grid h-10 w-10 place-items-center rounded-full border border-[#f36d45] text-[#d65331] transition hover:bg-[#fff0e8] disabled:cursor-not-allowed disabled:opacity-40">
             <ChevronRight size={20} />
           </button>
@@ -214,8 +215,8 @@ export default function RelatedCourseSlider({ courses, categoryName, embedded = 
         }}
         className={`flex gap-4 overflow-x-auto px-1 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing select-none" : "cursor-grab"}`}>
         {(embedded && courses.length > 1 ? [...courses, ...courses, ...courses] : courses).map((course, index) => (
-          <div key={`${course._id}-${index}`} aria-hidden={index >= courses.length ? true : undefined} className={`flex w-full shrink-0 flex-col sm:w-[calc((100%_-_1rem)/2)] [&>article]:h-full ${embedded ? "lg:w-[calc((100%_-_3rem)/3.5)]" : "lg:w-[calc((100%_-_2rem)/3)]"}`}>
-            <CourseCard course={course} onBook={setSelectedCourse} duplicate={index >= courses.length} compact={embedded} />
+          <div key={`${course._id}-${index}`} aria-hidden={index >= courses.length ? true : undefined} className={`flex shrink-0 flex-col sm:w-[calc((100%_-_1rem)/2)] [&>article]:h-full ${embedded ? "w-full lg:w-[calc((100%_-_3rem)/3.5)]" : "w-[85%] lg:w-[calc((100%_-_3rem)/3.5)]"}`}>
+            <CourseCard course={course} onBook={setSelectedCourse} duplicate={index >= courses.length} compact kind={kind} />
           </div>
         ))}
       </div>

@@ -5,7 +5,7 @@ import Script from "next/script";
 import "../globals.css";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { getPages } from "../services/publicContentCache";
+import { getPages, getNavbarCountryLinks } from "../services/publicContentCache";
 import { GlobalProvider } from "@/hooks/AppStateContext";
 import { Toaster } from "react-hot-toast";
 import SiteBanner from "@/components/site-banner";
@@ -40,7 +40,10 @@ const inter = Inter({
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const NavData = await getPages("300");
+  const [NavData, navCountries] = await Promise.all([
+    getPages("300"),
+    getNavbarCountryLinks().catch(() => []),
+  ]);
   const contactPages: ContactPage[] = (Array.isArray(NavData) ? NavData : [])
     .map((item: any) => {
       const rawPath = String(item?.seoMeta?.canonicalUrl || item?.slug || "");
@@ -121,7 +124,7 @@ export default async function RootLayout({
         <GlobalProvider>
           <CursorDot />
           <WebsiteTracker />
-          <Navbar Data={NavData} />
+          <Navbar Data={NavData} countryLinks={navCountries} />
           {children}
           <Footer Data={NavData} />
           <SiteBanner

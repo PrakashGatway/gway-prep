@@ -5,6 +5,8 @@ import CourseCatalog, {
 import { cachedPortalApiResponse } from "@/app/services/publicContentCache";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
+import CountryWrittenTestimonials from "@/components/country-written-testimonials";
+import { getCatalogTestimonials } from "@/app/services/catalogTestimonials";
 
 export const metadata: Metadata = {
   title: "Explore Courses | Ooshas Prep",
@@ -109,6 +111,8 @@ export default async function CoursesPage({
       error = true;
     }
   }
+  const exam = category?.name?.trim().toUpperCase().split(/\s+/)[0];
+  const students = exam && !error ? await getCatalogTestimonials([exam]) : [];
   return (
     <CourseCatalog
       key={JSON.stringify(filters)}
@@ -119,6 +123,7 @@ export default async function CoursesPage({
       page={page}
       limit={limit}
       error={error}
+      testimonials={<CountryWrittenTestimonials students={students} exam={exam} />}
     />
   );
 }

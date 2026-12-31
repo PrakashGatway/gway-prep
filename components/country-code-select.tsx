@@ -22,15 +22,18 @@ export default function CountryCodeSelect({
   label,
   country,
   onChange,
+  menuZIndex,
 }: {
   id: string;
   label: string;
   country: CountryCode;
   onChange: (country: CountryCode) => void;
+  menuZIndex?: number;
 }) {
   return (
     <HomepageSelect
       compact
+      menuZIndex={menuZIndex}
       inputId={id}
       aria-label={label}
       options={countries}

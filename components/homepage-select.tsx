@@ -6,11 +6,13 @@ import styles from "./homepage-inputs.module.css";
 type HomepageSelectProps<Option, IsMulti extends boolean = false> = Omit<Props<Option, IsMulti>, "instanceId" | "inputId"> & {
   inputId: string;
   compact?: boolean;
+  menuZIndex?: number;
 };
 
 export default function HomepageSelect<Option, IsMulti extends boolean = false>({
   inputId,
   compact = false,
+  menuZIndex = 10001,
   ...props
 }: HomepageSelectProps<Option, IsMulti>) {
   return (
@@ -29,7 +31,7 @@ export default function HomepageSelect<Option, IsMulti extends boolean = false>(
       styles={{
         menuPortal: (base) => ({
           ...base,
-          zIndex: 10001,
+          zIndex: menuZIndex,
           ...(compact && { width: "min(18rem, calc(100vw - 2rem))" }),
         }),
       }}

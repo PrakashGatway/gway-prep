@@ -3,7 +3,6 @@ import { BookOpen, Headphones, Mic, Pencil } from "lucide-react";
 import { defaultToeflContent } from "@/app/lib/toefl-country-content";
 import { getToeflCountryLinks } from "@/app/services/publicContentCache";
 import ToeflCountryHero from "./toefl-country-hero";
-import ToeflTimePlanner from "./toefl-time-planner";
 import ToeflResourceGuides from "./toefl-resource-guides";
 import CountryStudentStories from "./country-student-stories-data";
 import CountryWrittenTestimonials from "./country-written-testimonials";
@@ -75,8 +74,7 @@ export default async function ToeflCountryPage({ page, achievers }: { page: any;
     </div></section>
     <section className="bg-white py-10 lg:py-14"><div className={wrap}>
       <h2 className={heading}>{dates.title}</h2><p className="mt-2 text-[#536170]">{dates.description}</p>
-      <div className="mt-4 grid gap-5 lg:grid-cols-2"><div className={table} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(dates.tableContent || "") }} />
-        <ToeflTimePlanner /></div>
+      <div className={`w-full [&_figure]:m-0! [&_figure]:w-full! [&_table]:w-full! ${table}`} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(dates.tableContent || "") }} />
       <a className="mt-4 inline-block font-semibold text-[#6040a0] underline" href="https://www.ets.org/toefl.html">Check ETS test dates</a>
     </div></section>
     <ToeflResourceGuides {...resources} />
@@ -90,16 +88,7 @@ export default async function ToeflCountryPage({ page, achievers }: { page: any;
         return <a key={slug} href={`/toefl/${slug}`} className="rounded-lg border border-[#d3c6e9] bg-white px-4 py-2 font-semibold text-[#6040a0]">TOEFL coaching in {item.name}</a>;
       })}</div>
     </div></section>}
-    <section className="bg-[#573b91] py-10 text-white sm:py-14 lg:py-16">
-      <div className={`${wrap} grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-16`}>
-        <div>
-          <h2 className="text-3xl font-bold leading-tight sm:text-4xl">{booking.title}</h2>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-[#eee8fb] sm:text-lg">{booking.description}</p>
-          <a href="https://wa.me/919166146538" className="mt-6 inline-flex rounded-xl bg-white px-5 py-3 font-bold text-[#573b91] transition hover:bg-[#eee8fb]">Chat on WhatsApp</a>
-        </div>
-        <CountryFeeEnquiry content={booking} flag={flag} course="TOEFL" theme="toefl" />
-      </div>
-    </section>
+    <CountryFeeEnquiry content={booking} flag={flag} course="TOEFL" />
     <RecentBlogsSlider category="TOEFL" countryLayout />
     {!!faq?.items?.length && <Consultants countryLayout data={{ fields: { title: [faq.title, faq.accentTitle].filter(Boolean).join("||"), items: faq.items } }} />}
   </div>;

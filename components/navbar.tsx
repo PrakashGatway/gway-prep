@@ -1,6 +1,10 @@
 "use client";
 
 import * as React from "react";
+import TestPrepSidebar from "./test-prep-sidebar";
+import TestPrepLinks, { type NavbarCountry } from "./test-prep-links";
+import ExamDetailsLinks from "./exam-details-links";
+import ResourcesDropdown from "./resources-dropdown";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -26,11 +30,12 @@ import { usePathname, useRouter } from "next/navigation";
 
 interface NavbarProps {
   Data?: any[];
+  countryLinks?: NavbarCountry[];
 }
 
 const AuthDrawer = dynamic(() => import("./auth/drawer"), { ssr: false });
 
-export function Navbar({ Data }: NavbarProps) {
+export function Navbar({ Data, countryLinks = [] }: NavbarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
@@ -466,6 +471,7 @@ export function Navbar({ Data }: NavbarProps) {
         matchesPath(group.slug) ||
         group.sublink?.some((child: any) => matchesPath(child.slug)),
     )?.slug ||
+    (item.name === "Test Prep" || item.name === "Exam Details" ? item.dropdownItems?.find((group: any) => /^pte(?:$|[-/])/i.test(String(group.slug)))?.slug : null) ||
     item.dropdownItems?.[0]?.slug ||
     null;
   const navTabUnderline =
@@ -746,66 +752,18 @@ export function Navbar({ Data }: NavbarProps) {
                           onMouseEnter={() => setActiveDropdown(item.name)}
                         >
                           <div
-                            className={`h-[min(72vh,430px)] w-full overflow-hidden bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${item.name === "Resources" ? "overflow-y-auto" : "flex"}`}
+                            className={`${item.name === "Test Prep" ? "h-[min(76vh,550px)] overflow-hidden" : item.name === "Exam Details" ? "relative overflow-hidden" : item.name === "Resources" ? "max-h-[min(76vh,550px)] overflow-y-auto" : "h-[min(72vh,430px)] overflow-hidden"} w-full bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${item.name === "Resources" ? "overflow-y-auto" : "flex"}`}
                           >
                             {item.name === "Resources" ? (
-                              <div className="p-6 max-w-7xl mx-auto">
-                                <div className="flex items-end justify-between gap-6 pb-5">
-                                  <div>
-                                    <p className="mt-1 text-xl font-bold tracking-tight text-slate-900">
-                                      Find the right study tool
-                                    </p>
-                                    <p className="mt-px text-sm text-slate-500">
-                                      Calculators, guides and practical help for
-                                      your next exam.
-                                    </p>
-                                  </div>
-                                  <span className="hidden rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-[#D95C37] sm:inline-flex">
-                                    Explore at your pace
-                                  </span>
-                                </div>
-                                <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
-                                  {item.dropdownItems?.map((resource: any) => (
-                                    <Link
-                                      key={resource.slug}
-                                      href={navHref(resource.slug)}
-                                      onClick={closeDesktopDropdown}
-                                      className={`group flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-3 transition-all duration-200 hover:bg-gray-100 ${matchesPath(resource.slug) ? "text-[#D9542D]" : ""}`}
-                                    >
-                                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#F36C45] transition group-hover:bg-white">
-                                        {resource.img ? (
-                                          <Image
-                                            src={resource.img}
-                                            alt=""
-                                            width={26}
-                                            height={26}
-                                            className="object-contain"
-                                          />
-                                        ) : (
-                                          <Book size={21} />
-                                        )}
-                                      </span>
-                                      <span className="min-w-0 flex-1">
-                                        <span
-                                          className={`block text-[15px] font-semibold leading-5 transition group-hover:text-[#F36C45] ${matchesPath(resource.slug) ? "text-[#D9542D]" : "text-slate-900"}`}
-                                        >
-                                          {resource.name}
-                                        </span>
-                                        <span className="mt-1 block line-clamp-1 text-xs leading-4 text-slate-500">
-                                          {resource.description ||
-                                            `Explore ${String(resource.name || "this resource").toLowerCase()}.`}
-                                        </span>
-                                      </span>
-                                      <ArrowRight
-                                        size={16}
-                                        className="mt-1 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#F36C45]"
-                                      />
-                                    </Link>
-                                  ))}
-                                </div>
-                              </div>
+                              <ResourcesDropdown resources={item.dropdownItems || []} href={navHref} isActive={matchesPath} onNavigate={closeDesktopDropdown} />
                             ) : (
                               <>
+                                {item.name === "Test Prep" || item.name === "Exam Details" ? (
+                                  <TestPrepSidebar items={item.dropdownItems || []} active={activeSubDropdown}
+                                    onSelect={setActiveSubDropdown} onNavigate={closeDesktopDropdown} href={navHref}
+                                    variant={item.name === "Exam Details" ? "exam-details" : "test-prep"} />
+                                ) : (
+                                  <>
                                 {/* LEFT COLUMN */}
 
                                 <div
@@ -941,6 +899,9 @@ export function Navbar({ Data }: NavbarProps) {
                                   })}
                                 </div>
 
+                                  </>
+                                )}
+
                                 <AnimatePresence mode="wait">
                                   {activeSubDropdown && (
                                     <motion.div
@@ -960,17 +921,22 @@ export function Navbar({ Data }: NavbarProps) {
                                       transition={{
                                         duration: 0.15,
                                       }}
-                                      className="
-                                    min-w-0 flex-1
-                                    h-full
-                                    overflow-y-auto
-                                    [scrollbar-width:none] [&::-webkit-scrollbar]:hidden
-                                    bg-white
-                                  "
+                                      className={`min-w-0 flex-1 bg-white ${item.name === "Exam Details" ? "absolute inset-y-0 right-0 left-[310px] overflow-hidden" : item.name === "Test Prep" ? "h-full min-h-0 overflow-hidden" : "h-full overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"}`}
                                     >
                                       {item.dropdownItems?.map((dd: any) => {
                                         if (dd.slug !== activeSubDropdown) {
                                           return null;
+                                        }
+
+                                        if (item.name === "Test Prep") {
+                                          return <TestPrepLinks key={dd.slug} course={dd.slug || ""}
+                                            links={dd.sublink || []} countries={countryLinks}
+                                            href={navHref} onNavigate={closeDesktopDropdown} />;
+                                        }
+
+                                        if (item.name === "Exam Details") {
+                                          return <ExamDetailsLinks key={dd.slug} exam={dd}
+                                            href={navHref} onNavigate={closeDesktopDropdown} />;
                                         }
 
                                         return (

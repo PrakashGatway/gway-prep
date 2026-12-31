@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Clock3, Globe, Languages } from "lucide-react";
+import { ArrowRight, BookOpen, Clock3, Globe, Languages } from "lucide-react";
 import { ImageBaseUrl } from "@/services/axiosInstance";
 import type { CatalogCourse } from "./course-catalog";
 
@@ -23,14 +23,14 @@ function CourseThumbnail({ src }: { src: string }) {
   );
 }
 
-export default function CourseCard({ course, onBook, duplicate = false, compact = false }: { course: CatalogCourse; onBook: (title: string) => void; duplicate?: boolean; compact?: boolean }) {
+export default function CourseCard({ course, onBook, duplicate = false, compact = false, kind = "courses" }: { course: CatalogCourse; onBook: (title: string) => void; duplicate?: boolean; compact?: boolean; kind?: "courses" | "test-series" }) {
 
-              const href = `/courses/${encodeURIComponent(course.slug)}`;
+              const href = `/${kind}/${encodeURIComponent(course.slug)}`;
               const image = imageUrl(course.thumbnail?.url);
               const [firstWord, ...rest] = course.title.split(" ");
-              return <article key={course._id} className="flex min-w-0 flex-col overflow-hidden rounded-[2rem] bg-white shadow-lg">
-                <div className={`rounded-[2rem] bg-gradient-to-b from-[#cfcfcf] via-[#ececec] to-white ${compact ? "p-2" : "p-2.5"}`}>
-                  <Link tabIndex={duplicate ? -1 : undefined} href={href} className={`relative block overflow-hidden rounded-3xl bg-[#fff0e8] ${compact ? "aspect-[2/1]" : "aspect-[16/9]"}`} aria-label={`View ${course.title}`}>
+              return <article key={course._id} className={`flex min-w-0 flex-col overflow-hidden bg-white shadow-lg ${compact ? "rounded-3xl" : "rounded-[2rem]"}`}>
+                <div className={`bg-gradient-to-b from-[#cfcfcf] via-[#ececec] to-white ${compact ? "rounded-3xl p-2" : "rounded-[2rem] p-2.5"}`}>
+                  <Link tabIndex={duplicate ? -1 : undefined} href={href} className={`relative block overflow-hidden bg-[#fff0e8] ${compact ? "aspect-[2/1] rounded-[1.3rem]" : "aspect-[16/9] rounded-3xl"}`} aria-label={`View ${course.title}`}>
                     <CourseThumbnail key={image} src={image} />
                   </Link>
                 </div>
@@ -40,6 +40,8 @@ export default function CourseCard({ course, onBook, duplicate = false, compact 
                   </Link>
                   {course.shortDescription && <p className="mt-2 line-clamp-2 text-sm font-medium leading-relaxed text-gray-500">{course.shortDescription}</p>}
                   <div className={`grid grid-cols-2 gap-3 text-sm text-gray-600 ${compact ? "mt-3" : "mt-4"}`}>
+                    {kind === "test-series" && course.totalTests != null && <span className="flex items-center gap-1.5"><BookOpen size={19} className="shrink-0 text-[#ff6736]" />{course.totalTests} tests</span>}
+                    {kind === "test-series" && course.defaultTestType && <span className="flex items-center gap-1.5"><BookOpen size={19} className="shrink-0 text-[#ff6736]" />{label(course.defaultTestType)}</span>}
                     {Boolean(course.validityDays && course.validityDays > 0) && <span className="flex items-center gap-1.5"><Clock3 size={19} className="shrink-0 text-[#ff6736]" />{validityInMonths(course.validityDays!)} {validityInMonths(course.validityDays!) === 1 ? "month" : "months"} validity</span>}
                     {course.language && <span className="flex items-center gap-1.5"><Languages size={19} className="shrink-0 text-[#ff6736]" />{label(course.language)}</span>}
                     {course.level && <span className="flex items-center gap-1.5"><Clock3 size={19} className="shrink-0 text-[#ff6736]" />{label(course.level)}</span>}
