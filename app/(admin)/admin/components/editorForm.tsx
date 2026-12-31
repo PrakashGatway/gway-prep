@@ -21,6 +21,31 @@ import { slugify } from "@/app/lib/slug";
 import axiosInstance from "@/app/lib/axios";
 import { useRouter } from "next/navigation";
 import AdminCountryFlagSelect from "@/components/admin-country-flag-select";
+import { defaultSatAudience, satAudienceContent } from "@/app/lib/sat-audience";
+import { defaultSatBookFields, SAT_MATERIAL_CARDS } from "@/app/lib/sat-book-data";
+
+function fillSatAudience(values: Record<string, any>) {
+  if (String(values["country-info"]?.exam || "").toUpperCase() !== "SAT") return values;
+  const intro = values["sat-intro"] || {};
+  const defaults = defaultSatAudience();
+  const { audienceItems: _legacyItems, ...rest } = intro;
+  const materials = values["sat-free-materials"] || {};
+  const cards = Array.isArray(materials.cards) && materials.cards.length ? materials.cards : SAT_MATERIAL_CARDS;
+  return {
+    ...values,
+    "sat-intro": {
+      ...rest,
+      audienceTitle: intro.audienceTitle ?? defaults.audienceTitle,
+      audienceContent: satAudienceContent(intro),
+    },
+    "sat-free-materials": {
+      ...materials,
+      cards: cards.map((card: any) => ({
+        ...defaultSatBookFields(card.type === "syllabus" ? "syllabus" : "practice"), ...card,
+      })),
+    },
+  };
+}
 
 const CKEditorComponent = dynamic(() => import("./ckEditor"), {
   ssr: false,
@@ -207,7 +232,7 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
           if (visa && !visa.tableContent && Array.isArray(visa.items)) {
             sectionValues["gmat-visa"] = { ...visa, tableContent: legacyGmatVisaHtml(visa.items) };
           }
-          setValues(sectionValues);
+          setValues(fillSatAudience(sectionValues));
 
           if (Object.keys(res.sections).length > 0) {
             setActiveSection(Object.keys(res.sections)[0]);
@@ -248,6 +273,20 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
     setValues((prev) => {
       const sectionValues = prev[sectionName] || {};
 
+      if (sectionName === "sat-free-materials" && fieldName === "cards" && Array.isArray(value)) {
+        value = value.map((card: any, index: number) => {
+          const previous = (sectionValues.cards || [])[index];
+          if (!previous || previous.type === card.type || !["practice", "syllabus"].includes(card.type)) return card;
+          const oldDefaults = defaultSatBookFields(previous.type === "syllabus" ? "syllabus" : "practice");
+          const newDefaults = defaultSatBookFields(card.type);
+          const updated = { ...card };
+          for (const key of Object.keys(oldDefaults) as (keyof typeof oldDefaults)[]) {
+            if (card[key] === oldDefaults[key]) updated[key] = newDefaults[key];
+          }
+          return updated;
+        });
+      }
+
       if (repeaterIndex !== undefined && parentField) {
         const existing = [...(sectionValues[parentField] || [])];
         if (!existing[repeaterIndex]) {
@@ -261,6 +300,10 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
           ...prev,
           [sectionName]: { ...sectionValues, [parentField]: existing },
         };
+      }
+
+      if (sectionName === "country-info" && fieldName === "exam" && String(value).toUpperCase() === "SAT") {
+        return fillSatAudience({ ...prev, [sectionName]: { ...sectionValues, [fieldName]: value } });
       }
 
       return {
@@ -357,6 +400,9 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
             newItem = { ...newItem, [f.name]: "" };
           }
         });
+      }
+      if (sectionName === "sat-free-materials" && fieldName === "cards") {
+        newItem = { ...newItem, type: "practice", ...defaultSatBookFields("practice") };
       }
 
       return {
@@ -734,6 +780,31 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
     parent?: any,
   ) => {
     const sectionValues = values[sectionName] || {};
+
+    // SAT descriptions can contain CKEditor formatting without changing the
+    // input types used by the other country exams.
+    const isSatCountry = formData?.name === "Country" &&
+      String(values["country-info"]?.exam || "").toUpperCase() === "SAT";
+    const isGreCountry = formData?.name === "Country" &&
+      String(values["country-info"]?.exam || "").toUpperCase() === "GRE";
+    const isGmatCountry = formData?.name === "Country" &&
+      String(values["country-info"]?.exam || "").toUpperCase() === "GMAT";
+    const isPteCountry = formData?.name === "Country" &&
+      String(values["country-info"]?.exam || "").toUpperCase() === "PTE";
+    const satRichSections = ["highlights", "study-plan", "diagnostic-cards", "student-results", "plans-preview", "parent-insights", "student-stories", "fee-enquiry", "country-faq"];
+    const greRichSections = ["highlights", "student-stories", "fee-enquiry", "country-faq"];
+    if (((isSatCountry && satRichSections.includes(sectionName)) || (isGreCountry && greRichSections.includes(sectionName))) && field.type === "textarea" &&
+      ["description", "storyDescription", "answer"].includes(field.name)) {
+      field = { ...field, type: "editor" };
+    }
+    if (isGmatCountry && sectionName === "student-stories" && field.name === "storyDescription" && field.type === "textarea") {
+      field = { ...field, type: "editor" };
+    }
+    const pteRichSections = ["hero", "highlights", "pte-settings", "pte-goals", "pte-scores", "pte-benefits", "pte-plans", "pte-timetable", "pte-steps", "student-stories", "pte-compare", "pte-booking", "country-faq"];
+    if (isPteCountry && pteRichSections.includes(sectionName) && field.type === "textarea" &&
+      ["description", "note", "disclaimer", "formDescription", "storyDescription", "answer", "points"].includes(field.name)) {
+      field = { ...field, type: "editor" };
+    }
 
     let value = "";
     if (index !== undefined && parent) {
@@ -1924,7 +1995,7 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
                   : course === "TOEFL"
                   ? ["country-info","hero","toefl-metrics","toefl-requirements","toefl-skills","toefl-roadmap","toefl-dates","toefl-resources","student-stories","toefl-courses","toefl-reviews","toefl-countries","toefl-booking","country-faq"]
                   : course === "GMAT"
-                  ? ["country-info","hero","gmat-metrics","gmat-requirements","gmat-mba","gmat-target","gmat-format","gmat-skills","gmat-visa","gmat-scholarships","gmat-timeline","student-stories","gmat-reviews","gmat-plans","country-faq","gmat-settings"]
+                  ? ["country-info","hero","gmat-metrics","gmat-requirements","gmat-mba","gmat-target","gmat-format","gmat-skills","gmat-visa","gmat-scholarships","gmat-timeline","student-stories","gmat-plans","country-faq","gmat-settings"]
                   : course === "PTE"
                   ? ["country-info", "hero", "highlights", "pte-settings", "pte-goals", "pte-scores", "pte-benefits", "pte-plans", "pte-timetable", "pte-steps", "student-stories", "pte-testimonials", "pte-compare", "pte-booking", "country-faq"]
                   : course === "IELTS"
@@ -1937,7 +2008,7 @@ const slug = cleanText.toLowerCase().replace(/\s+/g, '-');
                 if (formData?.name === "Country" && course === "TOEFL" && !["country-info","hero","toefl-metrics","toefl-requirements","toefl-skills","toefl-roadmap","toefl-dates","toefl-resources","student-stories","toefl-courses","toefl-reviews","toefl-countries","toefl-booking","country-faq"].includes(section.name)) return null;
                 if (formData?.name === "Country" && course === "GRE" && !["country-info","hero","highlights","gre-essentials","gre-paths","gre-benefits","gre-format","student-stories","gre-results","gre-plans","fee-enquiry","country-faq","gre-settings"].includes(section.name)) return null;
                 if (formData?.name === "Country" && course !== "GRE" && section.name.startsWith("gre-")) return null;
-                if (formData?.name === "Country" && course === "GMAT" && !["country-info","hero","gmat-metrics","gmat-requirements","gmat-mba","gmat-target","gmat-format","gmat-skills","gmat-visa","gmat-scholarships","gmat-timeline","student-stories","gmat-reviews","gmat-plans","country-faq","gmat-settings"].includes(section.name)) return null;
+                if (formData?.name === "Country" && course === "GMAT" && !["country-info","hero","gmat-metrics","gmat-requirements","gmat-mba","gmat-target","gmat-format","gmat-skills","gmat-visa","gmat-scholarships","gmat-timeline","student-stories","gmat-plans","country-faq","gmat-settings"].includes(section.name)) return null;
                 if (formData?.name === "Country" && course === "PTE" && !["country-info", "hero", "highlights", "pte-settings", "pte-goals", "pte-scores", "pte-benefits", "pte-plans", "pte-timetable", "pte-steps", "student-stories", "pte-testimonials", "pte-compare", "pte-booking", "country-faq"].includes(section.name)) return null;
                 if (formData?.name === "Country" &&
                   ((section.courseOnly && !section.courseOnly.includes(course)) ||

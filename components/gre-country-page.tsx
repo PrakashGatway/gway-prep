@@ -8,6 +8,8 @@ import CountryStudentStories from "./country-student-stories-data";
 import { Consultants } from "./destinations-consultants";
 import GreExamFormat from "./gre-exam-format";
 import GreGraduatePaths from "./gre-graduate-paths";
+import CountryDescription from "./country-description";
+import { countryDescriptionHtml } from "@/app/lib/country-rich-text";
 
 const wrap="mx-auto w-full max-w-7xl px-4 lg:px-2";
 const safe=(v:unknown)=>typeof v==="string" && /^(\/(?!\/)|https?:\/\/|#)/i.test(v)?v:"";
@@ -20,7 +22,7 @@ export default function GreCountryPage({page}:{page:any}) {
  const essentials=f("essentials"), paths=f("paths"), benefits=f("benefits"), format=f("format"), results=f("results"), plans=f("plans"), settings=f("settings");
  const stories=page.sections?.["student-stories"]?.fields, fee=page.sections?.["fee-enquiry"]?.fields, faq=page.sections?.["country-faq"]?.fields;
  return <main>
- <CourseCountryHero course="GRE" country={info.country||""} flag={String(info.flag||"").split(" ")[0]} content={{
+ <CourseCountryHero course="GRE" country={info.country||""} flag={String(info.flag||"").split(" ")[0]} descriptionHtml={countryDescriptionHtml(page.sections?.hero?.fields?.description)} content={{
    title: page.sections?.hero?.fields?.title,
    description: page.sections?.hero?.fields?.description,
    buttonText: page.sections?.hero?.fields?.buttonText,
@@ -35,7 +37,7 @@ export default function GreCountryPage({page}:{page:any}) {
      <div className="grid grid-cols-2 py-3 sm:grid-cols-5">
        {(page.sections?.highlights?.fields?.items||[]).map((x:any,i:number)=><div key={i} className="flex flex-col items-center justify-center px-3 py-3 text-center sm:[&:not(:last-child)]:border-r sm:[&:not(:last-child)]:border-white/45">
          <strong className="block text-sm font-semibold text-white">{x.title}</strong>
-         {x.description && <span className="mt-1 text-sm text-white">{x.description}</span>}
+         <CountryDescription value={x.description} className="mt-1 text-sm text-white" />
        </div>)}
      </div>
    </div>
@@ -49,12 +51,12 @@ export default function GreCountryPage({page}:{page:any}) {
            ? <>{String(essentials.title).split("GRE coaching")[0]}<span className="text-[#621052]">GRE coaching</span>{String(essentials.title).split("GRE coaching").slice(1).join("GRE coaching")}</>
            : essentials.title}
        </h2>
-       {essentials.description && <p className="mt-3 max-w-[900px] text-base leading-[1.6] text-[#5e5965] sm:text-lg">{essentials.description}</p>}
+       <CountryDescription value={essentials.description} className="mt-3 max-w-[900px] text-base leading-[1.6] text-[#5e5965] sm:text-lg" />
      </header>
      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
        {(essentials.items||[]).map((x:any,i:number)=><article key={i} className="rounded-[20px] border border-[#dfcce8] border-l-[5px] border-l-[#82449b] bg-[#f2edf6] p-5 sm:p-6 lg:p-7">
          <h3 className="text-3xl font-bold leading-tight text-[#621052] xl:text-4xl">{x.title}</h3>
-         <p className="mt-3 text-base leading-[1.55] text-[#292532]">{x.description}</p>
+         <CountryDescription value={x.description} className="mt-3 text-base leading-[1.55] text-[#292532]" />
        </article>)}
      </div>
      <GreEssentialsActions content={essentials}/>
@@ -67,17 +69,17 @@ export default function GreCountryPage({page}:{page:any}) {
      <div className="grid overflow-hidden rounded-[24px] bg-white p-4 text-[#292532] sm:grid-cols-2 sm:p-5 lg:grid-cols-4 lg:px-1 lg:py-6">
        {(benefits.items||[]).map((x:any,i:number)=><article key={i} className="px-3 py-4 [&:not(:last-child)]:border-b [&:not(:last-child)]:border-[#faede6] sm:px-5 sm:[&:not(:last-child)]:border-b-0 sm:even:border-l sm:even:border-[#e8d5cd] lg:px-7 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:border-[#e8d5cd] lg:py-1">
          <h3 className="text-lg font-bold leading-tight text-[#621052] sm:text-xl">{x.title}</h3>
-         <p className="mt-3 text-base leading-[1.6] text-[#5e5965]">{x.description}</p>
+         <CountryDescription value={x.description} className="mt-3 text-base leading-[1.6] text-[#5e5965]" />
        </article>)}
      </div>
    </div>
  </section>}
  {format && <GreExamFormat content={format}/>}
- {stories && <CountryStudentStories content={{...stories,buttonUrl:safe(settings?.storyButtonUrl)||"#course-inquiry",buttonText:"Start Your GRE Journey"}}/>}
+ {stories && <CountryStudentStories richText content={{...stories,buttonUrl:safe(settings?.storyButtonUrl)||"#course-inquiry",buttonText:"Start Your GRE Journey"}}/>}
  {results && <GreResultWallData content={results}/>}
- {fee && <div id="fee-enquiry" className="scroll-mt-24"><CountryFeeEnquiry content={fee} flag={String(info.flag||"").split(" ")[0]} course="GRE" theme="gre"/></div>}
+ {fee && <div id="fee-enquiry" className="scroll-mt-24"><CountryFeeEnquiry content={fee} flag={String(info.flag||"").split(" ")[0]} course="GRE" theme="gre" richText/></div>}
  {plans && <SatCountryPlans content={{title:plans.title,description:plans.description}} exam="GRE"/>}
  <RecentBlogsSlider category="GRE" heading="GRE blogs and preparation guides" countryLayout />
- {faq?.items?.length>0 && <Consultants countryLayout data={{fields:{title:[faq.title,faq.accentTitle].filter(Boolean).join("||"),items:faq.items}}}/>}
+ {faq?.items?.length>0 && <Consultants countryLayout richAnswers data={{fields:{title:[faq.title,faq.accentTitle].filter(Boolean).join("||"),items:faq.items}}}/>}
  </main>;
 }

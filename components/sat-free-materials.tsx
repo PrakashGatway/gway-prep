@@ -1,3 +1,15 @@
+"use client";
+
+import { useEffect, useRef, useState, type RefObject } from "react";
+import DOMPurify from "isomorphic-dompurify";
+import {
+  SAT_BOOKS,
+  SAT_MATERIAL_CARDS,
+  defaultSatBookFields,
+  splitSatBookPages,
+} from "@/app/lib/sat-book-data";
+import { paginateSatBook } from "@/app/lib/sat-book-pagination";
+
 export const BOOK_CSS = `
 /* one timing for everything that moves */
 .satb-row { --t: 1.4s; --ease: cubic-bezier(.45,.05,.25,1); --bw: min(58vw, 220px); display: grid; grid-template-columns: 1fr; gap: 40px 24px; }
@@ -90,51 +102,6 @@ export const BOOK_CSS = `
 .satb-slot::after { left: 0; width: 94cqw; top: 145.4cqw; height: 3cqw; transform: rotate(-4.6deg); background: rgba(0,0,0,.55); filter: blur(1.2cqw); }
 `;
 
-const BOOKS = {
-  syllabus: {
-    name: "Interactive SAT syllabus book",
-    title: ["SYLLABUS", "DOWNLOAD"],
-    note: "The Reading and Writing and Math topics in one file.",
-    left: {
-      head: "Reading and Writing",
-      items: [
-        ["Craft and Structure", "Words in context, text purpose"],
-        ["Information and Ideas", "Central ideas and evidence"],
-        ["Standard English Conventions", "Grammar and punctuation"],
-        ["Expression of Ideas", "Transitions and synthesis"],
-      ],
-    },
-    right: {
-      head: "Math",
-      items: [
-        ["Algebra", "Linear equations and systems"],
-        ["Advanced Math", "Quadratics and functions"],
-        ["Problem-Solving and Data Analysis", "Ratios, percentages, statistics"],
-        ["Geometry and Trigonometry", "Area, volume, triangles, circles"],
-      ],
-    },
-  },
-  practice: {
-    name: "Interactive SAT practice book",
-    title: ["PRACTICE", "MATERIAL"],
-    note: "Reading and Writing and Math practice.",
-    left: {
-      head: "Try a Writing question",
-      items: [
-        ["Question 1", "The list of topics ___ on page one. (is / are)"],
-        ["Answer: is", "The subject, list, is singular."],
-      ],
-    },
-    right: {
-      head: "Try a Math question",
-      items: [
-        ["Question 2", "If 3x + 5 = 20, what is 6x?"],
-        ["Answer: 30", "3x = 15, so 6x = 30."],
-      ],
-    },
-  },
-};
-
 function Page({ head, items }: { head: string; items: string[][] }) {
   return (
     <>
@@ -150,36 +117,66 @@ function Page({ head, items }: { head: string; items: string[][] }) {
 }
 
 type BookContent = {
-  name: string; title: string[]; note: string;
+  name: string;
+  title: string[];
+  note: string;
   left: { head: string; items: string[][] };
   right: { head: string; items: string[][] };
+  coverTitle?: string;
+  spread?: { left: string; right: string };
 };
 
-export function ReferenceBook({ book, exam }: { book: BookContent; exam: string }) {
+export function ReferenceBook({
+  book,
+  exam,
+  slotRef,
+}: {
+  book: BookContent;
+  exam: string;
+  slotRef?: RefObject<HTMLDivElement | null>;
+}) {
   return (
-    <div className="satb-slot" tabIndex={0} role="group" aria-label={book.name}>
+    <div
+      ref={slotRef}
+      className="satb-slot"
+      tabIndex={0}
+      role="group"
+      aria-label={book.coverTitle ? `${exam} ${book.coverTitle}` : book.name}
+    >
       <div className="satb-book">
         <div className="satb-back" />
         <div className="satb-fore" />
         <div className="satb-spine">
-          <span>{exam}</span> {book.title.join(" ")}
+          <span>{exam}</span> {book.coverTitle || book.title.join(" ")}
         </div>
-        <div className="satb-page">
-          <Page {...book.right} />
+        <div className={`satb-page ${book.spread ? "satb-spread" : ""}`}>
+          {book.spread ? (
+            <div dangerouslySetInnerHTML={{ __html: book.spread.right }} />
+          ) : (
+            <Page {...book.right} />
+          )}
         </div>
         <div className="satb-cover">
           <div className="satb-front">
             <p className="satb-title">
               <span>{exam}</span>
               <br />
-              {book.title[0]}
-              <br />
-              {book.title[1]}
+              {book.coverTitle || (
+                <>
+                  {book.title[0]}
+                  <br />
+                  {book.title[1]}
+                </>
+              )}
             </p>
             <p className="satb-note">{book.note}</p>
           </div>
-          <div className="satb-inside">
-            <Page {...book.left} />
+          <div className={`satb-inside ${book.spread ? "satb-spread" : ""}`}>
+            {book.spread ? (
+              <div dangerouslySetInnerHTML={{ __html: book.spread.left }} />
+            ) : (
+              <Page {...book.left} />
+            )}
           </div>
         </div>
       </div>
@@ -187,39 +184,106 @@ export function ReferenceBook({ book, exam }: { book: BookContent; exam: string 
   );
 }
 
-function Book({ type }: { type: keyof typeof BOOKS }) {
-  return <ReferenceBook book={BOOKS[type]} exam="SAT" />;
+function Book({ type, card }: { type: keyof typeof SAT_BOOKS; card: any }) {
+  const defaults = defaultSatBookFields(type);
+  const inside =
+    typeof card.insideContent === "string"
+      ? card.insideContent
+      : defaults.insideContent;
+  const html = DOMPurify.sanitize(inside);
+  const slotRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const [spread, setSpread] = useState(() => splitSatBookPages(html));
+
+  useEffect(() => {
+    const slot = slotRef.current;
+    const measure = measureRef.current;
+    const page = slot?.querySelector<HTMLElement>(".satb-page");
+    if (!slot || !measure || !page) return;
+    let active = true;
+    const update = () => {
+      if (!active || !page.offsetWidth || !page.offsetHeight) return;
+      const style = window.getComputedStyle(page);
+      Object.assign(measure.style, {
+        width: `${page.offsetWidth}px`,
+        height: `${page.offsetHeight}px`,
+        boxSizing: "border-box",
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        lineHeight: style.lineHeight,
+        letterSpacing: style.letterSpacing,
+        paddingTop: style.paddingTop,
+        paddingRight: style.paddingRight,
+        paddingBottom: style.paddingBottom,
+        paddingLeft: style.paddingLeft,
+      });
+      const pages = paginateSatBook(html, (fragment) => {
+        measure.innerHTML = `<div>${fragment}</div>`;
+        return measure.scrollHeight <= measure.clientHeight + 1;
+      });
+      setSpread((previous) =>
+        previous.left === pages.left && previous.right === pages.right
+          ? previous
+          : pages,
+      );
+    };
+    update();
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    observer?.observe(slot);
+    window.addEventListener("resize", update);
+    document.fonts?.ready.then(update);
+    return () => {
+      active = false;
+      observer?.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [html]);
+
+  return (
+    <>
+      <ReferenceBook
+        slotRef={slotRef}
+        exam="SAT"
+        book={{
+          ...SAT_BOOKS[type],
+          coverTitle: card.coverTitle || defaults.coverTitle,
+          note: card.coverDescription ?? defaults.coverDescription,
+          spread,
+        }}
+      />
+      <div
+        ref={measureRef}
+        className="satb-spread satb-measure"
+        aria-hidden="true"
+      />
+    </>
+  );
 }
 
 export default function SatFreeMaterials({ content }: { content?: any }) {
   const cards =
     Array.isArray(content?.cards) && content.cards.length
       ? content.cards
-      : [
-          {
-            type: "practice",
-            label: "Take SAT practice material",
-            url: "/materials/sat-practice.pdf",
-          },
-          {
-            type: "syllabus",
-            label: "Download SAT syllabus",
-            url: "/materials/sat-syllabus.pdf",
-          },
-          {
-            type: "practice",
-            label: "Take SAT practice material",
-            url: "/materials/sat-practice.pdf",
-          },
-          {
-            type: "syllabus",
-            label: "Download SAT syllabus",
-            url: "/materials/sat-syllabus.pdf",
-          },
-        ];
+      : SAT_MATERIAL_CARDS;
   return (
-    <section className="overflow-visible bg-transparent pt-5 pb-8 lg:pt-8 lg:pb-12">
-      <style dangerouslySetInnerHTML={{ __html: BOOK_CSS }} />
+    <section className="sat-free-materials overflow-visible bg-transparent pt-5 pb-8 lg:pt-8 lg:pb-12">
+      <style
+        dangerouslySetInnerHTML={{
+          __html:
+            BOOK_CSS +
+            `
+        .sat-free-materials .satb-spread { color: #111; font-size: .60em; line-height: 1.35; overflow: hidden; padding: 2.5em 1.8em 2.4em 3em; }
+        .sat-free-materials .satb-measure { position: fixed; left: -100000px; top: 0; visibility: hidden; pointer-events: none; }
+        .sat-free-materials .satb-spread * { color: #111 !important; }
+        .sat-free-materials .satb-spread p { margin: 0 0 .65em; }
+        .sat-free-materials .satb-spread h1, .sat-free-materials .satb-spread h2, .sat-free-materials .satb-spread h3, .sat-free-materials .satb-spread h4 { font-size: 1.12em; font-weight: 700; margin: 0 0 .65em; }
+        .sat-free-materials .satb-spread ul { list-style: disc; padding-left: 1.3em; }
+        .sat-free-materials .satb-spread ol { list-style: decimal; padding-left: 1.3em; }
+      `,
+        }}
+      />
       <div className="mx-auto w-full max-w-7xl px-4 lg:px-2">
         <h2 className="text-2xl font-bold leading-tight tracking-tight text-[#101010] md:text-[27px] lg:text-4xl">
           {content?.title || "Start preparing for the"}{" "}
@@ -229,12 +293,12 @@ export default function SatFreeMaterials({ content }: { content?: any }) {
         </h2>
         <div className="satb-row mt-5 lg:mt-7">
           {cards.map((card: any, index: number) => (
-            <div
-              key={index}
-              className="satb-card"
-            >
+            <div key={index} className="satb-card">
               <div className="satb-stage">
-                <Book type={card.type === "syllabus" ? "syllabus" : "practice"} />
+                <Book
+                  type={card.type === "syllabus" ? "syllabus" : "practice"}
+                  card={card}
+                />
               </div>
               <a
                 href={

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { useKeenSlider } from "keen-slider/react";
 import "keen-slider/keen-slider.min.css";
+import CountryDescription from "./country-description";
 
 function playableUrl(value: unknown) {
   if (typeof value !== "string" || !value.trim()) return null;
@@ -107,7 +108,7 @@ export function StudentStoryCard({ story, onPlay, hideDetails = false, tall = fa
   );
 }
 
-export default function CountryStudentStories({ content, layout }: { content: any; layout?: "pte" }) {
+export default function CountryStudentStories({ content, layout, richText = false }: { content: any; layout?: "pte"; richText?: boolean }) {
   const items = Array.isArray(content.items) ? content.items : [];
   const [selected, setSelected] = useState<any>(null);
   const [sliderRef, slider] = useKeenSlider<HTMLDivElement>({
@@ -139,7 +140,7 @@ export default function CountryStudentStories({ content, layout }: { content: an
         <div className={layout === "pte" ? "mt-8 grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)] lg:gap-12" : "mt-5 grid min-w-0 items-start gap-5 sm:mt-8 sm:gap-6 lg:grid-cols-[minmax(0,0.65fr)_minmax(0,1fr)] lg:gap-10"}>
           <div className="min-w-0">
             <h3 className="text-lg font-bold leading-snug text-black sm:text-xl">{content.storyTitle}</h3>
-            <p className="mt-2 text-base leading-relaxed text-[#52665e]">{content.storyDescription}</p>
+            {richText ? <CountryDescription value={content.storyDescription} className="mt-2 text-base leading-relaxed text-[#52665e]" /> : <p className="mt-2 text-base leading-relaxed text-[#52665e]">{content.storyDescription}</p>}
             {content.buttonUrl && /^(\/(?!\/)|https?:\/\/|#)/i.test(content.buttonUrl) && <a href={content.buttonUrl} className="mt-5 inline-flex items-center justify-center rounded-lg bg-[#f36b43] px-5 py-3 text-sm font-semibold text-white">{content.buttonText}</a>}
           </div>
           <div className="min-w-0">

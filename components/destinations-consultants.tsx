@@ -5,8 +5,9 @@ import { Plus, Minus } from "lucide-react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useGlobal } from "@/hooks/AppStateContext";
+import CountryDescription from "./country-description";
 
-export function Consultants({ data, finalCtaSection, countryLayout = false }: any) {
+export function Consultants({ data, finalCtaSection, countryLayout = false, richAnswers = false }: any) {
  
   
   if (!data || !data.fields) {
@@ -43,7 +44,7 @@ export function Consultants({ data, finalCtaSection, countryLayout = false }: an
       </summary>
 
       <div className="pb-4 text-justify leading-relaxed text-base text-gray-600">
-        {item.answer}
+        {richAnswers ? <CountryDescription value={item.answer} /> : item.answer}
       </div>
     </details>
   ))}

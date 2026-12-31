@@ -15,6 +15,8 @@ import GmatCountryPage from "./gmat-country-page";
 import GreCountryPage from "./gre-country-page";
 import ToeflCountryPage from "./toefl-country-page";
 import SatCountryIntro from "./sat-country-intro";
+import { countryDescriptionHtml } from "@/app/lib/country-rich-text";
+import CountryDescription from "./country-description";
 import SatFreeMaterials from "./sat-free-materials";
 // import SatCountryLinks from "./sat-country-links";
 // import { getSatCountryLinks } from "@/app/services/publicContentCache";
@@ -23,11 +25,15 @@ import RecentBlogsSlider from "@/app/(main)/events/recent-blogs-slider";
 export default async function CourseCountryPage({ page, achievers }: { page: any; achievers?: { data: any[] } }) {
   const sections = page.sections || {};
   const info = sections["country-info"]?.fields || {};
+  const isSat = String(info.exam || "").toUpperCase() === "SAT";
+  const description = (value: string | undefined, className: string) => isSat
+    ? <CountryDescription value={value} className={className} />
+    : <p className={className}>{value}</p>;
   if (String(info.exam || "").toUpperCase() === "TOEFL") return <ToeflCountryPage page={page} achievers={achievers} />;
   if (String(info.exam || "").toUpperCase() === "IELTS") return <IeltsCountryPage page={page} achievers={achievers} />;
   if (String(info.exam || "").toUpperCase() === "PTE") return <PteCountryPage page={page} achievers={achievers} />;
   if (String(info.exam || "").toUpperCase() === "GRE") return <GreCountryPage page={page} />;
-  if (String(info.exam || "").toUpperCase() === "GMAT") return <GmatCountryPage page={page} />;
+  if (String(info.exam || "").toUpperCase() === "GMAT") return <GmatCountryPage page={page} achievers={achievers} />;
   const hero = sections.hero?.fields || {};
   const highlights = sections.highlights?.fields?.items || [];
   const plan = sections["study-plan"]?.fields;
@@ -47,6 +53,7 @@ export default async function CourseCountryPage({ page, achievers }: { page: any
         country={info.country || ""}
         flag={String(info.flag || "").split(" ")[0]}
         content={hero}
+        descriptionHtml={String(info.exam || "").toUpperCase() === "SAT" ? countryDescriptionHtml(hero.description) : undefined}
       />
       {highlights.length > 0 && (
         <section aria-label="Course highlights" className="bg-[#f36b43] text-white">
@@ -57,7 +64,7 @@ export default async function CourseCountryPage({ page, achievers }: { page: any
                 className="px-4 py-3 sm:my-2 sm:border-r sm:border-white/70 last:border-r-0 lg:px-6"
               >
                 <h2 className="text-base font-semibold leading-tight">{item.title}</h2>
-                <p className="mt-1 text-xs font-medium leading-5 text-white">{item.description}</p>
+                {description(item.description, "mt-1 text-xs font-medium leading-5 text-white")}
               </div>
             ))}
           </div>
@@ -69,7 +76,7 @@ export default async function CourseCountryPage({ page, achievers }: { page: any
           <StudyPlanGauge />
           <div>
             <h2 className="text-2xl font-bold leading-tight text-[#101010] sm:text-3xl lg:text-4xl"><span className="text-[#f36d45]">{plan.accentTitle}</span> {plan.title}</h2>
-            <p className="mt-4 text-base leading-7 text-[#171717]">{plan.description}</p>
+            {description(plan.description, "mt-4 text-base leading-7 text-[#171717]")}
             <ul className="mt-4 space-y-2">{(plan.points || []).map((point: any, i: number) => <li key={i} className="flex items-start gap-3 text-sm text-[#171717]"><span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-green-500 text-xs font-bold text-white">✓</span>{point.text}</li>)}</ul>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href="#course-inquiry" className="rounded-full bg-[#f36b43] px-4 py-2 text-sm font-semibold text-white">{plan.buttonText || "Book a free demo class"}</a>
@@ -87,7 +94,7 @@ export default async function CourseCountryPage({ page, achievers }: { page: any
                   <img src="/images/diagnostic-test.svg" alt="" className="h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20" />
                   <div className="min-w-0">
                     <h2 className="text-base font-semibold leading-tight text-[#f26a40] sm:text-lg">{card.title}</h2>
-                    <p className="mt-2 text-sm leading-relaxed text-[#171717]">{card.description}</p>
+                    {description(card.description, "mt-2 text-sm leading-relaxed text-[#171717]")}
                   </div>
                 </article>
               ))}
@@ -95,23 +102,23 @@ export default async function CourseCountryPage({ page, achievers }: { page: any
           </div>
         </section>
       )}
-      {results && <CountryStudentResults content={results} />}
+      {results && <CountryStudentResults content={results} richText={isSat} />}
       <CountryAchieversTicker data={achievers} exam={info.exam || ""} />
       {plansPreview && (["SAT", "TOEFL"].includes(String(info.exam || "").toUpperCase())
         ? <SatCountryPlans content={plansPreview} exam={String(info.exam).toUpperCase()} />
         : <CountryPlansPreview content={plansPreview} exam={info.exam || "SAT"} />)}
-      {parentInsights && <ParentInsightsSection content={parentInsights} />}
+      {parentInsights && <ParentInsightsSection content={parentInsights} richText={isSat} />}
       {/* Temporarily disabled SAT country links.
       {String(info.exam || "").toUpperCase() === "SAT" && <SatCountryLinks country={info.country || ""} content={sections["sat-country-links"]?.fields} countries={satCountries} />}
       */}
       {String(info.exam || "").toUpperCase() === "SAT" && <SatFreeMaterials content={sections["sat-free-materials"]?.fields} />}
-      {studentStories && <CountryStudentStories content={studentStories} />}
+      {studentStories && <CountryStudentStories content={studentStories} richText={isSat} />}
       {String(info.exam || "").toUpperCase() === "SAT" && <CountryWrittenTestimonials
         students={achievers?.data || []} exam="SAT" title={sections["sat-testimonials"]?.fields?.title} />}
-      {feeEnquiry && <CountryFeeEnquiry content={feeEnquiry} course={info.exam || ""} flag={String(info.flag || "").split(" ")[0]} />}
+      {feeEnquiry && <CountryFeeEnquiry content={feeEnquiry} course={info.exam || ""} flag={String(info.flag || "").split(" ")[0]} richText={isSat} />}
       {["SAT", "TOEFL"].includes(String(info.exam || "").toUpperCase()) && <RecentBlogsSlider category={info.exam} countryLayout />}
       {faq && Array.isArray(faq.items) && faq.items.length > 0 && (
-        <Consultants countryLayout data={{ fields: { title: [faq.title, faq.accentTitle].filter(Boolean).join("||"), items: faq.items } }} />
+        <Consultants countryLayout richAnswers={isSat} data={{ fields: { title: [faq.title, faq.accentTitle].filter(Boolean).join("||"), items: faq.items } }} />
       )}
       <style>{`.sat-country-page a.rounded-full, .sat-country-page button.rounded-full:not(.story-nav) { border-radius: 0.5rem; }`}</style>
     </div>

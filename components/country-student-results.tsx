@@ -1,6 +1,8 @@
 import StudentResultsSlider from "./student-results-slider";
+import CountryDescription from "./country-description";
 
-export default function CountryStudentResults({ content, items }: {
+export default function CountryStudentResults({ content, items, richText = false }: {
+  richText?: boolean;
   content: { title?: string; accentTitle?: string; description?: string };
   items?: { image: string; alt: string }[];
 }) {
@@ -12,7 +14,7 @@ export default function CountryStudentResults({ content, items }: {
           <h2 className="text-2xl font-bold leading-tight text-black sm:text-4xl">
             {content.title} {content.accentTitle && <span className="text-[#f26a40]">{content.accentTitle}</span>}
           </h2>
-          {content.description && <p className="mt-3 text-base leading-relaxed text-[#171717] sm:text-lg">{content.description}</p>}
+          {richText ? <CountryDescription value={content.description} className="mt-3 text-base leading-relaxed text-[#171717] sm:text-lg" /> : content.description && <p className="mt-3 text-base leading-relaxed text-[#171717] sm:text-lg">{content.description}</p>}
         </header>
         <StudentResultsSlider layout="cards" slides={items} />
       </div>

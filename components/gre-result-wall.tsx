@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { TestimonialCard } from "./home-student";
 import "keen-slider/keen-slider.min.css";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import CountryDescription from "./country-description";
 
 type Result = { id: string; name: string; slug?: string; course?: string; university?: string; score?: string; image?: string; imageAlt?: string; message?: string };
 
@@ -73,7 +74,7 @@ export default function GreResultWall({ title, description, items }: { title?: s
         <header>
           <p className="mb-2 text-xs font-extrabold uppercase tracking-widest text-[#d95727]">Result wall</p>
           <h2 id="gre-results-heading" className="text-2xl font-bold leading-tight tracking-[-0.035em] text-[#292532] sm:text-3xl lg:text-4xl">{title || "GRE student result highlights"}</h2>
-          {displayDescription && <p className="mt-2 text-sm text-[#5e5965]">{displayDescription}</p>}
+          <CountryDescription value={displayDescription} className="mt-2 text-sm text-[#5e5965]" />
         </header>
         {items.length > 1 && <div className="hidden shrink-0 items-center gap-2 sm:flex">
           <button type="button" onClick={() => move(-1)} aria-label="Previous GRE result" className="rounded-full border border-[#dfcce8] bg-white p-2 text-[#621052]"><ChevronLeft size={20}/></button>

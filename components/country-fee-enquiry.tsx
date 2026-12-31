@@ -5,8 +5,9 @@ import { getCountryCallingCode, isSupportedCountry, type CountryCode } from "lib
 import axiosInstance from "@/app/lib/axios";
 import CountryCodeSelect from "./country-code-select";
 import { formatPhoneInput, parsePhoneForCountry } from "@/app/lib/phone";
+import CountryDescription from "./country-description";
 
-export default function CountryFeeEnquiry({ content, flag, course = "", theme }: { content: any; flag: string; course?: string; theme?: "gre" | "toefl" }) {
+export default function CountryFeeEnquiry({ content, flag, course = "", theme, richText = false }: { content: any; flag: string; course?: string; theme?: "gre" | "toefl"; richText?: boolean }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
@@ -70,7 +71,7 @@ export default function CountryFeeEnquiry({ content, flag, course = "", theme }:
         <div className={`grid gap-6 rounded-[32px] p-5 text-white sm:p-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-10 lg:px-12 lg:py-8 ${theme === "gre" ? "bg-gradient-to-r from-[#621052] to-[#914baa]" : "bg-[#f8693f]"}`}>
           <div>
             <h2 className="text-2xl font-bold leading-tight sm:text-3xl">{content.title}</h2>
-            <p className="mt-3 text-base leading-relaxed sm:text-lg">{content.description}</p>
+            {richText ? <CountryDescription value={content.description} className="mt-3 text-base leading-relaxed sm:text-lg" /> : <p className="mt-3 text-base leading-relaxed sm:text-lg">{content.description}</p>}
           </div>
           <form onSubmit={submit}>
             <div className={`grid gap-3 ${theme === "gre" ? "sm:grid-cols-2" : "sm:grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)]"}`}>

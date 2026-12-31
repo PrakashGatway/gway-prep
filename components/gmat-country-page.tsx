@@ -1,20 +1,24 @@
 import CourseCountryHero from "./course-country-hero";
 import CountryStudentStories from "./country-student-stories-data";
 import { Consultants } from "./destinations-consultants";
-import GmatReviewSlider from "./gmat-review-slider";
+import CountryWrittenTestimonials from "./country-written-testimonials";
 import SatCountryPlans from "./sat-country-plans";
 import RecentBlogsSlider from "@/app/(main)/events/recent-blogs-slider";
 import DOMPurify from "isomorphic-dompurify";
 import { legacyGmatRequirementsHtml, legacyGmatVisaHtml } from "@/app/lib/gmat-table";
+import styles from "./gmat-country-page.module.css";
+import CountryDescription from "./country-description";
 
 const wrap = "mx-auto w-full max-w-7xl px-4 lg:px-2";
 const title = "text-center text-2xl font-bold leading-tight text-[#292929] sm:text-4xl";
 const safe = (url: unknown) => typeof url === "string" && /^(\/(?!\/)|https?:\/\/|#)/i.test(url) ? url : "";
-function Header({ data, eyebrow, pteTypography = false }: { data: any; eyebrow: string; pteTypography?: boolean }) {
+function Header({ data, eyebrow, pteTypography = false, richDescription = false }: { data: any; eyebrow: string; pteTypography?: boolean; richDescription?: boolean }) {
   return <header className="mx-auto mb-7 max-w-4xl text-center">
     <p className="mb-2 text-xs font-bold uppercase text-[#f36b43]">{eyebrow}</p>
     <h2 className={pteTypography ? "text-2xl font-bold leading-tight text-[#17243a] sm:text-3xl lg:text-4xl" : title}>{data.title}</h2>
-    {data.description && <p className={pteTypography ? "mt-2 text-base leading-relaxed text-[#141414]" : "mt-2 text-base text-[#647084]"}>{data.description}</p>}
+    {richDescription
+      ? <CountryDescription value={data.description} className="mt-2 text-base leading-relaxed text-[#647084]" />
+      : data.description && <p className={pteTypography ? "mt-2 text-base leading-relaxed text-[#141414]" : "mt-2 text-base text-[#647084]"}>{data.description}</p>}
   </header>;
 }
 function Table({ data, scholarship = false }: { data: any; scholarship?: boolean }) {
@@ -29,14 +33,24 @@ function RequirementsTable({ data, pteTypography = false }: { data: any; pteTypo
     dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(data.tableContent || legacyGmatRequirementsHtml(data)) }} />;
 }
 function VisaCosts({ data }: { data: any }) {
-  return <div className="mb-6 w-full
-    [&_figure]:m-0! [&_figure]:w-full! [&_table]:block [&_table]:w-full! [&_table]:rounded-none! [&_table]:border-0! [&_tbody]:block
-    [&_tr]:mb-4 [&_tr]:grid [&_tr]:grid-cols-2 [&_tr]:gap-3 sm:[&_tr]:gap-5 lg:[&_tr]:grid-cols-4
-    [&_td]:flex [&_td]:min-h-24 [&_td]:flex-col [&_td]:items-center [&_td]:justify-center [&_td]:rounded-xl
-    [&_tr]:border-0! [&_td]:border-0! [&_td]:bg-[#f7e5d9] [&_td]:px-4! [&_td]:py-5! [&_td]:text-center! sm:[&_td]:min-h-32
-    [&_td_strong]:block [&_td_strong]:text-3xl [&_td_strong]:font-extrabold [&_td_strong]:leading-tight [&_td_strong]:text-[#f36b20] lg:[&_td_strong]:text-4xl
-    [&_td_p]:mt-2 [&_td_p]:text-center [&_td_p]:text-sm [&_td_p]:font-semibold [&_td_p]:leading-snug [&_td_p]:text-[#253b61]"
-    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(data.tableContent || legacyGmatVisaHtml(data.items)) }} />;
+  const html = DOMPurify.sanitize(data.tableContent || legacyGmatVisaHtml(data.items));
+  const isDataTable = /<th\b/i.test(html) || (html.match(/<tr\b/gi) || []).length > 1;
+  return <div className={`${styles.visaContent} ${isDataTable ? styles.visaTable : styles.visaCards} mb-6 w-full`}
+    dangerouslySetInnerHTML={{ __html: html }} />;
+}
+function ExamSkills({ data }: { data: any }) {
+  return <div className="mt-8">
+    {data.title && <h3 className="text-xl font-bold text-[#253b61] sm:text-2xl">{data.title}</h3>}
+    {data.description && <p className="mt-2 text-base text-[#526171]">{data.description}</p>}
+    <div className="mt-4 grid gap-4 md:grid-cols-3 lg:gap-5">
+      {(data.items || []).map((skill: any, i: number) => {
+        return <article key={i} className="rounded-2xl border border-[#ead6c9] bg-[#fffaf6] p-5 sm:p-6">
+          <h4 className="text-lg font-bold text-[#253b61]">{skill.title}</h4>
+          <p className="mt-2 text-base leading-relaxed text-[#526171]">{skill.description}</p>
+        </article>;
+      })}
+    </div>
+  </div>;
 }
 function Bars({ items, heading, subtitle, currency = false }: { items:any[]; heading:string; subtitle:string; currency?:boolean }) {
   const max = Math.max(1,...items.map(x=>Number(x.value)||0));
@@ -55,7 +69,7 @@ function TargetChart({ data }: { data:any }) {
   const min=Math.min(...points.map((x:any)=>Number(x.score))), max=Math.max(...points.map((x:any)=>Number(x.score)));
   const coords=points.map((x:any)=>({x:45+(Number(x.score)-min)/(max-min||1)*510,y:230-Number(x.percentile)*2}));
   return <section className="bg-[#fafafa] py-10 sm:py-16"><div className={wrap}>
-    <Header data={data} eyebrow="Set your target" />
+    <Header data={data} eyebrow="Set your target" richDescription />
     <div className="grid gap-5 lg:grid-cols-[2fr_0.9fr]">
       <div className="rounded-xl border border-[#ddd] p-3"><svg viewBox="0 0 590 265" role="img" aria-label={data.title} className="w-full">
         {[0,25,50,75,100].map(n=><g key={n}><line x1="38" x2="575" y1={230-n*2} y2={230-n*2} stroke="#e0e4e8"/><text x="2" y={234-n*2} fontSize="10" fill="#647084">{n}%</text></g>)}
@@ -65,10 +79,10 @@ function TargetChart({ data }: { data:any }) {
       <div className="grid gap-3">{(data.bands||[]).map((b:any,i:number)=><article key={i} className={`rounded-xl p-5 ${i===0?"bg-[#f8e6da]":"bg-[#ebedef]"}`}><div className="flex items-center justify-between gap-2"><strong className={`text-2xl ${i===0?"text-[#f36b43]":"text-[#333]"}`}>{b.title}</strong><span className="text-xs font-bold uppercase text-[#526171]">{b.label}</span></div><p className="mt-2 text-sm text-[#526171]">{b.description}</p></article>)}</div>
     </div></div></section>;
 }
-export default function GmatCountryPage({ page }: { page:any }) {
+export default function GmatCountryPage({ page, achievers }: { page:any; achievers?: { data: any[] } }) {
   const f=(name:string)=>page.sections?.["gmat-"+name]?.fields;
   const info=page.sections?.["country-info"]?.fields || {};
-  const metrics=f("metrics"), req=f("requirements"), mba=f("mba"), target=f("target"), format=f("format"), skills=f("skills"), visa=f("visa"), scholarships=f("scholarships"), timeline=f("timeline"), reviews=f("reviews"), plans=f("plans"), settings=f("settings");
+  const metrics=f("metrics"), req=f("requirements"), mba=f("mba"), target=f("target"), format=f("format"), skills=f("skills"), visa=f("visa"), scholarships=f("scholarships"), timeline=f("timeline"), plans=f("plans"), settings=f("settings");
   const stories=page.sections?.["student-stories"]?.fields;
   const faq=page.sections?.["country-faq"]?.fields;
   return <main>
@@ -79,15 +93,15 @@ export default function GmatCountryPage({ page }: { page:any }) {
     {target && <TargetChart data={target}/>}
     {(format || skills) && <section className="bg-[#f7e5d9] py-10 sm:py-14"><div className={wrap}>
       {format && <><Header data={format} eyebrow="Focused GMAT content" pteTypography/><RequirementsTable data={format} pteTypography/></>}
-      {skills && <div className="mt-6 grid gap-5 md:grid-cols-3">{(skills.items||[]).map((s:any,i:number)=><article key={i} className="rounded-xl bg-[#fafafa] p-6"><div className="mb-3 h-1 w-12 bg-[#f36b43]"/><h3 className="font-bold text-[#253b61]">{s.title}</h3><p className="mt-2 text-sm text-[#647084]">{s.description}</p></article>)}</div>}
+      {skills && <ExamSkills data={skills} />}
     </div></section>}
     {(visa || scholarships) && <section className="bg-[#fafafa] py-10 sm:py-16"><div className={wrap}>
       {visa && <><Header data={visa} eyebrow="Plan beyond the score"/><VisaCosts data={visa}/></>}
       {scholarships && <Table data={scholarships} scholarship/>}
     </div></section>}
     {timeline && <section className="bg-[#ebedef] py-10 sm:py-14"><div className={wrap}><h2 className={title}>{timeline.title}</h2><div className="relative mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-5 lg:gap-0 before:absolute before:left-[10%] before:right-[10%] before:top-6 before:hidden before:h-0.5 before:bg-[#f36b43] lg:before:block">{(timeline.items||[]).map((s:any,i:number)=><article key={i} className="relative px-3 text-center"><span className={`mx-auto grid h-12 w-12 place-items-center rounded-full font-bold text-white ${i===0?"bg-[#f36b43]":"bg-[#333]"}`}>{i+1}</span><h3 className="mt-4 font-bold text-[#253b61]">{s.title}</h3><p className="mt-1 text-sm">{s.description}</p></article>)}</div></div></section>}
-    {stories && <CountryStudentStories content={{...stories,buttonUrl:safe(settings?.storyButtonUrl),buttonText:"Start Your GMAT Journey"}} />}
-    {reviews && <GmatReviewSlider items={reviews.items || []} />}
+    {stories && <CountryStudentStories richText content={{...stories,buttonUrl:safe(settings?.storyButtonUrl),buttonText:"Start Your GMAT Journey"}} />}
+    <CountryWrittenTestimonials students={achievers?.data || []} exam="GMAT" />
     {plans && <SatCountryPlans exam="GMAT" content={{ title: plans.title, description: plans.description }} />}
     <RecentBlogsSlider category="GMAT" countryLayout />
     {faq?.items?.length>0 && <Consultants countryLayout data={{fields:{title:[faq.title,faq.accentTitle].filter(Boolean).join("||"),items:faq.items}}}/>}

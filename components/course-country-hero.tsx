@@ -3,10 +3,11 @@
 import { MapPin, Send, UserRound, Mail, Smartphone } from "lucide-react";
 import FormSection from "./formSection";
 import PopupModal from "./popupModel";
+import CountryDescription from "./country-description";
 import { useState } from "react";
 import "flag-icons/css/flag-icons.min.css";
 
-export default function CourseCountryHero({ course, country, flag, content = {}, variant, mockUrl, pteSettings }: { course: string; country: string; flag: string; variant?: "ielts" | "pte" | "gmat" | "gre"; mockUrl?: string; pteSettings?: { formTitle?: string; formDescription?: string; whatsappUrl?: string }; content?: { title?: string; subtitle?: string; description?: string; buttonText?: string; buttonAction?: string; buttonUrl?: string; mockButtonText?: string; mockButtonAction?: string; mockButtonUrl?: string } }) {
+export default function CourseCountryHero({ course, country, flag, content = {}, descriptionHtml, variant, mockUrl, pteSettings }: { course: string; country: string; flag: string; descriptionHtml?: string; variant?: "ielts" | "pte" | "gmat" | "gre"; mockUrl?: string; pteSettings?: { formTitle?: string; formDescription?: string; whatsappUrl?: string }; content?: { title?: string; subtitle?: string; description?: string; buttonText?: string; buttonAction?: string; buttonUrl?: string; mockButtonText?: string; mockButtonAction?: string; mockButtonUrl?: string } }) {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const handleAction = (action?: string, url?: string) => {
     if (action === "Custom URL") {
@@ -62,7 +63,11 @@ export default function CourseCountryHero({ course, country, flag, content = {},
           </h1>
           {variant === "pte" && pteSubtitle && <p className="mt-2 text-2xl font-bold leading-tight text-[#0087a1] sm:text-4xl">{/\s+Classes$/i.test(pteSubtitle) ? <>{renderFlagText(pteSubtitle.replace(/\s+Classes$/i, ""))} <span className="text-[#101010]">Classes</span></> : renderFlagText(pteSubtitle)}</p>}
           {!variant && <p className="mt-2 text-2xl font-bold leading-tight text-[#f36d45] sm:text-4xl">{/\s+Classes$/i.test(subtitle) ? <>{subtitle.replace(/\s+Classes$/i, "")} <span className="text-[#101010]">{subtitle.match(/Classes$/i)?.[0]}</span></> : subtitle}</p>}
-          <p className={variant === "gre" ? "mt-5 text-base leading-7 text-[#373440] sm:text-lg" : variant === "pte" ? "mt-5 text-base leading-7 text-[#101010] sm:text-lg" : "mt-5 text-base leading-7 text-[#273344] sm:text-lg"}>{content.description || `Prepare for ${course} from ${country} with live classes, practice tests and personal doubt clearing from the Ooshas Prep team.`}</p>
+          {descriptionHtml !== undefined ? (
+            <div className="mt-5 text-base leading-7 text-[#273344] sm:text-lg [&_p+p]:mt-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:underline" dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+          ) : (
+            <p className={variant === "gre" ? "mt-5 text-base leading-7 text-[#373440] sm:text-lg" : variant === "pte" ? "mt-5 text-base leading-7 text-[#101010] sm:text-lg" : "mt-5 text-base leading-7 text-[#273344] sm:text-lg"}>{content.description || `Prepare for ${course} from ${country} with live classes, practice tests and personal doubt clearing from the Ooshas Prep team.`}</p>
+          )}
           <div className={variant === "pte" || variant === "gmat" || variant === "gre" ? `mt-7 flex flex-wrap items-center gap-3 [&>a]:inline-flex [&>button]:inline-flex [&>a]:min-h-11 [&>button]:min-h-11 [&>a]:items-center [&>button]:items-center [&>a]:justify-center [&>button]:justify-center [&>a]:px-5! [&>button]:px-5! [&>a]:py-2.5! [&>button]:py-2.5! ${variant === "pte" ? "[&>*]:rounded-xl! lg:[&>*]:min-h-10! [&>*]:text-sm! lg:[&>*]:px-4!" : ""} ${variant === "gmat" ? "[&>*:last-child]:border [&>*:last-child]:border-[#aaa] [&>*:last-child]:bg-transparent! [&>*:last-child]:text-[#222]!" : ""}` : "mt-7 flex flex-wrap gap-3"}>
             {content.buttonAction ? (
               <button type="button" onClick={() => handleAction(content.buttonAction, content.buttonUrl)} className={primaryButtonClass}>{content.buttonText || (variant ? "Schedule a Call" : "Book a free demo class")}</button>
@@ -73,7 +78,7 @@ export default function CourseCountryHero({ course, country, flag, content = {},
         </div>
         <div id="course-inquiry" className={variant === "gmat" || variant === "gre" ? "scroll-mt-24 border border-[#b9bfc0] bg-white p-4 sm:p-6" : variant ? "scroll-mt-24 bg-white p-4 sm:p-5" : "scroll-mt-24 border border-[#c9c9c9] bg-white p-4 sm:p-5"}>
           <h2 className="text-xl font-semibold text-[#17243a]">{(variant === "pte" && pteSettings?.formTitle) || "Plan your next score milestone"}</h2>
-          <p className="mt-1 text-sm leading-5 text-slate-600">{(variant === "pte" && pteSettings?.formDescription) || (variant === "gre" ? "Share a few details to discuss your GRE preparation path." : "Share a few details and our team will help you choose the right preparation path.")}</p>
+          {variant === "pte" ? <CountryDescription value={pteSettings?.formDescription || "Share a few details and our team will help you choose the right preparation path."} className="mt-1 text-sm leading-5 text-slate-600" /> : <p className="mt-1 text-sm leading-5 text-slate-600">{variant === "gre" ? "Share a few details to discuss your GRE preparation path." : "Share a few details and our team will help you choose the right preparation path."}</p>}
           <div className="mt-3"><FormSection FORM_CONFIG={config} shadowless fullWidthButton mutedIcons floatingInputs submitColor={variant === "gre" ? "#621052" : variant === "gmat" ? "#111111" : variant === "pte" ? "#008ca5" : variant === "ielts" ? "#dc0000" : undefined} /></div>
         </div>
       </div>

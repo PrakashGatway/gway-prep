@@ -1,6 +1,7 @@
 import { cachedPortalApiResponse } from "@/app/services/publicContentCache";
 import RelatedCourseSlider from "./related-course-slider";
 import type { CatalogCategory, CatalogCourse } from "./course-catalog";
+import CountryDescription from "./country-description";
 
 async function getCountryCourses(exam: string): Promise<CatalogCourse[]> {
   try {
@@ -34,7 +35,7 @@ export default async function SatCountryPlans({ content, exam = "SAT" }: { conte
           <h2 className="text-2xl font-bold leading-tight text-black sm:text-4xl">
             {content.title} <span className="text-[#f26a40]">{content.accentTitle}</span>
           </h2>
-          {content.description && <p className="mt-3 text-base leading-relaxed text-[#171717] sm:text-lg">{content.description}</p>}
+          {["SAT", "GRE", "PTE"].includes(exam) ? <CountryDescription value={content.description} className="mt-3 text-base leading-relaxed text-[#171717] sm:text-lg" /> : content.description && <p className="mt-3 text-base leading-relaxed text-[#171717] sm:text-lg">{content.description}</p>}
         </header>
         {courses.length ? <RelatedCourseSlider courses={courses} embedded /> : (
           <p className="text-center text-sm text-slate-600">No {exam} courses are available right now.</p>

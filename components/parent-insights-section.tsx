@@ -1,7 +1,9 @@
+import CountryDescription from "./country-description";
+
 const safeLink = (value: unknown) =>
   typeof value === "string" && /^(#[\w-]+|\/(?!\/)|https?:\/\/)/i.test(value.trim()) ? value.trim() : "";
 
-export default function ParentInsightsSection({ content }: { content: any }) {
+export default function ParentInsightsSection({ content, richText = false }: { content: any; richText?: boolean }) {
   const background = /^#[0-9a-f]{6}$/i.test(content.backgroundColor || "") ? content.backgroundColor : "#f8693f";
   const primaryUrl = safeLink(content.primaryUrl);
   const secondaryUrl = safeLink(content.secondaryUrl);
@@ -16,13 +18,13 @@ export default function ParentInsightsSection({ content }: { content: any }) {
             <h2 className="text-2xl font-bold leading-[1.14] tracking-tight text-black sm:text-3xl lg:text-4xl">
               {content.title} <span className="text-[#f8693f]">{content.accentTitle}</span>
             </h2>
-            {content.description && <p className="mt-3 text-sm leading-relaxed text-black sm:text-base">{content.description}</p>}
+            {richText ? <CountryDescription value={content.description} className="mt-3 text-sm leading-relaxed text-black sm:text-base" /> : content.description && <p className="mt-3 text-sm leading-relaxed text-black sm:text-base">{content.description}</p>}
             {Array.isArray(content.cards) && content.cards.length > 0 && (
               <div className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4">
                 {content.cards.map((card: any, index: number) => (
                   <article key={index} className="rounded-[14px] border border-[#ffdfb6] p-3 sm:p-4">
                     <h3 className="text-sm font-bold leading-tight text-black sm:text-base">{card.title}</h3>
-                    <p className="mt-2 text-xs leading-relaxed text-black sm:text-sm">{card.description}</p>
+                    {richText ? <CountryDescription value={card.description} className="mt-2 text-xs leading-relaxed text-black sm:text-sm" /> : <p className="mt-2 text-xs leading-relaxed text-black sm:text-sm">{card.description}</p>}
                   </article>
                 ))}
               </div>

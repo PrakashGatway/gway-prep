@@ -2,6 +2,7 @@
 
 import { Mail, MapPin, Send, Smartphone, UserRound } from "lucide-react";
 import FormSection from "./formSection";
+import CountryDescription from "./country-description";
 
 export default function PteBookingForm({ settings = {} }: { settings?: { formTitle?: string; formDescription?: string } }) {
   const config = {
@@ -17,7 +18,7 @@ export default function PteBookingForm({ settings = {} }: { settings?: { formTit
   };
   return <div className="scroll-mt-24 bg-white p-4 text-[#17243a] sm:p-5">
     <h3 className="text-xl font-semibold">{settings.formTitle || "Plan your next score milestone"}</h3>
-    <p className="mb-3 mt-1 text-sm leading-5 text-slate-600">{settings.formDescription || "Share a few details and our team will help you choose the right preparation path."}</p>
+    <CountryDescription value={settings.formDescription || "Share a few details and our team will help you choose the right preparation path."} className="mb-3 mt-1 text-sm leading-5 text-slate-600" />
     <FormSection FORM_CONFIG={config as any} shadowless fullWidthButton mutedIcons floatingInputs submitColor="#f16b45" />
   </div>;
 }
